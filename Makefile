@@ -55,6 +55,7 @@ kernel: vm
 	@cp build/output/kernel/config-*-nukeos kernel/config/ 2>/dev/null || true
 
 iso: vm
+	@$(LIMA) sudo bash $(SCRIPTS)/host/grub-font.sh
 	@$(CHROOT) $(SCRIPTS)/nuke/mkiso.sh
 	@$(MAKE) --no-print-directory release-files
 

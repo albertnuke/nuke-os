@@ -109,3 +109,7 @@ https://ftpmirror.gnu.org/mtools/mtools-4.0.50.tar.gz  tofu  extra
 https://www.nano-editor.org/dist/v9/nano-9.2.tar.xz  md5:9bb0f37945afa964d16bffd9e4da3106  extra
 https://ftpmirror.gnu.org/which/which-2.25.tar.gz  md5:60140cb2637634e4f4e68c2e98c6a07b  extra
 https://github.com/dosfstools/dosfstools/releases/download/v4.2/dosfstools-4.2.tar.gz  md5:49c8e457327dc61efab5b115a27b087a  extra
+
+# GNU Unifont: GPG signature verified against https://ftp.gnu.org/gnu/gnu-keyring.gpg
+# (key 95D2E9AB8740D8046387FD151A09227B1F435A33, Paul Hardy) on 2026-11-27.
+https://ftp.gnu.org/gnu/unifont/unifont-18.0.01/unifont-18.0.01.pcf.gz  sha256:3f7702429c948f05b979800b65c7e1383614d924591627aeae5d38d20101c69f  extra

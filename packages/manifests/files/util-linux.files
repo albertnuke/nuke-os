@@ -1,3 +1,4 @@
+/etc/fstab
 /usr/bin/bits
 /usr/bin/cal
 /usr/bin/chmem
@@ -109,6 +110,12 @@
 /usr/lib/pkgconfig/mount.pc
 /usr/lib/pkgconfig/smartcols.pc
 /usr/lib/pkgconfig/uuid.pc
+/usr/lib/systemd/system/fstrim.service
+/usr/lib/systemd/system/fstrim.timer
+/usr/lib/systemd/system/uuidd.service
+/usr/lib/systemd/system/uuidd.socket
+/usr/lib/sysusers.d/uuidd-sysusers.conf
+/usr/lib/tmpfiles.d/uuidd-tmpfiles.conf
 /usr/sbin/addpart
 /usr/sbin/agetty
 /usr/sbin/blkdiscard
@@ -142,6 +149,7 @@
 /usr/sbin/rfkill
 /usr/sbin/rtcwake
 /usr/sbin/sfdisk
+/usr/sbin/sulogin
 /usr/sbin/swaplabel
 /usr/sbin/swapoff
 /usr/sbin/swapon
@@ -421,6 +429,7 @@
 /usr/share/man/man8/rtcwake.8
 /usr/share/man/man8/setarch.8
 /usr/share/man/man8/sfdisk.8
+/usr/share/man/man8/sulogin.8
 /usr/share/man/man8/swaplabel.8
 /usr/share/man/man8/swapoff.8
 /usr/share/man/man8/swapon.8

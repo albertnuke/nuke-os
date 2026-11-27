@@ -66,6 +66,8 @@ EOF
   install -m600 "$NUKE_ROOT/security/firewall/nftables.conf" /etc/nftables.conf
   sed -i -e 's/^#\?UMASK.*/UMASK\t\t022/' -e 's/^#\?HOME_MODE.*/HOME_MODE\t0700/' /etc/login.defs
   grep -q '^HOME_MODE' /etc/login.defs || echo -e 'HOME_MODE\t0700' >> /etc/login.defs
+  sed -i -e 's|^#\?ENV_PATH.*|ENV_PATH\tPATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin|' \
+         -e 's|^#\?ENV_SUPATH.*|ENV_SUPATH\tPATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin|' /etc/login.defs
   chmod 0700 /root
   usermod -p '!' root                     # root login stays locked
   : > /etc/securetty                      # no direct root logins on any terminal

@@ -90,3 +90,10 @@ nosectionheader`, PIE with custom `p_align`/max-page-size), where an emulator's
 ELF loader is the likely cause. That is a hypothesis, not a verified
 explanation. The suite must be re-run on native x86_64 (NUKE-002) before the
 toolchain is considered verified.
+
+**NUKE-016 — GRUB font converted with the build VM's grub-mkfont.**
+`grub-mkrescue` needs `unicode.pf2`. Nuke OS 0.1 has no FreeType, so its GRUB
+has no `grub-mkfont`. The font data is GNU Unifont 18.0.01 (GPG-verified against
+the GNU keyring). Only the format conversion uses the Debian build VM's
+`grub-mkfont` (`build/scripts/host/grub-font.sh`). From 0.2, GRUB is rebuilt
+with FreeType and the font is produced natively.

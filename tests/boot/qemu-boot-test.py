@@ -58,8 +58,8 @@ class Console:
             self.buf += data
         return True
 
-    def expect(self, pattern, timeout):
-        rx, end = re.compile(pattern), time.time() + timeout
+    def expect(self, pattern, timeout, flags=0):
+        rx, end = re.compile(pattern, flags), time.time() + timeout
         while time.time() < end:
             m = rx.search(self.buf)
             if m:
@@ -133,8 +133,8 @@ def main():
                 }
                 for name, (shell, want) in probes.items():
                     c.send(f'echo B""EGIN-{name}; {shell}; echo E""ND-{name}\r')
-                    m = c.expect(rf'BEGIN-{name}\r?\n(.*?)\r?\nEND-{name}', 240)
-                    out = m.group(1).strip() if m else None
+                    m = c.expect(rf'BEGIN-{name}\r?\n(.*?)\r?\nEND-{name}', 240, re.S)
+                    out = re.sub(r'\x1b\][^\x1b\x07]*(\x1b\\|\x07)|\x1b\[[0-9;?]*[A-Za-z]', '', m.group(1)).strip() if m else None
                     res.setdefault('output', {})[name] = out
                     if name not in ('failed_units', 'idle_mem_used_mib'):
                         ok(name, bool(out is not None and re.search(want, out, re.M)))

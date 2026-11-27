@@ -15,6 +15,11 @@ source "$(dirname "$0")/../lib/common.sh"
 
 RW_DIRS=(build/logs build/checkpoints packages/manifests build/output)
 
+# One chroot session at a time: a second session's exit would otherwise unmount
+# the filesystems the first one is still using.
+exec 9>/run/nukeos-chroot.lock
+flock -n 9 || { log "another chroot stage is running; waiting for it"; flock 9; }
+
 mount_all() {
   mkdir -p "$LFS"/{dev,proc,sys,run,nukeos}
   mountpoint -q "$LFS/dev"     || mount --bind /dev "$LFS/dev"

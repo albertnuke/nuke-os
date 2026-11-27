@@ -18,7 +18,8 @@ b_iso() {
   # completed since it was made (set NUKE_REBUILD_SFS=1 to force a rebuild).
   local cache=$NUKE_WORK/iso-cache t0=$SECONDS newer
   mkdir -p "$cache"
-  newer=$(find "$NUKE_CKPT" -name '*.done' ! -name 'iso.*' -newer "$cache/rootfs.sfs" 2>/dev/null | head -1)
+  newer=""
+  [[ -f $cache/rootfs.sfs ]] && newer=$(find "$NUKE_CKPT" -name '*.done' ! -name 'iso.*' -newer "$cache/rootfs.sfs" | head -1)
   if [[ ! -f $cache/rootfs.sfs || -n $newer || ${NUKE_REBUILD_SFS:-0} == 1 ]]; then
     rm -f "$cache/rootfs.sfs"
     # Everything that belongs to the build environment, not the OS, is excluded.
@@ -39,7 +40,9 @@ b_iso() {
     "$NUKE_ROOT/branding/boot/grub.cfg" > "$STAGE/boot/grub/grub.cfg"
   mkdir -p "$(dirname "$ISO")"
   rm -f "$ISO"
-  grub-mkrescue --compress=xz -o "$ISO" "$STAGE" -- -volid "$LABEL" \
+  # No GRUB font/theme yet (needs FreeType + Unifont, milestone 0.2, NUKE-014):
+  # the text-mode menu needs neither.
+  grub-mkrescue --compress=xz --fonts= --themes= --locales= -o "$ISO" "$STAGE" -- -volid "$LABEL" \
     -publisher "Nuke OS project" -application_id "Nuke OS $VERSION live medium"
   ( cd "$(dirname "$ISO")" && sha256sum "$(basename "$ISO")" > SHA256SUMS )
   xorriso -indev "$ISO" -report_el_torito plain 2>&1 | tee "$NUKE_BUILD/output/iso-boot-report.txt"

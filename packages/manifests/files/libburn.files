@@ -1,0 +1,10 @@
+/etc/ld.so.cache
+/usr/bin/cdrskin
+/usr/include/libburn/libburn.h
+/usr/lib/libburn.la
+/usr/lib/libburn.so
+/usr/lib/libburn.so.4
+/usr/lib/libburn.so.4.111.0
+/usr/lib/pkgconfig/libburn-1.pc
+/usr/share/man/man1/cdrskin.1
+/var/cache/ldconfig/aux-cache
