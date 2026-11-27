@@ -21,6 +21,8 @@ exec </dev/console >/dev/console 2>&1
 quiet=0
 msg() { [[ $quiet == 1 ]] || echo "[nuke-initramfs] $*"; echo "<6>nuke-initramfs: $*" > /dev/kmsg 2>/dev/null; }
 rescue() {
+  # KERN_CRIT reaches every console (screen and serial), even with 'quiet'.
+  echo "<2>nuke-initramfs: ERROR: $* (emergency shell on the primary console)" > /dev/kmsg 2>/dev/null
   echo; echo "[nuke-initramfs] ERROR: $*"
   echo "[nuke-initramfs] Starting an emergency shell. Type 'exit' to retry the boot."
   setsid -c bash -i 2>/dev/null || bash -i
@@ -59,14 +61,22 @@ wait_for() { # wait_for CMD... — retry up to ~30 s while USB/NVMe devices appe
   return 1
 }
 
+find_medium() {
+  # Hybrid images also contain an EFI (FAT) and an Apple HFS+ partition that
+  # carry the same volume label; only the ISO 9660 filesystem is the medium.
+  local d
+  for d in $(blkid -c /dev/null -o device -t LABEL="$label" 2>/dev/null); do
+    [[ $(blkid -c /dev/null -o value -s TYPE "$d" 2>/dev/null) == iso9660 ]] && { echo "$d"; return 0; }
+  done
+  return 1
+}
+
 boot_live() {
   local dev sfs=/run/nukeos/medium/nukeos/rootfs.sfs
   msg "looking for the Nuke OS medium (label $label)"
-  dev=$(wait_for blkid -L "$label") || { rescue "medium labelled $label not found"; return 1; }
-  dev=${dev%%$'\n'*}
+  dev=$(wait_for find_medium) || { rescue "no ISO 9660 medium labelled $label found"; return 1; }
   mkdir -p /run/nukeos/{medium,rootfs,cow}
-  mount -t iso9660 -o ro "$dev" /run/nukeos/medium 2>/dev/null || mount -o ro "$dev" /run/nukeos/medium \
-    || { rescue "cannot mount $dev"; return 1; }
+  mount -t iso9660 -o ro "$dev" /run/nukeos/medium || { rescue "cannot mount $dev"; return 1; }
   [[ -f $sfs ]] || { rescue "system image missing on $dev"; return 1; }
   if [[ $check == 1 ]]; then
     msg "verifying system image (this takes a while)"
