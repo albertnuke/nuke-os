@@ -107,10 +107,10 @@ def main():
             else:
                 c.send('\x1b[B' * entry + '\r')
             if entry == 3:
-                m = c.expect(r'(?i)(Press Enter for maintenance|rescue mode)', timeout)
+                m = c.expect(r'Control-D to continue\): ', timeout)   # sulogin is ready
                 ok('recovery_shell', bool(m)); res['t_shell'] = round(time.time() - t0, 1)
                 if m:
-                    c.send('\r'); c.expect(r'#\s*$', 120); time.sleep(1)
+                    time.sleep(2); c.send('\r'); c.expect(r'#\s*$', 120); time.sleep(3)
                     c.send('echo REC""OVERY-$(id -u)-$(systemctl is-system-running)\r')
                     m = c.expect(r'RECOVERY-(\d+)-(\S+)', 60)
                     ok('recovery_root', bool(m and m.group(1) == '0'))

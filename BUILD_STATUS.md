@@ -8,12 +8,12 @@ Status words: **planned** · **in progress** · **implemented** (code/config wri
 **failed** · **blocked** · **deferred**. Something is never marked complete just
 because its source files exist.
 
-_Last updated: 2026-11-27 (end of session 1)._
+_Last updated: 2026-11-27 (session 1, after the full boot-test run)._
 
 ## Milestone 0.1 Alpha
 
 **Artifact:** `build/output/NukeOS-x86_64.iso`, 395 MiB, SHA-256
-`ae6304465d8ee17927c909f63975a52d02585f6633b9f1fbb7358ac74167a31b`
+`b7cee7f9adf65af19e18b18164d15104c32b99dd9d345e9a58e2d319d20472d2`
 (hybrid: El Torito BIOS + UEFI x86_64/IA32, protective MBR, GPT).
 
 | Component | Status | Evidence |
@@ -27,20 +27,18 @@ _Last updated: 2026-11-27 (end of session 1)._
 | Kernel 6.18.65 LTS (hardened, signed + compressed modules) | **tested** | `required.list` satisfied; boots in QEMU; `modinfo` shows PKCS#7 signature |
 | System configuration + security baseline | **tested** | `make security`: 23/23 static checks pass; runtime checks pass in the boot test |
 | Initramfs + live boot (SquashFS + tmpfs overlay) | **tested** | root is `overlay` on SquashFS in every booted run |
-| Boot: legacy BIOS, CD | **tested — PASS** | 15/15 checks, shell in 20.6 s, 244 MiB RAM in use, 0 failed units, clean poweroff (`tests/results/boot-bios-cd.json`) |
-| Boot: UEFI, CD | tested once, needs re-run | an earlier run in this session passed 15/15 (shell reached, all probes passed), but its record was overwritten; the re-run was invalidated by host sleep |
-| Boot: BIOS / UEFI from USB stick | **blocked** (needs an awake host) | GRUB menu shown in both; the runs are INVALID because the host slept during them (see below) |
-| Recovery Mode | **blocked** (needs an awake host) | rescue shell prompt reached at 13.7 s; the root-shell probe was invalidated by host sleep |
+| Boot: legacy BIOS, CD | **tested — PASS** | 15/15 checks, shell in 21.2 s, 245 MiB in use, 0 failed units, clean poweroff |
+| Boot: UEFI, CD | **tested — PASS** | 15/15 checks, shell in 21.7 s |
+| Boot: legacy BIOS, USB stick | **tested — PASS** | 15/15 checks, shell in 21.7 s (after the NUKE-017 fix) |
+| Boot: UEFI, USB stick | **tested — PASS** | 15/15 checks, shell in 22.4 s |
+| Recovery Mode | **tested — PASS** | root shell (uid 0) in `rescue.target`, clean poweroff; tested via the serial-console variant of the entry |
 | SBOM / package manifest / checksums / reports | compiled | `build/output/`: SBOM 105 components (all with license + SHA-256), 97 package manifests (51,415 files) |
 
-### Why some boot tests are blocked
+### Test conditions
 
-The development Mac was in closed-lid sleep for most of the test phase. macOS
-woke it for ~45 s every 10–15 min ("DarkWake"). QEMU froze in between, so
-any test needing more than ~45 s of runtime timed out. The test harness now
-compares wall-clock and monotonic time and marks such runs
-**INVALID (host slept)**, never as a failure or a pass. To finish: keep the
-Mac awake with the lid open and run `make test`.
+All boot results come from one ISO (SHA-256 above), on QEMU with TCG software
+emulation on an Apple Silicon Mac. Every run was checked for host sleep (none).
+Details: `build/output/TEST_REPORT.md`, raw results in `tests/results/`.
 
 ## Measured numbers (QEMU TCG emulation on Apple M5 Pro: not real hardware)
 
@@ -48,8 +46,8 @@ Mac awake with the lid open and run `make test`.
 |---|---|---|
 | ISO size | 395 MiB | < 3 GB |
 | SquashFS | 383 MB compressed from 1.6 GB | — |
-| RAM in use after boot (console live session) | 244–271 MiB | idle < 800 MB |
-| Time to live shell, BIOS (software-emulated CPU) | 20.6 s | < 20 s on NVMe hardware (not yet measurable) |
+| RAM in use after boot (console live session) | 245–258 MiB | idle < 800 MB |
+| Time to live shell (software-emulated CPU, all four modes) | 21–22 s | < 20 s on NVMe hardware (not yet measurable) |
 | Failed systemd units at boot | 0 | 0 |
 
 ## Later milestones
@@ -72,6 +70,8 @@ dependency closure is in `packages/manifests/desktop-0.2-required.tsv`.
   (GPG-verified Unifont, NUKE-016); user PATH lacked `/usr/sbin`; setuid ping
   and traceroute replaced by `cap_net_raw`; Python test suite with throw-away
   private keys removed; systemd fallback DNS removed (privacy).
-- Next session: run `make test` on an awake host (UEFI-CD re-run, BIOS/UEFI
-  USB, Recovery). Then start 0.2: make-ca/curl, firmware, Mesa/Wayland/labwc,
-  LXQt.
+- With the lid open, ran the full matrix. Found and fixed NUKE-017: USB and
+  disk boots picked the wrong device. Fixed the recovery-test sequencing. All
+  five boot modes pass on the final ISO; `make security` 23/23.
+- Next: a clean-checkout `make all` run, then start 0.2: make-ca/curl,
+  firmware, Mesa/Wayland/labwc, LXQt.

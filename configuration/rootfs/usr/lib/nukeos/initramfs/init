@@ -62,11 +62,17 @@ wait_for() { # wait_for CMD... — retry up to ~30 s while USB/NVMe devices appe
 }
 
 find_medium() {
-  # Hybrid images also contain an EFI (FAT) and an Apple HFS+ partition that
-  # carry the same volume label; only the ISO 9660 filesystem is the medium.
-  local d
-  for d in $(blkid -c /dev/null -o device -t LABEL="$label" 2>/dev/null); do
-    [[ $(blkid -c /dev/null -o value -s TYPE "$d" 2>/dev/null) == iso9660 ]] && { echo "$d"; return 0; }
+  # The live medium is the ISO 9660 filesystem with our label. On a USB stick or
+  # disk it sits on the *whole* device, which also holds a partition table (EFI
+  # FAT + Apple HFS+ partitions; HFS+ carries the same label). blkid's normal
+  # mode skips whole disks that have partitions, so probe every device directly
+  # (low-level, -p). /sys/class/block lists sda before sda1, so disks win.
+  local d info
+  for d in /sys/class/block/*; do
+    d=/dev/${d##*/}
+    [[ -b $d && $d != /dev/loop* && $d != /dev/ram* ]] || continue
+    info=$(blkid -p -o export "$d" 2>/dev/null) || continue
+    grep -qx 'TYPE=iso9660' <<< "$info" && grep -qxF "LABEL=$label" <<< "$info" && { echo "$d"; return 0; }
   done
   return 1
 }

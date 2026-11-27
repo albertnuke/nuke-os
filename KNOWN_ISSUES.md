@@ -97,3 +97,12 @@ has no `grub-mkfont`. The font data is GNU Unifont 18.0.01 (GPG-verified against
 the GNU keyring). Only the format conversion uses the Debian build VM's
 `grub-mkfont` (`build/scripts/host/grub-font.sh`). From 0.2, GRUB is rebuilt
 with FreeType and the font is produced natively.
+
+**NUKE-017 — (fixed) USB/disk boots stopped in the initramfs.** On a USB
+stick or disk, the hybrid ISO exposes partitions (EFI FAT, Apple HFS+). The
+HFS+ partition carries the medium label, and blkid's normal mode skips whole
+disks that have partitions. So the initramfs mounted the wrong device and
+opened its emergency shell on the screen, which looked like a hang on serial.
+Fixed: every block device is low-level probed (`blkid -p`) for ISO 9660 plus
+the label, whole disks first. Fatal initramfs errors are now logged at
+KERN_CRIT so they reach every console.

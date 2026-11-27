@@ -31,6 +31,8 @@
 - Boot tests mark a run INVALID if the host computer slept during it.
 
 ### Fixed
+- NUKE-017: booting from a USB stick or disk stopped in the initramfs (wrong
+  device chosen); all four boot modes now pass.
 - Build steps running at the same time (kernel cross build on the VM next to a
   chroot build) shared `/work/src`, and one step's cleanup deleted the other's
   tree. Each step now uses its own `/work/src.<pkg>`.
