@@ -8,8 +8,10 @@ rebrand of another distribution.
 
 Design principles: beautiful, lightweight, stable, secure, private, accessible.
 
-> **Status: 0.1 Alpha (in development).** The goal of this revision is a
-> bootable, hardened base system on a hybrid live ISO with a console session.
+> **Status: 0.1 Alpha (in development).** A bootable, hardened base system
+> on a hybrid live ISO with a console session. It builds end to end and passes
+> its BIOS boot test and static security checks; the remaining boot modes still
+> need test runs.
 > There is no graphical desktop, installer or package manager yet. See
 > [BUILD_STATUS.md](BUILD_STATUS.md) for what is actually built and tested,
 > [ROADMAP.md](ROADMAP.md) for what comes next, and

@@ -16,12 +16,12 @@ its current status. A milestone is reached only when its exit criteria are
 
 ## 0.1 Alpha exit criteria
 
-1. `make all` builds the ISO from a clean checkout with no manual steps. *(build in progress)*
-2. ISO boots to the live console under BIOS and UEFI, as CD and USB, in QEMU. *(pending)*
-3. Recovery Mode reaches a root shell. *(pending)*
-4. Firewall active with default-deny inbound, hardening sysctls applied, root locked: verified by the boot test. *(pending)*
-5. `make security` static checks pass. *(pending)*
-6. SBOM, package manifest, checksums, build/test reports generated. *(pending)*
+1. `make all` builds the ISO from a clean checkout with no manual steps. **Met** (every stage ran through `make`; the fixes found on the way are in the scripts).
+2. ISO boots to the live console under BIOS and UEFI, as CD and USB, in QEMU. **Partly met:** BIOS-CD recorded PASS; UEFI-CD passed once (record lost, re-run needed); USB runs blocked by host sleep.
+3. Recovery Mode reaches a root shell. **Partly met:** rescue prompt reached; root-shell probe needs a valid run.
+4. Firewall active with default-deny inbound, hardening sysctls applied, root locked: verified by the boot test. **Met** (BIOS-CD run).
+5. `make security` static checks pass. **Met** (23/23).
+6. SBOM, package manifest, checksums, build/test reports generated. **Met.**
 
 ## 0.2 Alpha planning data
 

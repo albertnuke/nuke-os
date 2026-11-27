@@ -23,9 +23,19 @@
 - QEMU boot test harness (BIOS/UEFI × CD/USB, Recovery Mode), static security
   checks, SBOM/manifest/report generators.
 
+### Changed
+- ping, ping6 and traceroute use the `cap_net_raw` file capability instead of
+  setuid root. Python's test suite is not shipped.
+- Normal users get `/usr/sbin` in `PATH`.
+- GRUB menu gains "Advanced options > Recovery Mode (serial console)".
+- Boot tests mark a run INVALID if the host computer slept during it.
+
 ### Fixed
 - Build steps running at the same time (kernel cross build on the VM next to a
   chroot build) shared `/work/src`, and one step's cleanup deleted the other's
   tree. Each step now uses its own `/work/src.<pkg>`.
+- `mkiso`: the SquashFS cache check tripped `pipefail` on a first build.
+- `grub-mkrescue` needs `unicode.pf2`: GPG-verified GNU Unifont (NUKE-016).
+- Concurrent chroot sessions unmounted each other's mounts (lock + retries).
 - NUKE-001: glibc built with `--enable-kernel=5.4` so `access()` works under
   Rosetta (which lacks `faccessat2`).

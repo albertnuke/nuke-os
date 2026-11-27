@@ -1,1 +1,51 @@
 caffeinate -i python3 -I tests/boot/qemu-boot-test.py build/output/NukeOS-x86_64.iso bios-cd
+== Nuke OS boot test: bios-cd (29.0s) ==
+  grub_menu        PASS
+  autologin_shell  PASS
+  os_release       PASS
+  kernel           PASS
+  root_overlay     PASS
+  system_state     PASS
+  firewall         PASS
+  sysctl_kptr      PASS
+  lsm              PASS
+  network_dhcp     PASS
+  dns_resolved     PASS
+  sudo_wheel       PASS
+  root_locked      PASS
+  module_signed    PASS
+  clean_poweroff   PASS
+RESULT: PASS
+caffeinate -i python3 -I tests/boot/qemu-boot-test.py build/output/NukeOS-x86_64.iso uefi-cd
+== Nuke OS boot test: uefi-cd (1077.7s) ==
+  grub_menu        PASS
+  autologin_shell  FAIL
+  error: INVALID RUN: host computer slept 1068s during the test
+RESULT: FAIL
+make[1]: *** [test-uefi] Error 1
+caffeinate -i python3 -I tests/boot/qemu-boot-test.py build/output/NukeOS-x86_64.iso bios-usb
+== Nuke OS boot test: bios-usb (992.9s) ==
+  grub_menu        PASS
+  autologin_shell  FAIL
+  error: INVALID RUN: host computer slept 947s during the test
+RESULT: FAIL
+make[1]: *** [test-bios-usb] Error 1
+caffeinate -i python3 -I tests/boot/qemu-boot-test.py build/output/NukeOS-x86_64.iso uefi-usb
+== Nuke OS boot test: uefi-usb (1924.4s) ==
+  grub_menu        PASS
+  autologin_shell  FAIL
+  error: INVALID RUN: host computer slept 1768s during the test
+RESULT: FAIL
+make[1]: *** [test-uefi-usb] Error 1
+make[1]: Target `test-usb' not remade because of errors.
+caffeinate -i python3 -I tests/boot/qemu-boot-test.py build/output/NukeOS-x86_64.iso uefi-cd --entry 3
+== Nuke OS boot test: uefi-cd-recovery (1467.8s) ==
+  grub_menu       PASS
+  recovery_shell  PASS
+  recovery_root   FAIL
+  clean_poweroff  PASS
+  error: INVALID RUN: host computer slept 1376s during the test
+RESULT: FAIL
+make[1]: *** [test-recovery] Error 1
+make: [test] Error 2 (ignored)
+wrote build/output/TEST_REPORT.md

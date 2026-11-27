@@ -1,0 +1,19 @@
+{
+  "mode": "bios-usb",
+  "entry": 0,
+  "iso": "NukeOS-x86_64.iso",
+  "checks": {
+    "grub_menu": true,
+    "autologin_shell": false
+  },
+  "started": "2026-11-27T05:37:43-0500",
+  "host": "arm64",
+  "accel": "tcg (software emulation)",
+  "qemu": "qemu-system-x86_64 -machine pc -cpu max -smp 2 -m 2048 -display none -monitor none -serial stdio -no-reboot -nic user,model=e1000 -device qemu-xhci -drive if=none,id=stick,format=raw,readonly=on,file=/Users/albert/Desktop/build/build/output/NukeOS-x86_64.iso -device usb-storage,drive=stick,bootindex=0",
+  "t_grub": 0.4,
+  "t_shell": 992.9,
+  "error": "INVALID RUN: host computer slept 947s during the test",
+  "seconds": 992.9,
+  "host_slept_s": 947.1,
+  "passed": false
+}

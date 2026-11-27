@@ -19,8 +19,12 @@ STAGES = [('toolchain', 'lfs/ch5-cross-toolchain.sh'), ('toolchain', 'lfs/ch6-te
 def steps(path):
     text = open(os.path.join(S, path)).read()
     var = dict(re.findall(r'^([A-Z_]+)=(\S+)\s*$', text, re.M))
-    for m in re.finditer(r'^step\s+(\S+)', text, re.M):
-        yield re.sub(r'\$\{?([A-Z_]+)\}?', lambda v: var.get(v.group(1), v.group(0)), m.group(1))
+    seen = set()
+    for m in re.finditer(r'^\s*step\s+(\S+)', text, re.M):
+        name = re.sub(r'\$\{?([A-Z_]+)\}?', lambda v: var.get(v.group(1), v.group(0)), m.group(1))
+        if name not in seen:
+            seen.add(name)
+            yield name
 
 
 def main():
