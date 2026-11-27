@@ -16,3 +16,6 @@ signing_key*
 *.gpg
 secring*
 .env
+# Python bytecode
+__pycache__/
+*.pyc

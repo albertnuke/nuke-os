@@ -34,6 +34,16 @@ the project's own chapter-5 cross GCC.
 Python's profiling workload under emulation (~1 h). Python is about 10–20%
 slower than a PGO build. Re-enable with `NUKE_PYTHON_PGO=1` on native hardware.
 
+**NUKE-018 — Builds are not bit-for-bit reproducible.** Two builds from the
+same inputs (the session-1 build and the clean-checkout build of 2026-11-27)
+produced ISOs of 413,876,224 and 413,970,432 bytes with different checksums,
+although both contain the same 97 packages and 51,415 files and the same
+105-component SBOM. Causes: file timestamps (no `SOURCE_DATE_EPOCH`, SquashFS
+and ISO 9660 dates), build ids, and the module-signing key, which is new for
+every build by design. Plan before 1.0: `SOURCE_DATE_EPOCH`, fixed
+`mksquashfs`/`xorriso` dates, and a comparison tool (diffoscope); module
+signatures will still differ unless a persistent release key is used.
+
 ## Operating system (0.1 Alpha)
 
 **NUKE-004 — Console only.** No graphical desktop, display server, audio stack

@@ -8,9 +8,9 @@ Status words: **planned** · **in progress** · **implemented** (code/config wri
 **failed** · **blocked** · **deferred**. Something is never marked complete just
 because its source files exist.
 
-_Last updated: 2026-11-27 (session 1, after the full boot-test run)._
+_Last updated: 2026-11-27 (session 1, after the clean-checkout `make all` verification)._
 
-## Milestone 0.1 Alpha
+## Milestone 0.1 Alpha — all exit criteria met (QEMU only)
 
 **Artifact:** `build/output/NukeOS-x86_64.iso`, 395 MiB, SHA-256
 `b7cee7f9adf65af19e18b18164d15104c32b99dd9d345e9a58e2d319d20472d2`
@@ -32,6 +32,7 @@ _Last updated: 2026-11-27 (session 1, after the full boot-test run)._
 | Boot: legacy BIOS, USB stick | **tested — PASS** | 15/15 checks, shell in 21.7 s (after the NUKE-017 fix) |
 | Boot: UEFI, USB stick | **tested — PASS** | 15/15 checks, shell in 22.4 s |
 | Recovery Mode | **tested — PASS** | root shell (uid 0) in `rescue.target`, clean poweroff; tested via the serial-console variant of the entry |
+| Clean-checkout `make all` (no manual steps) | **tested — PASS** | fresh clone at 541c2c3 in a new VM: exit 0 in 2 h 21 min, 134/134 steps, all boot tests pass, `make security` 23/23 (details below) |
 | SBOM / package manifest / checksums / reports | compiled | `build/output/`: SBOM 105 components (all with license + SHA-256), 97 package manifests (51,415 files) |
 
 ### Test conditions
@@ -39,6 +40,26 @@ _Last updated: 2026-11-27 (session 1, after the full boot-test run)._
 All boot results come from one ISO (SHA-256 above), on QEMU with TCG software
 emulation on an Apple Silicon Mac. Every run was checked for host sleep (none).
 Details: `build/output/TEST_REPORT.md`, raw results in `tests/results/`.
+
+## Clean-checkout verification (2026-11-27)
+
+`git clone` of commit 541c2c3 into `build/cache/clean-checkout`, built in a new
+VM `nukeos-verify` with `make VM=nukeos-verify all`: one invocation, 16:21–18:43
+EST, exit 0, no host sleep. Its outputs stay in the clone's `build/output/`
+(raw boot-test results of the second run: `build/output/test-results/` there).
+
+| | session-1 build | clean-checkout build |
+|---|---|---|
+| ISO size | 413,876,224 B | 413,970,432 B |
+| ISO SHA-256 | `b7cee7f9…` | `5ffbf0ca25d4015c702f3cfa67ecff59b386c573a49297f7fb3adf5681fecfd5` |
+| packages / files in manifest | 97 / 51,415 | 97 / 51,415 |
+| SBOM components | 105 | 105 |
+| boot tests (bios-cd, uefi-cd, bios-usb, uefi-usb, recovery) | all PASS | all PASS in two runs: 18:40 inside `make all`, 18:47 again with `make test` (shell 20.9–22.1 s; recovery 19.5–19.8 s) |
+| RAM after boot | 245–258 MiB | 245–257 MiB |
+| `make security` | 23/23 | 23/23 |
+| build time | 5 h 17 min summed over steps, run stage by stage (incl. ~2.5 h host sleep) | 2 h 16 min summed over steps; 2 h 21 min wall clock for the whole `make all` |
+
+The checksums differ: the build is not bit-for-bit reproducible (NUKE-018).
 
 ## Measured numbers (QEMU TCG emulation on Apple M5 Pro: not real hardware)
 
@@ -49,6 +70,7 @@ Details: `build/output/TEST_REPORT.md`, raw results in `tests/results/`.
 | RAM in use after boot (console live session) | 245–258 MiB | idle < 800 MB |
 | Time to live shell (software-emulated CPU, all four modes) | 21–22 s | < 20 s on NVMe hardware (not yet measurable) |
 | Failed systemd units at boot | 0 | 0 |
+| Full clean build, `make all` (M5 Pro, lid open) | 2 h 21 min: toolchain 10 min, ch. 7 15 min, ch. 8 1 h 42 min, extras 5 min, kernel 3.5 min, configure 3 min, ISO 1 min, boot tests 3 min | — |
 
 ## Later milestones
 
@@ -73,5 +95,9 @@ dependency closure is in `packages/manifests/desktop-0.2-required.tsv`.
 - With the lid open, ran the full matrix. Found and fixed NUKE-017: USB and
   disk boots picked the wrong device. Fixed the recovery-test sequencing. All
   five boot modes pass on the final ISO; `make security` 23/23.
-- Next: a clean-checkout `make all` run, then start 0.2: make-ca/curl,
-  firmware, Mesa/Wayland/labwc, LXQt.
+- Clean-checkout verification: a fresh clone built in a new VM with one
+  `make all` (exit 0, 2 h 21 min). The first attempt stopped on transient
+  download errors (fixed: retries + LFS mirror). The run exposed an empty
+  `BUILD_REPORT.md` (fixed) and mixed time zones in the log (now UTC). 0.1
+  exit criteria all met.
+- Next: milestone 0.2: make-ca/curl, firmware, Mesa/Wayland/labwc, LXQt.

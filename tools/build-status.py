@@ -27,7 +27,8 @@ def steps(path):
             yield name
 
 
-def main():
+def collect():
+    """Read every step's checkpoint; return (rows, state) and refresh state.json."""
     ck = os.path.join(ROOT, 'build', 'checkpoints')
     rows, state = [], {}
     for make_target, script in STAGES:
@@ -42,6 +43,11 @@ def main():
             rows.append((make_target, name, state[name]))
     os.makedirs(ck, exist_ok=True)
     json.dump(state, open(os.path.join(ck, 'state.json'), 'w'), indent=1)
+    return rows, state
+
+
+def main():
+    rows, state = collect()
     by = {}
     for t, n, s in rows:
         d = by.setdefault(t, [0, 0, 0])

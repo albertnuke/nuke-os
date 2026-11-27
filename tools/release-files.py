@@ -8,7 +8,7 @@
   SHA256SUMS             checksums of the ISO and the metadata files
   BUILD_REPORT.md        what was built, how long it took, toolchain versions
 """
-import hashlib, json, os, re, time
+import hashlib, importlib.util, json, os, re, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'build', 'output')
@@ -89,8 +89,11 @@ def main():
                'package was built and installed in the chroot (ctime scan).', 'packages': man},
               open(os.path.join(OUT, 'PACKAGE_MANIFEST.json'), 'w'))
 
-    st = json.load(open(os.path.join(ROOT, 'build', 'checkpoints', 'state.json'))) \
-        if os.path.exists(os.path.join(ROOT, 'build', 'checkpoints', 'state.json')) else {}
+    # Read the checkpoints directly (state.json is only a cache written by `make status`).
+    sys.dont_write_bytecode = True
+    spec = importlib.util.spec_from_file_location('build_status', os.path.join(ROOT, 'tools', 'build-status.py'))
+    bs = importlib.util.module_from_spec(spec); spec.loader.exec_module(bs)
+    _, st = bs.collect()
     done = {k: v for k, v in st.items() if v['status'] != 'pending'}
     total = sum(v['seconds'] for v in done.values())
     rep = ['# Nuke OS 0.1 Alpha — build report', '',

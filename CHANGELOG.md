@@ -29,8 +29,17 @@
 - Normal users get `/usr/sbin` in `PATH`.
 - GRUB menu gains "Advanced options > Recovery Mode (serial console)".
 - Boot tests mark a run INVALID if the host computer slept during it.
+- Build log timestamps are UTC (`[nuke 23:45:17Z]`); chroot and VM lines
+  used to mix UTC and local time.
+- Downloads retry transient HTTP errors and fall back to the official LFS
+  package mirror (checksums are still enforced).
 
 ### Fixed
+- `BUILD_REPORT.md` listed "0 of 0" steps after a clean `make all`: it read a
+  cache file that only `make status` writes. It now reads the checkpoints.
+- A clean checkout needed hidden manual steps (VM path, preserving the cross
+  compiler for the kernel). `make all` now runs with none; verified by a full
+  clean-checkout build.
 - NUKE-017: booting from a USB stick or disk stopped in the initramfs (wrong
   device chosen); all four boot modes now pass.
 - Build steps running at the same time (kernel cross build on the VM next to a

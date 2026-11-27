@@ -34,7 +34,7 @@ export MAKEFLAGS="-j$NUKE_JOBS" TESTSUITEFLAGS="-j$NUKE_JOBS"
 NUKE_TESTS=${NUKE_TESTS:-critical}
 
 _c() { [[ -t 2 ]] && printf '\033[%sm' "$1" || true; }
-log()  { printf '%s[nuke %s]%s %s\n' "$(_c '1;36')" "$(date +%H:%M:%S)" "$(_c 0)" "$*" >&2; }
+log()  { printf '%s[nuke %s]%s %s\n' "$(_c '1;36')" "$(date -u +%H:%M:%SZ)" "$(_c 0)" "$*" >&2; }
 warn() { printf '%s[nuke WARN]%s %s\n' "$(_c '1;33')" "$(_c 0)" "$*" >&2; }
 die()  { printf '%s[nuke FAIL]%s %s\n' "$(_c '1;31')" "$(_c 0)" "$*" >&2; exit 1; }
 
