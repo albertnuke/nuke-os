@@ -16,7 +16,7 @@ b_strip() {
     [[ $(head -c4 "$f" 2>/dev/null | od -An -c | tr -d ' ') == 177ELF ]] || continue
     cp -p "$f" "$tmp"
     case $f in *.a) strip --strip-debug "$tmp" 2>/dev/null ;; *) strip --strip-unneeded "$tmp" 2>/dev/null ;; esac \
-      && install -m "$(stat -c %a "$f")" "$tmp" "$f"
+      && install -o "$(stat -c %u "$f")" -g "$(stat -c %g "$f")" -m "$(stat -c %a "$f")" "$tmp" "$f"
     rm -f "$tmp"
   done
 }
@@ -25,7 +25,7 @@ b_cleanup() {
   find /tmp -mindepth 1 -delete
   find /usr/lib /usr/libexec -name \*.la -delete
   find /usr -depth -name "$LFS_TGT*" -print0 | xargs -0r rm -rf
-  id tester >/dev/null 2>&1 && userdel -r tester
+  if id tester >/dev/null 2>&1; then userdel -r tester 2>/dev/null || userdel tester; rm -rf /home/tester; fi
   rm -rf /tools
   true
 }

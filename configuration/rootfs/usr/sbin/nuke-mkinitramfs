@@ -5,10 +5,13 @@
 # their shared libraries, storage/USB/filesystem modules for coldplug, and
 # /usr/lib/nukeos/initramfs/init. It supports live boot (nuke.live) and
 # booting an installed root (root=UUID=/LABEL=/PARTUUID=/device).
+# Environment (testing): NUKE_INITRAMFS_TREE=DIR writes the tree instead of an
+# archive; NUKE_INITRAMFS_MODDIR / NUKE_INITRAMFS_INIT override the inputs.
 set -euo pipefail
 kver=${1:?usage: nuke-mkinitramfs KVER OUTPUT}
 out=${2:?usage: nuke-mkinitramfs KVER OUTPUT}
-moddir=/usr/lib/modules/$kver
+moddir=${NUKE_INITRAMFS_MODDIR:-/usr/lib/modules/$kver}
+init_src=${NUKE_INITRAMFS_INIT:-/usr/lib/nukeos/initramfs/init}
 [[ -d $moddir ]] || { echo "no modules for $kver" >&2; exit 1; }
 work=$(mktemp -d /tmp/nuke-initramfs.XXXXXX)
 trap 'rm -rf "$work"' EXIT
@@ -39,19 +42,26 @@ for t in modprobe depmod insmod rmmod lsmod modinfo; do ln -sf ../bin/kmod "$wor
 [[ -e $work/lib64/ld-linux-x86-64.so.2 ]] || ln -s ../usr/lib/ld-linux-x86-64.so.2 "$work/lib64/ld-linux-x86-64.so.2"
 
 # Modules for storage controllers, USB, input (emergency shell) and filesystems.
-mkdir -p "$work$moddir"
-cp "$moddir"/modules.{order,builtin,builtin.modinfo} "$work$moddir/"
+dst=$work/usr/lib/modules/$kver
+mkdir -p "$dst"
+cp "$moddir"/modules.{order,builtin,builtin.modinfo} "$dst/"
 for d in kernel/drivers/{ata,scsi,nvme,usb,mmc,block,md,cdrom,hid,input,virtio,firmware} kernel/fs kernel/lib kernel/crypto; do
   [[ -d $moddir/$d ]] || continue
-  mkdir -p "$work$moddir/$(dirname "$d")"
-  cp -a "$moddir/$d" "$work$moddir/$d"
+  mkdir -p "$dst/$(dirname "$d")"
+  cp -a "$moddir/$d" "$dst/$d"
 done
-depmod -b "$work" "$kver"
+if command -v depmod >/dev/null; then depmod -b "$work" "$kver"; else echo "warning: depmod not available; modules.dep not generated" >&2; fi
 
-install -m755 /usr/lib/nukeos/initramfs/init "$work/init"
-grep -E '^(NAME|VERSION|ID)=' /etc/os-release > "$work/etc/initrd-release"
+install -m755 "$init_src" "$work/init"
+grep -E '^(NAME|VERSION|ID)=' /etc/os-release > "$work/etc/initrd-release" 2>/dev/null || true
 touch "$work/etc/fstab"
 
+# NUKE_INITRAMFS_TREE=DIR: write the unpacked tree to DIR instead of an archive
+# (inspection and early boot testing).
+if [[ -n ${NUKE_INITRAMFS_TREE:-} ]]; then
+  rm -rf "$NUKE_INITRAMFS_TREE"; cp -a "$work" "$NUKE_INITRAMFS_TREE"
+  echo "initramfs tree: $NUKE_INITRAMFS_TREE"; exit 0
+fi
 ( cd "$work" && find . -print0 | LC_ALL=C sort -z | cpio --null -o -H newc --quiet --reproducible ) \
   | zstd -q -19 -T0 > "$out"
 echo "initramfs: $out ($(du -h "$out" | cut -f1))"

@@ -104,7 +104,9 @@ step() {
   for p in "$@"; do
     [[ -e $ROOTFS$p || -L $ROOTFS$p ]] || die "$name: expected output $p is missing"
   done
-  if [[ -z $ROOTFS ]]; then
+  # Manifests only for stages that install packages (not ch7 temporary tools,
+  # nor finalize/iso, which rewrite files that belong to other packages).
+  if [[ -z $ROOTFS && $stage =~ ^(ch8|extras|kernel)$ ]]; then
     mkdir -p "$NUKE_MANIFESTS/files"
     _manifest_scan "$stamp" > "$NUKE_MANIFESTS/files/$pkg.files"
   fi
