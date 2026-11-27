@@ -16,7 +16,7 @@ its current status. A milestone is reached only when its exit criteria are
 
 ## 0.1 Alpha exit criteria
 
-1. `make all` builds the ISO from a clean checkout with no manual steps. **Met** (every stage ran through `make`; the fixes found on the way are in the scripts).
+1. `make all` builds the ISO from a clean checkout with no manual steps. **Not yet verified:** every stage has run successfully through its `make` target, and the fixes found on the way are in the scripts, but no single uninterrupted clean-checkout `make all` run has been done.
 2. ISO boots to the live console under BIOS and UEFI, as CD and USB, in QEMU. **Partly met:** BIOS-CD recorded PASS; UEFI-CD passed once (record lost, re-run needed); USB runs blocked by host sleep.
 3. Recovery Mode reaches a root shell. **Partly met:** rescue prompt reached; root-shell probe needs a valid run.
 4. Firewall active with default-deny inbound, hardening sysctls applied, root locked: verified by the boot test. **Met** (BIOS-CD run).
