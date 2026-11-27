@@ -9,7 +9,7 @@ import glob, json, os, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'build', 'output')
-MODES = ['bios-cd', 'uefi-cd', 'bios-usb', 'uefi-usb', 'uefi-cd-entry3']
+MODES = ['bios-cd', 'uefi-cd', 'bios-usb', 'uefi-usb', 'uefi-cd-recovery']
 
 
 def main():

@@ -1,1 +1,1 @@
-python3 -I tests/boot/qemu-boot-test.py build/output/NukeOS-x86_64.iso bios-cd
+caffeinate -i python3 -I tests/boot/qemu-boot-test.py build/output/NukeOS-x86_64.iso bios-cd

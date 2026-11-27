@@ -81,12 +81,12 @@ def main():
     iso, mode = os.path.abspath(args[0]), args[1]
     timeout = int(args[args.index('--timeout') + 1]) if '--timeout' in args else 900
     entry = int(args[args.index('--entry') + 1]) if '--entry' in args else 0
-    tag = mode + ('' if entry == 0 else f'-entry{entry}')
+    tag = mode + ('' if entry == 0 else '-recovery' if entry == 3 else f'-entry{entry}')
     os.makedirs(RESULTS, exist_ok=True)
     res = {'mode': mode, 'entry': entry, 'iso': os.path.basename(iso), 'checks': {},
            'started': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'host': os.uname().machine,
            'accel': 'tcg (software emulation)'}
-    t0 = time.time()
+    t0, m0 = time.time(), time.monotonic()   # monotonic stops while macOS sleeps
     with tempfile.TemporaryDirectory() as tmp, open(os.path.join(RESULTS, f'boot-{tag}.log'), 'w') as logf:
         cmd = qemu_cmd(iso, mode, tmp)
         res['qemu'] = ' '.join(cmd)
@@ -99,18 +99,13 @@ def main():
             if not m:
                 raise RuntimeError('GRUB menu never appeared on the serial console')
             time.sleep(1)
-            c.send('\x1b[B' * entry)                 # select entry
-            time.sleep(0.5)
             if entry == 3:
-                # Recovery puts its shell on the screen (tty0, the last console=).
-                # Edit the real menu entry so ttyS0 becomes the primary console:
-                # 'e' opens the editor, line 2 is the 'linux' line, Ctrl-E = end of
-                # line, Ctrl-X boots the edited entry.
-                c.send('e'); time.sleep(1)
-                c.send('\x1b[B'); time.sleep(0.3); c.send('\x05'); time.sleep(0.3)
-                c.send(' console=ttyS0,115200'); time.sleep(0.5); c.send('\x18')
+                # Recovery shells live on /dev/console (the last console=). The
+                # main "Recovery Mode" entry uses the screen; the test boots the
+                # identical "Advanced options > Recovery Mode (serial console)".
+                c.send('\x1b[B' * 4 + '\r'); time.sleep(2); c.send('\r')
             else:
-                c.send('\r')
+                c.send('\x1b[B' * entry + '\r')
             if entry == 3:
                 m = c.expect(r'(?i)(Press Enter for maintenance|rescue mode)', timeout)
                 ok('recovery_shell', bool(m)); res['t_shell'] = round(time.time() - t0, 1)
@@ -161,6 +156,10 @@ def main():
             if p.poll() is None:
                 p.kill()
             res['seconds'] = round(time.time() - t0, 1)
+    slept = (time.time() - t0) - (time.monotonic() - m0)
+    res['host_slept_s'] = round(slept, 1)
+    if slept > 5:   # the VM was frozen: timings and timeouts are meaningless
+        res['error'] = f'INVALID RUN: host computer slept {slept:.0f}s during the test'
     res['passed'] = bool(res['checks']) and all(res['checks'].values()) and 'error' not in res
     with open(os.path.join(RESULTS, f'boot-{tag}.json'), 'w') as f:
         json.dump(res, f, indent=2)

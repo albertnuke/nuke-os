@@ -19,7 +19,7 @@ NUKE_TESTS ?= critical
 export NUKE_TESTS
 
 .PHONY: all vm check download verify toolchain base configure kernel iso test test-bios test-uefi \
-        test-usb test-recovery status shell chroot release-files clean-output \
+        test-usb test-bios-usb test-uefi-usb test-recovery status shell chroot release-files clean-output \
         firmware graphics network desktop packages flatpak applications installer security release
 
 all: vm check download toolchain base kernel configure iso test
@@ -62,18 +62,21 @@ iso: vm
 release-files:
 	@python3 -I tools/release-files.py
 
-test: test-bios test-uefi test-usb test-recovery
+test:
+	-@$(MAKE) --no-print-directory -k test-bios test-uefi test-usb test-recovery
 	@python3 -I tools/test-report.py
 
 test-bios:
-	python3 -I tests/boot/qemu-boot-test.py $(ISO) bios-cd
+	caffeinate -i python3 -I tests/boot/qemu-boot-test.py $(ISO) bios-cd
 test-uefi:
-	python3 -I tests/boot/qemu-boot-test.py $(ISO) uefi-cd
-test-usb:
-	python3 -I tests/boot/qemu-boot-test.py $(ISO) bios-usb
-	python3 -I tests/boot/qemu-boot-test.py $(ISO) uefi-usb
+	caffeinate -i python3 -I tests/boot/qemu-boot-test.py $(ISO) uefi-cd
+test-usb: test-bios-usb test-uefi-usb
+test-bios-usb:
+	caffeinate -i python3 -I tests/boot/qemu-boot-test.py $(ISO) bios-usb
+test-uefi-usb:
+	caffeinate -i python3 -I tests/boot/qemu-boot-test.py $(ISO) uefi-usb
 test-recovery:
-	python3 -I tests/boot/qemu-boot-test.py $(ISO) uefi-cd --entry 3
+	caffeinate -i python3 -I tests/boot/qemu-boot-test.py $(ISO) uefi-cd --entry 3
 
 status:
 	@python3 -I tools/build-status.py
