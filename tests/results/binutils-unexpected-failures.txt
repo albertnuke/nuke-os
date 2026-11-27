@@ -1,0 +1,12 @@
+FAIL: tmpdir/gp-gmon
+FAIL: Run p_align-1b with PIE
+FAIL: Run p_align-1d with -Wl,-z,max-page-size=0x1000 with PIE
+FAIL: Run pr25617-1 (-z nosectionheader, objcopy)
+FAIL: Run pr25617-1 (PIE, -z nosectionheader, objcopy)
+FAIL: Run pr25617-1 (static, -z nosectionheader, objcopy)
+FAIL: Run pr25617-1 (-z nosectionheader, strip)
+FAIL: Run pr25617-1 (PIE, -z nosectionheader, strip)
+FAIL: Run pr25617-1 (static, -z nosectionheader, strip)
+FAIL: PR ld/28138 (build only)
+FAIL: PR binutils/23460
+FAIL: PR binutils/23460

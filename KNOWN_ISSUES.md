@@ -81,3 +81,12 @@ path has been exercised.
 
 **NUKE-014 — No boot splash or graphical GRUB theme.** The text menu uses Nuke
 colors. A Plymouth splash and GRUB theme come with the desktop branding (0.2).
+
+**NUKE-015 — 12 unexpected binutils test failures under emulation.** The
+binutils 2.47 suite ran in the Rosetta chroot: 5,951 expected passes,
+12 unexpected failures (`tests/results/binutils-unexpected-failures.txt`).
+Ten of them execute freshly linked binaries with unusual layouts (`-z
+nosectionheader`, PIE with custom `p_align`/max-page-size), where an emulator's
+ELF loader is the likely cause. That is a hypothesis, not a verified
+explanation. The suite must be re-run on native x86_64 (NUKE-002) before the
+toolchain is considered verified.
