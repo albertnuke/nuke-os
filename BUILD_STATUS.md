@@ -18,12 +18,12 @@ _Last updated: 2026-11-26 (session 1)._
 | Source download + verification (104 sources) | tested | all MD5/SHA-256 verified, SHA-256 pinned |
 | LFS ch. 5 cross toolchain | compiled | sanity check: x86_64 interpreter + crt files OK |
 | LFS ch. 6 temporary tools | compiled | 17/17 steps |
-| LFS ch. 7 chroot tools | in progress | NUKE-001 found and fixed (glibc rebuilt) |
+| LFS ch. 7 chroot tools | compiled | 11/11 steps; NUKE-001 found and fixed (glibc rebuilt); backup kept in VM |
 | LFS ch. 8 base system (+ PAM/shadow/systemd-PAM) | in progress | |
 | Nuke extras (sudo, nftables, ISO tools, nano) | implemented | |
-| Kernel 6.18.65 LTS (hardened, signed modules) | in progress | cross-compiled natively with own ch.5 GCC |
+| Kernel 6.18.65 LTS (hardened, signed modules) | compiled, boot-tested (early) | cross-compiled natively with own ch.5 GCC in 260 s; `required.list` satisfied; module signature verified; boots in QEMU (pc + q35) |
 | System configuration + security baseline | implemented | |
-| Initramfs + live boot logic | implemented | |
+| Initramfs + live boot logic | tested (early smoke) | `tests/boot/early-smoke*`: medium found by label, SquashFS + tmpfs overlay, switch_root — PASS on QEMU pc and q35 (direct kernel boot, temporary-system snapshot) |
 | GRUB hybrid ISO (BIOS/UEFI, CD/USB) | implemented | |
 | QEMU boot tests | implemented | not yet run |
 | Static security checks (`make security`) | implemented | not yet run |
