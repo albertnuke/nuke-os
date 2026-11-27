@@ -24,5 +24,8 @@
   checks, SBOM/manifest/report generators.
 
 ### Fixed
+- Build steps running at the same time (kernel cross build on the VM next to a
+  chroot build) shared `/work/src`, and one step's cleanup deleted the other's
+  tree. Each step now uses its own `/work/src.<pkg>`.
 - NUKE-001: glibc built with `--enable-kernel=5.4` so `access()` works under
   Rosetta (which lacks `faccessat2`).

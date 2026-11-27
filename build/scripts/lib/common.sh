@@ -56,13 +56,15 @@ tests_wanted() { # tests_wanted critical|all
   case $NUKE_TESTS in all) return 0 ;; critical) [[ $1 == critical ]] ;; *) return 1 ;; esac
 }
 
-# unpack TARBALL — extract a source tarball into a fresh work dir and cd into it.
+# unpack TARBALL — extract a source tarball into this step's private work dir
+# ($NUKE_WORK/src.<pkg>, set by step) and cd into it. Steps running at the same
+# time (e.g. the kernel cross build next to a chroot build) never share a tree.
 unpack() {
-  local tb=$NUKE_SOURCES/$1
+  local tb=$NUKE_SOURCES/$1 sd=${NUKE_STEP_SRC:-$NUKE_WORK/src.manual}
   [[ -f $tb ]] || die "missing source $1 (run: make download)"
-  rm -rf "$NUKE_WORK/src"; mkdir -p "$NUKE_WORK/src"
-  tar -xf "$tb" -C "$NUKE_WORK/src" --no-same-owner
-  local d=("$NUKE_WORK"/src/*/)
+  rm -rf "$sd"; mkdir -p "$sd"
+  tar -xf "$tb" -C "$sd" --no-same-owner
+  local d=("$sd"/*/)
   [[ ${#d[@]} -eq 1 ]] || die "unexpected layout in $1"
   cd "${d[0]}"
 }
@@ -89,6 +91,7 @@ step() {
   stamp=$NUKE_WORK/.stamp-$pkg; : > "$stamp"; sleep 1
   log "build $name  (log: ${logf#$NUKE_ROOT/})"
   local t0=$SECONDS rc
+  NUKE_STEP_SRC=$NUKE_WORK/src.$pkg
   set +e
   ( set -e; cd "$NUKE_WORK"; "$fn" ) > "$logf" 2>&1
   rc=$?
@@ -105,7 +108,7 @@ step() {
     mkdir -p "$NUKE_MANIFESTS/files"
     _manifest_scan "$stamp" > "$NUKE_MANIFESTS/files/$pkg.files"
   fi
-  rm -rf "$NUKE_WORK/src" "$stamp"
+  rm -rf "$NUKE_STEP_SRC" "$stamp"
   ckpt_mark "$name" $((SECONDS - t0))
   log "done  $name in $((SECONDS - t0))s"
 }
