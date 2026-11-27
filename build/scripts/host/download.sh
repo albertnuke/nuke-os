@@ -11,18 +11,30 @@ mkdir -p "$NUKE_SOURCES" "$NUKE_MANIFESTS"
 touch "$PIN"
 verify_only=0; [[ ${1:-} == --verify ]] && verify_only=1
 
-fetch() {
-  local url=$1 f; f=$(basename "$url")
+# Official LFS package mirror: every LFS 13.1 tarball and patch, used when the
+# upstream URL fails (integrity is still enforced by the checksums below).
+LFS_MIRROR=https://ftp.osuosl.org/pub/lfs/lfs-packages/13.1
+
+fetch() { # fetch URL GROUP
+  local url=$1 group=$2 f u; f=$(basename "$url")
   [[ -s $NUKE_SOURCES/$f ]] && return 0
-  wget -q --tries=3 --timeout=60 -O "$NUKE_SOURCES/.$f.part" "$url" \
-    && mv "$NUKE_SOURCES/.$f.part" "$NUKE_SOURCES/$f" \
-    || { rm -f "$NUKE_SOURCES/.$f.part"; echo "DOWNLOAD FAILED: $url" >&2; return 1; }
+  local urls=("$url"); [[ $group == lfs ]] && urls+=("$LFS_MIRROR/$f")
+  for u in "${urls[@]}"; do
+    if wget -q --tries=4 --waitretry=5 --timeout=60 --retry-on-http-error=429,500,502,503,504 \
+         -O "$NUKE_SOURCES/.$f.part" "$u"; then
+      mv "$NUKE_SOURCES/.$f.part" "$NUKE_SOURCES/$f"
+      [[ $u == "$url" ]] || echo "fetched $f from the LFS mirror" >&2
+      return 0
+    fi
+    rm -f "$NUKE_SOURCES/.$f.part"
+  done
+  echo "DOWNLOAD FAILED: $url" >&2; return 1
 }
-export -f fetch; export NUKE_SOURCES
+export -f fetch; export NUKE_SOURCES LFS_MIRROR
 
 if (( ! verify_only )); then
   log "downloading sources (parallel)"
-  grep -E '^https?://' "$LIST" | awk '{print $1}' | xargs -P 8 -I{} bash -c 'fetch "$@"' _ {} \
+  grep -E '^https?://' "$LIST" | awk '{print $1, $3}' | xargs -P 8 -L 1 bash -c 'fetch "$@"' _ \
     || die "one or more downloads failed"
 fi
 
