@@ -1,0 +1,16 @@
+[Unit]
+Description=Nuke OS live session setup
+Documentation=file:///usr/share/doc/nukeos/LIVE.md
+ConditionKernelCommandLine=nuke.live
+DefaultDependencies=no
+After=systemd-remount-fs.service systemd-tmpfiles-setup.service
+Before=systemd-user-sessions.service getty-pre.target
+Wants=getty-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/nukeos/live-setup.sh
+
+[Install]
+WantedBy=sysinit.target

@@ -1,0 +1,51 @@
+#!/bin/bash
+# make download / make verify — fetch every source in packages/sources/sources.list
+# into build/cache/sources and verify it. Runs on the build VM (any user).
+#   download.sh            fetch missing files, verify all
+#   download.sh --verify   verify only (no network)
+source "$(dirname "$0")/../lib/common.sh"
+
+LIST=$NUKE_ROOT/packages/sources/sources.list
+PIN=$NUKE_MANIFESTS/sources.sha256
+mkdir -p "$NUKE_SOURCES" "$NUKE_MANIFESTS"
+touch "$PIN"
+verify_only=0; [[ ${1:-} == --verify ]] && verify_only=1
+
+fetch() {
+  local url=$1 f; f=$(basename "$url")
+  [[ -s $NUKE_SOURCES/$f ]] && return 0
+  wget -q --tries=3 --timeout=60 -O "$NUKE_SOURCES/.$f.part" "$url" \
+    && mv "$NUKE_SOURCES/.$f.part" "$NUKE_SOURCES/$f" \
+    || { rm -f "$NUKE_SOURCES/.$f.part"; echo "DOWNLOAD FAILED: $url" >&2; return 1; }
+}
+export -f fetch; export NUKE_SOURCES
+
+if (( ! verify_only )); then
+  log "downloading sources (parallel)"
+  grep -E '^https?://' "$LIST" | awk '{print $1}' | xargs -P 8 -I{} bash -c 'fetch "$@"' _ {} \
+    || die "one or more downloads failed"
+fi
+
+log "verifying checksums"
+bad=0 n=0
+while read -r url hash _; do
+  [[ $url =~ ^https?:// ]] || continue
+  f=$(basename "$url"); p=$NUKE_SOURCES/$f; n=$((n+1))
+  [[ -f $p ]] || { warn "missing $f"; bad=1; continue; }
+  sha=$(sha256sum "$p" | awk '{print $1}')
+  case $hash in
+    md5:*)    [[ $(md5sum "$p" | awk '{print $1}') == "${hash#md5:}" ]] || { warn "MD5 MISMATCH $f"; bad=1; } ;;
+    sha256:*) [[ $sha == "${hash#sha256:}" ]] || { warn "SHA256 MISMATCH $f"; bad=1; } ;;
+    tofu)     ;;
+    *)        warn "unknown hash spec for $f"; bad=1 ;;
+  esac
+  pinned=$(awk -v f="$f" '$2==f {print $1}' "$PIN")
+  if [[ -z $pinned ]]; then
+    echo "$sha  $f" >> "$PIN"
+  elif [[ $pinned != "$sha" ]]; then
+    warn "SHA256 differs from pinned value: $f"; bad=1
+  fi
+done < "$LIST"
+LC_ALL=C sort -k2 -u -o "$PIN" "$PIN"
+(( bad == 0 )) || die "source verification failed — corrupted files must be deleted and re-downloaded"
+log "all $n sources verified (sha256 pins: packages/manifests/sources.sha256)"

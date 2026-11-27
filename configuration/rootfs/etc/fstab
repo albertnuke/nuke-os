@@ -1,0 +1,6 @@
+# Begin /etc/fstab
+# The live system mounts its root (read-only SquashFS + tmpfs overlay) from the
+# initramfs; /tmp is a tmpfs provided by systemd's tmp.mount (nosuid,nodev).
+# Installed systems get real entries from Nuke Installer.
+# file system  mount-point  type  options  dump  fsck
+# End /etc/fstab

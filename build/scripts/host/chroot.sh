@@ -1,0 +1,63 @@
+#!/bin/bash
+# chroot.sh SCRIPT [ARGS...] — run a build script inside the LFS chroot (root, build VM).
+#
+# Mounts (LFS §7.3) the virtual kernel filesystems, plus the project folder:
+#   $LFS/nukeos                     <- /nukeos (READ-ONLY bind; protects host files)
+#   $LFS/nukeos/build/logs          <- writable bind
+#   $LFS/nukeos/build/checkpoints   <- writable bind
+#   $LFS/nukeos/packages/manifests  <- writable bind
+#   $LFS/nukeos/build/output        <- writable bind
+# Everything is unmounted again on exit, so the rootfs never retains host mounts.
+source "$(dirname "$0")/../lib/common.sh"
+[[ $EUID -eq 0 ]] || die "run as root on the build VM"
+[[ $# -ge 1 ]] || die "usage: chroot.sh SCRIPT [ARGS]"
+[[ -x $LFS/usr/bin/bash ]] || die "no bash in \$LFS — build the toolchain first"
+
+RW_DIRS=(build/logs build/checkpoints packages/manifests build/output)
+
+mount_all() {
+  mkdir -p "$LFS"/{dev,proc,sys,run,nukeos}
+  mountpoint -q "$LFS/dev"     || mount --bind /dev "$LFS/dev"
+  mountpoint -q "$LFS/dev/pts" || mount -t devpts devpts -o gid=5,mode=0620 "$LFS/dev/pts"
+  mountpoint -q "$LFS/proc"    || mount -t proc proc "$LFS/proc"
+  mountpoint -q "$LFS/sys"     || mount -t sysfs sysfs "$LFS/sys"
+  mountpoint -q "$LFS/run"     || mount -t tmpfs tmpfs "$LFS/run"
+  if [[ -h $LFS/dev/shm ]]; then install -d -m 1777 "$LFS$(realpath /dev/shm)"
+  else mountpoint -q "$LFS/dev/shm" || mount -t tmpfs -o nosuid,nodev tmpfs "$LFS/dev/shm"; fi
+  if ! mountpoint -q "$LFS/nukeos"; then
+    mount --bind "$NUKE_ROOT" "$LFS/nukeos"
+    mount -o remount,bind,ro "$LFS/nukeos"
+    local d
+    for d in "${RW_DIRS[@]}"; do
+      mkdir -p "$NUKE_ROOT/$d"
+      mount --bind "$NUKE_ROOT/$d" "$LFS/nukeos/$d"
+    done
+  fi
+  # Rosetta AOT translation cache (build-speed only): share rosettad's socket.
+  if [[ -S /var/cache/rosettad/uds/rosetta.sock ]]; then
+    mkdir -p "$LFS/var/cache/rosettad" "$LFS/run/rosettad"
+    mountpoint -q "$LFS/var/cache/rosettad" || mount --bind /var/cache/rosettad "$LFS/var/cache/rosettad"
+    ln -sf /var/cache/rosettad/uds/rosetta.sock "$LFS/run/rosettad/rosetta.sock"
+  fi
+  touch "$LFS/.nukeos-chroot"
+}
+
+umount_all() {
+  local d
+  for d in "${RW_DIRS[@]}"; do mountpoint -q "$LFS/nukeos/$d" && umount "$LFS/nukeos/$d"; done
+  mountpoint -q "$LFS/nukeos"  && umount "$LFS/nukeos"
+  mountpoint -q "$LFS/var/cache/rosettad" && umount "$LFS/var/cache/rosettad"
+  mountpoint -q "$LFS/dev/shm" && umount "$LFS/dev/shm"
+  mountpoint -q "$LFS/dev/pts" && umount "$LFS/dev/pts"
+  local m; for m in sys proc run dev; do mountpoint -q "$LFS/$m" && umount "$LFS/$m"; done
+  rm -f "$LFS/.nukeos-chroot"
+  true
+}
+trap umount_all EXIT
+
+mount_all
+script=$1; shift
+log "chroot: $script"
+chroot "$LFS" /usr/bin/env -i HOME=/root TERM="${TERM:-dumb}" \
+  PATH=/usr/bin:/usr/sbin NUKE_JOBS="$NUKE_JOBS" NUKE_TESTS="$NUKE_TESTS" \
+  /bin/bash "$script" "$@"

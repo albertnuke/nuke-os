@@ -1,0 +1,106 @@
+#!/bin/bash
+# Nuke OS initramfs /init
+#
+# Kernel command line:
+#   nuke.live            boot the live system from the Nuke OS medium
+#   nuke.label=LABEL     ISO 9660 volume label of the medium (default NUKEOS_01)
+#   nuke.toram           copy the system image to RAM (medium can be removed)
+#   nuke.check           verify the SHA-256 of the system image before use
+#   nuke.shell           open a shell before switching root (debugging)
+#   root=... rootfstype=... rootflags=... ro|rw   installed-system boot
+#   init=PATH            alternative init (default /usr/lib/systemd/systemd)
+export PATH=/usr/bin:/usr/sbin
+umask 022
+mount -t proc     proc     /proc -o nosuid,noexec,nodev
+mount -t sysfs    sysfs    /sys  -o nosuid,noexec,nodev
+mount -t devtmpfs devtmpfs /dev  -o mode=0755,nosuid
+mkdir -p /dev/pts && mount -t devpts devpts /dev/pts -o gid=5,mode=0620
+mount -t tmpfs    tmpfs    /run  -o mode=0755,nosuid,nodev
+exec </dev/console >/dev/console 2>&1
+
+quiet=0
+msg() { [[ $quiet == 1 ]] || echo "[nuke-initramfs] $*"; echo "<6>nuke-initramfs: $*" > /dev/kmsg 2>/dev/null; }
+rescue() {
+  echo; echo "[nuke-initramfs] ERROR: $*"
+  echo "[nuke-initramfs] Starting an emergency shell. Type 'exit' to retry the boot."
+  setsid -c bash -i 2>/dev/null || bash -i
+}
+
+live=0 label=NUKEOS_01 toram=0 check=0 shell=0 root= fstype=auto rflags= rwmode=ro init=/usr/lib/systemd/systemd
+for arg in $(cat /proc/cmdline); do
+  case $arg in
+    nuke.live) live=1 ;;
+    nuke.label=*) label=${arg#*=} ;;
+    nuke.toram) toram=1 ;;
+    nuke.check) check=1 ;;
+    nuke.shell) shell=1 ;;
+    root=*) root=${arg#root=} ;;
+    rootfstype=*) fstype=${arg#*=} ;;
+    rootflags=*) rflags=${arg#*=} ;;
+    rw) rwmode=rw ;;
+    init=*) init=${arg#init=} ;;
+    quiet) quiet=1 ;;
+  esac
+done
+
+coldplug() { # load drivers for every device that reports a modalias
+  cat /sys/bus/*/devices/*/modalias 2>/dev/null | sort -u | xargs -r modprobe -abq 2>/dev/null
+  return 0
+}
+coldplug
+
+wait_for() { # wait_for CMD... — retry up to ~30 s while USB/NVMe devices appear
+  local i out
+  for ((i = 0; i < 60; i++)); do
+    out=$("$@" 2>/dev/null) && [[ -n $out ]] && { echo "$out"; return 0; }
+    (( i % 6 == 5 )) && coldplug
+    sleep 0.5
+  done
+  return 1
+}
+
+boot_live() {
+  local dev sfs=/run/nukeos/medium/nukeos/rootfs.sfs
+  msg "looking for the Nuke OS medium (label $label)"
+  dev=$(wait_for blkid -L "$label") || { rescue "medium labelled $label not found"; return 1; }
+  dev=${dev%%$'\n'*}
+  mkdir -p /run/nukeos/{medium,rootfs,cow}
+  mount -t iso9660 -o ro "$dev" /run/nukeos/medium 2>/dev/null || mount -o ro "$dev" /run/nukeos/medium \
+    || { rescue "cannot mount $dev"; return 1; }
+  [[ -f $sfs ]] || { rescue "system image missing on $dev"; return 1; }
+  if [[ $check == 1 ]]; then
+    msg "verifying system image (this takes a while)"
+    ( cd /run/nukeos/medium/nukeos && sha256sum -c rootfs.sfs.sha256 ) || { rescue "system image checksum MISMATCH — the medium is damaged"; return 1; }
+  fi
+  if [[ $toram == 1 ]]; then
+    msg "copying system image to RAM"
+    cp "$sfs" /run/nukeos/rootfs.sfs && sfs=/run/nukeos/rootfs.sfs
+  fi
+  mount -t squashfs -o ro,loop "$sfs" /run/nukeos/rootfs || { rescue "cannot mount system image"; return 1; }
+  [[ $toram == 1 ]] && umount /run/nukeos/medium
+  mount -t tmpfs -o mode=0755,size=75% nuke-cow /run/nukeos/cow
+  mkdir -p /run/nukeos/cow/{upper,work}
+  mount -t overlay overlay \
+    -o lowerdir=/run/nukeos/rootfs,upperdir=/run/nukeos/cow/upper,workdir=/run/nukeos/cow/work /sysroot \
+    || { rescue "cannot create the overlay root"; return 1; }
+  echo "$dev" > /run/nukeos/medium-device
+}
+
+boot_installed() {
+  local dev
+  [[ -n $root ]] || { rescue "no root= given and not a live boot"; return 1; }
+  case $root in
+    UUID=*|LABEL=*|PARTUUID=*|PARTLABEL=*) dev=$(wait_for findfs "$root") ;;
+    /dev/*) dev=$(wait_for bash -c "[[ -b $root ]] && echo $root") ;;
+  esac
+  [[ -n ${dev:-} ]] || { rescue "root device $root not found"; return 1; }
+  mount -t "$fstype" -o "$rwmode${rflags:+,$rflags}" "$dev" /sysroot || { rescue "cannot mount $dev"; return 1; }
+}
+
+until mountpoint -q /sysroot; do
+  if [[ $live == 1 ]]; then boot_live; else boot_installed; fi
+done
+[[ $shell == 1 ]] && rescue "nuke.shell requested (root is mounted at /sysroot)"
+[[ -x /sysroot$init || -L /sysroot$init ]] || rescue "init $init not found in root filesystem"
+msg "switching to the system"
+exec switch_root /sysroot "$init"

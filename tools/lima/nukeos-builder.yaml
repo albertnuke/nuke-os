@@ -1,0 +1,25 @@
+# Nuke OS isolated build VM (Lima, Apple Virtualization.framework).
+# - aarch64 Debian 13 guest; x86_64 target code runs via Rosetta binfmt.
+# - All LFS build trees live on the guest's own ext4 disk (/mnt/lfs),
+#   never on host storage. Only this project folder is shared (virtiofs).
+minimumLimaVersion: 2.0.0
+base:
+- template:_images/debian-13
+vmType: vz
+arch: aarch64
+cpus: 14
+memory: 16GiB
+disk: 160GiB
+mountType: virtiofs
+mounts:
+- location: "/Users/albert/Desktop/build"
+  mountPoint: "/nukeos"
+  writable: true
+vmOpts:
+  vz:
+    rosetta:
+      enabled: true
+      binfmt: true
+containerd:
+  system: false
+  user: false

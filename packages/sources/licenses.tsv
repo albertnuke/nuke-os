@@ -1,0 +1,98 @@
+# package	declared SPDX license (from upstream metadata; not an audit)
+Linux-PAM	BSD-3-Clause OR GPL-2.0-or-later
+Python	PSF-2.0
+acl	LGPL-2.1-or-later AND GPL-2.0-or-later
+attr	LGPL-2.1-or-later AND GPL-2.0-or-later
+autoconf	GPL-3.0-or-later WITH Autoconf-exception-3.0
+automake	GPL-2.0-or-later
+bash	GPL-3.0-or-later
+bc	BSD-2-Clause
+binutils	GPL-3.0-or-later
+bison	GPL-3.0-or-later
+bzip2	bzip2-1.0.6
+coreutils	GPL-3.0-or-later
+cpio	GPL-3.0-or-later
+dbus	AFL-2.1 OR GPL-2.0-or-later
+dejagnu	GPL-3.0-or-later
+diffutils	GPL-3.0-or-later
+dosfstools	GPL-3.0-or-later
+e2fsprogs	GPL-2.0-only AND LGPL-2.0-only
+elfutils	GPL-3.0-or-later AND (GPL-2.0-or-later OR LGPL-3.0-or-later)
+expat	MIT
+expect	LicenseRef-Expect-PublicDomain
+file	BSD-2-Clause
+findutils	GPL-3.0-or-later
+flex	LicenseRef-flex-BSD
+flit_core	BSD-3-Clause
+gawk	GPL-3.0-or-later
+gcc	GPL-3.0-or-later WITH GCC-exception-3.1
+gdbm	GPL-3.0-or-later
+gettext	GPL-3.0-or-later AND LGPL-2.1-or-later
+glibc	LGPL-2.1-or-later
+glibc-patch	LGPL-2.1-or-later
+gmp	LGPL-3.0-or-later OR GPL-2.0-or-later
+gperf	GPL-3.0-or-later
+grep	GPL-3.0-or-later
+groff	GPL-3.0-or-later
+grub	GPL-3.0-or-later
+gzip	GPL-3.0-or-later
+iana-etc	MIT
+inetutils	GPL-3.0-or-later
+iproute2	GPL-2.0-or-later
+jinja2	BSD-3-Clause
+kbd	GPL-2.0-or-later
+kmod	LGPL-2.1-or-later AND GPL-2.0-or-later
+less	GPL-3.0-or-later OR BSD-2-Clause
+libburn	GPL-2.0-or-later
+libcap	BSD-3-Clause OR GPL-2.0-only
+libffi	MIT
+libisoburn	GPL-2.0-or-later
+libisofs	GPL-2.0-or-later
+libmnl	LGPL-2.1-or-later
+libnftnl	GPL-2.0-or-later
+libpipeline	GPL-3.0-or-later
+libtool	GPL-2.0-or-later
+libxcrypt	LGPL-2.1-or-later
+linux	GPL-2.0-only WITH Linux-syscall-note
+lz4	BSD-2-Clause AND GPL-2.0-or-later
+m4	GPL-3.0-or-later
+make	GPL-3.0-or-later
+man-db	GPL-2.0-or-later
+man-pages	LicenseRef-man-pages-various
+markupsafe	BSD-3-Clause
+meson	Apache-2.0
+mpc	LGPL-3.0-or-later
+mpdecimal	BSD-2-Clause
+mpfr	LGPL-3.0-or-later
+mtools	GPL-3.0-or-later
+nano	GPL-3.0-or-later
+ncurses	X11-distribute-modifications-variant
+nftables	GPL-2.0-only
+ninja	Apache-2.0
+openssl	Apache-2.0
+packaging	Apache-2.0 OR BSD-2-Clause
+patch	GPL-3.0-or-later
+pcre2	BSD-3-Clause WITH PCRE2-exception
+perl	Artistic-1.0-Perl OR GPL-1.0-or-later
+pkgconf	ISC
+procps-ng	GPL-2.0-or-later AND LGPL-2.0-or-later
+psmisc	GPL-2.0-or-later
+readline	GPL-3.0-or-later
+sed	GPL-3.0-or-later
+setuptools	MIT
+shadow	BSD-3-Clause
+sqlite-autoconf	blessing
+squashfs-tools	GPL-2.0-or-later
+sudo	ISC
+systemd	LGPL-2.1-or-later AND GPL-2.0-or-later
+tar	GPL-3.0-or-later
+tcl	TCL
+texinfo	GPL-3.0-or-later
+tzdata	LicenseRef-tzdata-PublicDomain
+util-linux	GPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-3-Clause
+vim	Vim
+wheel	MIT
+which	GPL-3.0-or-later
+xz	0BSD AND GPL-2.0-or-later
+zlib	Zlib
+zstd	BSD-3-Clause OR GPL-2.0-only

@@ -1,0 +1,196 @@
+# Nuke OS — Architecture
+
+This document records how Nuke OS is built and why. It is updated whenever a
+significant engineering decision is made. Status words follow the convention in
+[BUILD_STATUS.md](BUILD_STATUS.md) (planned / implemented / compiled / tested …).
+
+## 1. Goals and scope of this revision
+
+Nuke OS is an independent x86_64 Linux distribution built from source on a
+Linux From Scratch (LFS) foundation. It is **not** a rebrand of an existing
+distribution: every binary in the image is compiled by this project's own
+toolchain from upstream source tarballs listed in
+[`packages/sources/sources.list`](packages/sources/sources.list).
+
+Revision 0.1 (milestone *0.1 Alpha, bootable base OS*) covers: the toolchain,
+the LFS base system, Linux-PAM/sudo/nftables, a hardened LTS kernel, and a
+hybrid live ISO (BIOS + UEFI, CD + USB) with a console live session. Graphical
+desktop, installer, package manager and applications are later milestones
+([ROADMAP.md](ROADMAP.md)).
+
+## 2. Build environment and host safety
+
+```
+macOS host (Apple Silicon, arm64)
+ └─ Lima VM "nukeos-builder"  (Apple Virtualization.framework, Debian 13 aarch64)
+     ├─ /nukeos            ← this project folder, shared via virtiofs
+     ├─ /mnt/lfs           ← target root filesystem, on the VM's own virtual disk
+     │    chapters 5–6: cross-compiled natively on aarch64 (target x86_64-lfs-linux-gnu)
+     │    chapters 7+:  chroot whose x86_64 programs run under Rosetta 2 for Linux
+     └─ rosettad           ← Rosetta ahead-of-time translation cache (speed only)
+ └─ QEMU (host)            ← boot tests of the finished ISO on virtual hardware
+```
+
+**Decision: Lima + Rosetta rather than a full x86_64 VM.** The host is arm64.
+A complete x86_64 VM under QEMU TCG is roughly 5–10× slower than native; the
+LFS chroot under Rosetta runs at a large fraction of native speed. LFS
+chapters 5–6 are already a cross build (`--target=x86_64-lfs-linux-gnu`), so
+they run natively on aarch64. Only chapter 7 onward needs to execute x86_64
+code, and Rosetta's binfmt handler (registered with the `F` flag, so it works
+inside a chroot) provides that. Rosetta reports `uname -m = x86_64` to the
+programs it runs, so `config.guess`, Perl, OpenSSL and Python all configure
+for x86_64 natively. Alternatives considered: qemu-user binfmt (more complete
+syscall coverage but slower), Docker Desktop (same Rosetta engine, extra
+daemon), full cross compilation of chapter 8 (LFS is not designed for it).
+
+**Consequence:** Rosetta lacks some newer syscalls (see
+[KNOWN_ISSUES.md](KNOWN_ISSUES.md) NUKE-001/002). That affects the build
+sandbox only. The ISO runs on real kernels or QEMU, where every syscall exists.
+
+**Host safety rules (enforced by the scripts):**
+
+- The target root is a plain directory on the VM's virtual disk (`/dev/vda`).
+  No script touches a host or physical block device; `prepare.sh` refuses any
+  `LFS` other than `/mnt/lfs`, and `make check` verifies the VM root device.
+- Inside the chroot the project folder is bind-mounted **read-only**, with
+  only `build/logs`, `build/checkpoints`, `build/output` and
+  `packages/manifests` writable. A stray `rm -rf` in a build cannot reach the
+  rest of the host files.
+- All mounts are undone when a chroot stage exits (`trap` in `chroot.sh`).
+- Boot tests attach the ISO read-only to QEMU; no virtual disk is written.
+
+## 3. Build system
+
+`make` on the host drives stage scripts in the VM (`limactl shell`). Stages:
+
+| make target | script(s) | runs as / where |
+|---|---|---|
+| `vm`, `check` | `host/vm-provision.sh`, `host/check.sh` | VM |
+| `download`, `verify` | `host/download.sh` | VM |
+| `toolchain` | `lfs/ch5-cross-toolchain.sh`, `lfs/ch6-temp-tools.sh` | VM, user `lfs` |
+| `base` | `lfs/ch7-chroot-tools.sh`, `lfs/ch8-base-system.sh`, `nuke/base-extras.sh` | chroot |
+| `configure` | `nuke/finalize.sh` | chroot |
+| `kernel` | `nuke/kernel.sh` | chroot |
+| `iso` | `nuke/mkiso.sh`, `tools/release-files.py` | chroot, host |
+| `test` | `tests/boot/qemu-boot-test.py` | host QEMU |
+
+**Steps and checkpoints.** Every package is a `step NAME FUNCTION [OUTPUTS]`
+(`build/scripts/lib/common.sh`). A step runs in a subshell with `errexit`
+and `pipefail`, logs to `build/logs/<stage>/<pkg>.log`, must produce its
+declared output files, and only then writes `build/checkpoints/<step>.done`.
+The checkpoint records the **build id** of the rootfs (`/mnt/lfs/.nukeos-build-id`,
+a UUID created with the rootfs). If the rootfs is recreated, every checkpoint
+becomes invalid automatically, so a stage can never be skipped against a tree
+that does not contain its output. A failed step stops the build and prints the
+log tail. `make status` reports progress from the checkpoints.
+
+**Sources.** `sources.list` pins every tarball with the MD5 published in the
+LFS/BLFS 13.1 books, or the SHA-256 published upstream (kernel). Four extra
+packages have no upstream checksum; those are pinned trust-on-first-use. After
+the first download, every file's SHA-256 is pinned in
+`packages/manifests/sources.sha256`, and later verifications compare against
+that pin as well.
+
+**Package file manifests.** For every chroot step, all files whose inode
+changed during the step (ctime scan) are written to
+`packages/manifests/files/<pkg>.files`. This file-ownership data will seed the
+native package database (§6), so the base system does not have to be rebuilt
+to become package-managed.
+
+## 4. Foundation: LFS 13.1 (systemd) + BLFS 13.1
+
+Versions are exactly those of LFS 13.1-systemd (GCC 16.2, glibc 2.44,
+binutils 2.47, systemd 261.2, Python 3.14.7, OpenSSL 4.0.1, …). Deliberate
+deviations:
+
+| Deviation | Reason |
+|---|---|
+| Linux **6.18.65 LTS** instead of the book's 7.1.8 | the spec requires an LTS kernel |
+| glibc `--enable-kernel=5.4` (book: 5.10) | keeps glibc's faccessat2 fallback, required under Rosetta (NUKE-001); no effect on real kernels |
+| GMP `--enable-fat`, libffi `--with-gcc-arch=x86-64` | the image must run on any x86-64 CPU, not just the build CPU |
+| Linux-PAM built after Meson; shadow rebuilt with PAM; systemd built with `-D pam=enabled` | PAM from the start (BLFS 13.1 instructions), no later rebuild |
+| systemd `-D dns-servers=''`, `-D ntp-servers=pool.ntp.org` | privacy: no compiled-in fallback to large public DNS providers |
+| `pam_faillock` in `system-auth`; `pam_wheel` for `su` | brute-force lockout, least privilege |
+| All glibc `SUPPORTED` locales | installer language selection |
+| Docs-only tarballs dropped; interactive steps skipped | non-interactive build |
+| Tests: `NUKE_TESTS=critical` (binutils, GMP, plus the mandatory toolchain sanity checks) | glibc/GCC suites under emulation take many hours and mostly report emulator gaps (NUKE-002); they must run on native x86_64 before 1.0 |
+
+Packages added on top of LFS for 0.1 (`nuke/base-extras.sh`): Linux-PAM,
+sudo, libmnl, libnftnl, nftables, cpio, squashfs-tools, libburn, libisofs,
+libisoburn (xorriso), mtools, dosfstools, which, nano.
+
+**Multilib decision.** No native 32-bit libraries in the base. Steam and other
+32-bit software are delivered as Flatpaks whose runtimes carry their own i386
+libraries, and Wine's WoW64 mode runs 32-bit Windows code without host 32-bit
+libraries. This keeps the base small and avoids maintaining a second ABI.
+
+## 5. Live ISO
+
+```
+GRUB 2.14 (i386-pc BIOS, x86_64-efi, i386-efi)   built by grub-mkrescue/xorriso
+ └─ /boot/vmlinuz  /boot/initrd.img  ← nuke-mkinitramfs (bash + util-linux + kmod)
+     └─ init: find medium by ISO label → mount /nukeos/rootfs.sfs (SquashFS, zstd)
+              → overlay (lower: SquashFS read-only, upper: tmpfs) → switch_root
+         └─ systemd 261 → nuke-live-setup (live user, sudo) → autologin console
+```
+
+- Hybrid image: El Torito BIOS + UEFI (x86_64 and IA32 EFI) on CD, plus a
+  protective MBR/GPT, so the same file boots when written to a USB stick.
+- The live root is read-only SquashFS with a tmpfs upper layer: nothing on the
+  machine's disks is touched. `nuke.toram` copies the image to RAM;
+  `nuke.check` verifies its SHA-256 first.
+- The initramfs also handles installed systems (`root=UUID=…`), for the
+  future installer. That path is implemented but **not yet tested**.
+- Live-only configuration (user `nuke`, passwordless sudo, autologin) is
+  created at boot by `nuke-live-setup.service` and a systemd generator, only
+  when the kernel command line contains `nuke.live`. It lives in RAM and is
+  never part of the system image an installer would copy.
+- Boot menu: Try Nuke OS · Install Nuke OS · Safe Graphics Mode · Recovery Mode,
+  plus advanced options (verbose, to-RAM, media check, firmware setup).
+
+## 6. Package management (milestone 0.4 — planned)
+
+Engineering evaluation (summary):
+
+| | pacman/libalpm | dpkg/APT | RPM/DNF |
+|---|---|---|---|
+| Native fit for a source-built LFS system | build recipes (`PKGBUILD`) map 1:1 onto LFS instructions | needs Debian policy, debhelper | needs spec files, rpm macros |
+| Dependencies to add to LFS | small (libarchive, curl, gpgme) | large (perl tooling, debhelper) | large (rpm, libsolv, python stack) |
+| Repository format / signing | simple db tarball, GPG-signed packages and dbs | mature, heavier | mature, heavier |
+| Hooks / transaction log / file ownership | yes | yes | yes |
+
+**Decision: pacman/libalpm**, as the spec prefers. Packages will be built with
+`makepkg` from recipes in `packages/recipes/`, signed with project keys, and
+published to `repository/{stable,testing,development}`. The `nuke` CLI wraps
+libalpm and Flatpak. The 0.1 per-package file manifests (§3) will be converted
+into a pacman local database, so the existing base becomes package-managed
+without a rebuild. Arch Linux repositories will **not** be used.
+
+## 7. Desktop, installer and applications (milestones 0.2–0.5 — planned)
+
+- **Graphics/session (0.2):** Mesa (Vulkan + OpenGL), libdrm, Wayland,
+  **labwc** compositor with XWayland, **LXQt 2.x on Qt 6** as the shell base,
+  PipeWire + WirePlumber, NetworkManager, BlueZ, libinput, linux-firmware
+  (redistributable parts only). Nuke Desktop is a theme, panel layout,
+  settings defaults and native apps on these components. No compositor or
+  toolkit is written from scratch.
+- **Installer (0.3):** Calamares with Nuke branding and modules for GPT/EFI,
+  ext4 (default), optional Btrfs and LUKS2, tested only against disposable
+  virtual disks.
+- **Native apps (0.4–0.5):** Qt 6 applications sharing one design system.
+  Existing mature components (e.g. a file manager or terminal widget) are
+  reused and themed, not rewritten.
+
+## 8. Security architecture
+
+See [SECURITY.md](SECURITY.md) for every protection, its purpose and how it is
+validated. In short: hardened kernel config (KASLR, stack protector, strict
+RWX, hardened usercopy, init-on-alloc, Landlock/Yama/lockdown/AppArmor LSMs
+compiled in, signed modules), sysctl hardening, an nftables default-deny
+inbound firewall, PAM with faillock, root locked, and no listening services
+or SSH by default.
+
+## 9. Repository layout
+
+See [README.md](README.md#layout). Generated state lives in `build/` (git-ignored
+except for scripts); everything needed to reproduce the build is committed.

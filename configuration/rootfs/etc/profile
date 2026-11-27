@@ -1,0 +1,22 @@
+# Begin /etc/profile (LFS 13.1 §9.7, Nuke OS)
+for i in $(locale); do
+  unset ${i%=*}
+done
+
+if [[ "$TERM" = linux ]]; then
+  export LANG=C.UTF-8
+else
+  source /etc/locale.conf
+  for i in $(locale); do
+    key=${i%=*}
+    if [[ -v $key ]]; then
+      export $key
+    fi
+  done
+fi
+
+for f in /etc/profile.d/*.sh; do
+  [ -r "$f" ] && . "$f"
+done
+unset f i key
+# End /etc/profile

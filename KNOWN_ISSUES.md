@@ -1,0 +1,83 @@
+# Nuke OS — Known issues and limitations
+
+Every limitation we know about, with its impact and the plan. IDs are stable
+and referenced from code comments.
+
+## Build environment (affects building, not the finished OS)
+
+**NUKE-001 — Rosetta for Linux lacks `faccessat2`; glibc built for kernel ≥ 5.4.**
+Inside the x86_64 chroot (run by Rosetta 2), `faccessat2` returns `ENOSYS`.
+glibc configured with `--enable-kernel=5.10` assumes the syscall exists and
+drops its fallback, so `test -x` / `access(X_OK)` fail for every file and
+every `configure` script aborts. Fix: glibc is configured with
+`--enable-kernel=5.4`, which compiles the documented fallback to `faccessat`.
+On real kernels the fallback is never used. Diagnosed with
+`tests/diag/access-probe.c`.
+
+**NUKE-002 — Other syscalls missing under Rosetta; most test suites not run.**
+`tests/diag/syscall-probe.c` shows Rosetta also lacks clone3, close_range,
+openat2, pidfd_open, pidfd_getfd, epoll_pwait2, mount_setattr, landlock,
+futex_waitv, rseq, io_uring and statmount. glibc and most programs fall back
+gracefully, but test suites that exercise these (glibc, systemd, util-linux,
+Python, GCC) would report emulator gaps, not real defects, and take many hours
+emulated. So the default policy `NUKE_TESTS=critical` runs only binutils and GMP
+(must pass), plus the mandatory toolchain sanity checks. **Before 1.0 the full
+LFS test suites must run on native x86_64 hardware** (`NUKE_TESTS=all`).
+
+**NUKE-003 — Builds under emulation are slow.** Measured on an M5 Pro:
+process start ≈ 8 ms (native 0.2 ms), `-O2` compile ≈ 7× native, `configure`
+scripts ≈ 20–25× native. Mitigations: Rosetta's AOT cache (`rosettad`) is
+shared into the chroot, and the kernel is cross-compiled at native speed with
+the project's own chapter-5 cross GCC.
+
+**NUKE-011 — Python built without PGO.** `--enable-optimizations` would run
+Python's profiling workload under emulation (~1 h). Python is about 10–20%
+slower than a PGO build. Re-enable with `NUKE_PYTHON_PGO=1` on native hardware.
+
+## Operating system (0.1 Alpha)
+
+**NUKE-004 — Console only.** No graphical desktop, display server, audio stack
+or Nuke applications yet (milestone 0.2+). The live session is a text console.
+
+**NUKE-005 — Userspace hardening flags are partial.** GCC defaults to PIE and
+the stack protector, and glibc uses `--enable-stack-protector=strong`. Global
+`_FORTIFY_SOURCE=3`, `-fstack-clash-protection`, `-fcf-protection` and
+`-z now` are **not** applied to LFS base packages yet. Planned with the
+package-recipe rebuild (0.4).
+
+**NUKE-006 — Module signature enforcement and kernel lockdown are off by
+default.** Modules are signed, but unsigned ones still load. This stays off until
+out-of-tree drivers (NVIDIA) have a signing workflow. Opt-in:
+`module.sig_enforce=1 lockdown=integrity`.
+
+**NUKE-007 — Secure Boot is not supported.** GRUB and the kernel are not
+signed by a key in the Microsoft UEFI CA chain (no shim). Disable Secure Boot
+to boot the ISO. Evaluated for 1.0.
+
+**NUKE-008 — No CA certificate bundle and no HTTPS clients.** make-ca/p11-kit,
+curl and wget are not in 0.1, so there is no package download or TLS client yet.
+Planned for 0.2/0.4 together with NetworkManager and the package manager.
+
+**NUKE-009 — Four sources are pinned trust-on-first-use.** libnftnl 1.3.2,
+nftables 1.1.7, squashfs-tools 4.7.5 and mtools 4.0.50 publish no checksum in
+BLFS 13.1. They were downloaded over HTTPS and their SHA-256 pinned in
+`packages/manifests/sources.sha256`. Upstream GPG signature verification is
+planned.
+
+**NUKE-010 — Hardware support is untested on real machines.** All testing so
+far is QEMU (software emulation of i440fx/q35, e1000, AHCI/PIIX, xHCI). No
+claim is made about any physical computer. No firmware (linux-firmware,
+microcode) ships yet. Most Wi-Fi chips and AMD GPUs need it, so Wi-Fi does not
+work and AMD graphics falls back to the firmware framebuffer (simpledrm).
+
+**NUKE-012 — "Install Nuke OS" boots the live system with a notice.** The
+graphical installer is milestone 0.3. In 0.1 the menu entry boots the live
+system and prints a message that no installer exists yet. It never touches
+disks.
+
+**NUKE-013 — Installed-system boot path in the initramfs is untested.**
+`nuke-mkinitramfs` supports `root=UUID=…` for future installs. Only the live
+path has been exercised.
+
+**NUKE-014 — No boot splash or graphical GRUB theme.** The text menu uses Nuke
+colors. A Plymouth splash and GRUB theme come with the desktop branding (0.2).

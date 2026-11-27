@@ -1,0 +1,15 @@
+# Nuke OS: DHCP on any wired Ethernet interface (systemd-networkd).
+[Match]
+Type=ether
+Kind=!*
+
+[Network]
+DHCP=yes
+IPv6PrivacyExtensions=yes
+
+[DHCPv4]
+# Do not send the hostname to the DHCP server (privacy).
+SendHostname=no
+
+[DHCPv6]
+SendHostname=no

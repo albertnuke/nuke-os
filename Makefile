@@ -1,0 +1,96 @@
+# Nuke OS — top-level build entry point (run on the macOS host).
+#
+# Every build stage runs inside the isolated Lima VM "nukeos-builder"; the
+# target root filesystem lives on that VM's own virtual disk (/mnt/lfs).
+# Nothing here partitions, formats or writes to physical host storage.
+#
+#   make all        vm → check → download → toolchain → base → configure → kernel → iso → test
+#   make status     show checkpoint state
+# Stages are resumable: completed steps are skipped while their checkpoint is valid.
+
+VM        ?= nukeos-builder
+VMCONF    := tools/lima/nukeos-builder.yaml
+LIMA      := limactl shell $(VM) --
+ROOT_VM   := /nukeos
+SCRIPTS   := $(ROOT_VM)/build/scripts
+CHROOT    := $(LIMA) sudo bash $(SCRIPTS)/host/chroot.sh
+ISO       := build/output/NukeOS-x86_64.iso
+NUKE_TESTS ?= critical
+export NUKE_TESTS
+
+.PHONY: all vm check download verify toolchain base configure kernel iso test test-bios test-uefi \
+        test-usb test-recovery status shell chroot release-files clean-output \
+        firmware graphics network desktop packages flatpak applications installer security release
+
+all: vm check download toolchain base kernel configure iso test
+
+vm:
+	@limactl list -q 2>/dev/null | grep -qx $(VM) || limactl create --name=$(VM) --tty=false $(VMCONF)
+	@limactl list --format '{{.Status}}' $(VM) | grep -q Running || limactl start $(VM)
+	@$(LIMA) sudo bash $(SCRIPTS)/host/vm-provision.sh
+
+check: vm
+	@$(LIMA) bash $(SCRIPTS)/host/check.sh
+
+download: vm
+	@$(LIMA) bash $(SCRIPTS)/host/download.sh
+
+verify: vm
+	@$(LIMA) bash $(SCRIPTS)/host/download.sh --verify
+
+toolchain: vm
+	@$(LIMA) sudo NUKE_TESTS=$(NUKE_TESTS) bash $(SCRIPTS)/host/toolchain.sh
+
+base: vm
+	@$(LIMA) sudo NUKE_TESTS=$(NUKE_TESTS) bash $(SCRIPTS)/host/base.sh
+
+configure: vm
+	@$(CHROOT) $(SCRIPTS)/nuke/finalize.sh
+
+# Cross-compile natively on the VM with the project's own chapter-5 cross GCC,
+# then install into the system from inside the chroot (records the manifest).
+kernel: vm
+	@$(LIMA) sudo bash $(SCRIPTS)/nuke/kernel.sh
+	@$(CHROOT) $(SCRIPTS)/nuke/kernel.sh
+	@cp build/output/kernel/config-*-nukeos kernel/config/ 2>/dev/null || true
+
+iso: vm
+	@$(CHROOT) $(SCRIPTS)/nuke/mkiso.sh
+	@$(MAKE) --no-print-directory release-files
+
+release-files:
+	@python3 -I tools/release-files.py
+
+test: test-bios test-uefi test-usb test-recovery
+	@python3 -I tools/test-report.py
+
+test-bios:
+	python3 -I tests/boot/qemu-boot-test.py $(ISO) bios-cd
+test-uefi:
+	python3 -I tests/boot/qemu-boot-test.py $(ISO) uefi-cd
+test-usb:
+	python3 -I tests/boot/qemu-boot-test.py $(ISO) bios-usb
+	python3 -I tests/boot/qemu-boot-test.py $(ISO) uefi-usb
+test-recovery:
+	python3 -I tests/boot/qemu-boot-test.py $(ISO) uefi-cd --entry 3
+
+status:
+	@python3 -I tools/build-status.py
+
+# Static validation of the security configuration inside the built system.
+security: vm
+	@$(CHROOT) $(ROOT_VM)/tests/security/check-config.sh
+
+shell: vm
+	limactl shell $(VM)
+
+chroot: vm
+	limactl shell $(VM) sudo bash $(SCRIPTS)/host/chroot.sh /bin/bash -l
+
+clean-output:
+	rm -f build/output/NukeOS-x86_64.iso build/output/SHA256SUMS
+
+# Stages from the master specification that do not exist yet. They fail loudly
+# instead of pretending to work; see ROADMAP.md for when each one lands.
+firmware graphics network desktop packages flatpak applications installer release:
+	@echo "make $@: not implemented in Nuke OS 0.1 Alpha — see ROADMAP.md" >&2; exit 2

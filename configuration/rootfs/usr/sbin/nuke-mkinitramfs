@@ -1,0 +1,57 @@
+#!/bin/bash
+# nuke-mkinitramfs — build the Nuke OS initramfs.
+#   nuke-mkinitramfs KERNEL_VERSION OUTPUT_FILE
+# The image contains bash, a small set of util-linux/coreutils/kmod tools with
+# their shared libraries, storage/USB/filesystem modules for coldplug, and
+# /usr/lib/nukeos/initramfs/init. It supports live boot (nuke.live) and
+# booting an installed root (root=UUID=/LABEL=/PARTUUID=/device).
+set -euo pipefail
+kver=${1:?usage: nuke-mkinitramfs KVER OUTPUT}
+out=${2:?usage: nuke-mkinitramfs KVER OUTPUT}
+moddir=/usr/lib/modules/$kver
+[[ -d $moddir ]] || { echo "no modules for $kver" >&2; exit 1; }
+work=$(mktemp -d /tmp/nuke-initramfs.XXXXXX)
+trap 'rm -rf "$work"' EXIT
+
+mkdir -p "$work"/{dev,proc,sys,run,sysroot,tmp,etc} "$work"/usr/{bin,sbin,lib} "$work/lib64"
+ln -s usr/bin "$work/bin"; ln -s usr/sbin "$work/sbin"; ln -s usr/lib "$work/lib"
+
+bins=(bash cat ls mkdir rmdir mknod ln rm cp mv chmod sleep echo printf grep sed cut tr
+      head tail wc sort uniq stat readlink basename dirname uname sha256sum dmesg true false
+      mount umount switch_root blkid findfs losetup lsblk setsid kmod modprobe depmod
+      mountpoint findmnt fsck fsck.ext4 e2fsck cryptsetup)
+add_lib() {
+  local l=$1
+  [[ -e $work$l ]] && return 0
+  mkdir -p "$work$(dirname "$l")"
+  cp -L "$l" "$work$l"
+}
+for b in "${bins[@]}"; do
+  p=$(command -v "$b" 2>/dev/null) || continue
+  [[ -f $p ]] || continue
+  dest=$work/usr/bin/$b
+  [[ $p == */sbin/* ]] && dest=$work/usr/sbin/$b
+  cp -L "$p" "$dest"
+  while read -r lib; do add_lib "$lib"; done < <(ldd "$p" 2>/dev/null | grep -oE '/[^ ]+' | sort -u)
+done
+ln -sf bash "$work/usr/bin/sh"
+for t in modprobe depmod insmod rmmod lsmod modinfo; do ln -sf ../bin/kmod "$work/usr/sbin/$t"; done
+[[ -e $work/lib64/ld-linux-x86-64.so.2 ]] || ln -s ../usr/lib/ld-linux-x86-64.so.2 "$work/lib64/ld-linux-x86-64.so.2"
+
+# Modules for storage controllers, USB, input (emergency shell) and filesystems.
+mkdir -p "$work$moddir"
+cp "$moddir"/modules.{order,builtin,builtin.modinfo} "$work$moddir/"
+for d in kernel/drivers/{ata,scsi,nvme,usb,mmc,block,md,cdrom,hid,input,virtio,firmware} kernel/fs kernel/lib kernel/crypto; do
+  [[ -d $moddir/$d ]] || continue
+  mkdir -p "$work$moddir/$(dirname "$d")"
+  cp -a "$moddir/$d" "$work$moddir/$d"
+done
+depmod -b "$work" "$kver"
+
+install -m755 /usr/lib/nukeos/initramfs/init "$work/init"
+grep -E '^(NAME|VERSION|ID)=' /etc/os-release > "$work/etc/initrd-release"
+touch "$work/etc/fstab"
+
+( cd "$work" && find . -print0 | LC_ALL=C sort -z | cpio --null -o -H newc --quiet --reproducible ) \
+  | zstd -q -19 -T0 > "$out"
+echo "initramfs: $out ($(du -h "$out" | cut -f1))"

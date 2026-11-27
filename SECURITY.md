@@ -1,0 +1,114 @@
+# Nuke OS — Security
+
+Security is part of the base design, not a later add-on. This file lists every
+protection Nuke OS claims, why it exists, where it is implemented, how to
+validate it, and its **real** status. A protection is only "tested" once a
+recorded test run checked it (see `tests/results/` and
+`build/output/TEST_REPORT.md`). Nothing here is a security score or a
+guarantee.
+
+Status words: *implemented* (in the source/config), *compiled* (in a built
+image), *tested* (checked by an automated test against a booted image),
+*planned*.
+
+## Reporting a vulnerability
+
+There is no public infrastructure yet (no website, mailing list or bug
+tracker exists). Until one does, report issues privately to the project
+maintainer. No security advisory channel should be assumed to exist.
+
+## 1. Kernel (Linux 6.18 LTS) — `kernel/config/nukeos.fragment`
+
+| Protection | Purpose | Validation | Status |
+|---|---|---|---|
+| KASLR (`RANDOMIZE_BASE`, `RANDOMIZE_MEMORY`) | randomise kernel/memory layout | `required.list` check at build; `/proc/kallsyms` addresses differ per boot (as root) | implemented |
+| `STACKPROTECTOR_STRONG`, `VMAP_STACK`, `SCHED_STACK_END_CHECK` | detect stack smashing/overflow | build-time `required.list` | implemented |
+| `STRICT_KERNEL_RWX`, `STRICT_MODULE_RWX` | W^X for kernel and module memory | `required.list` | implemented |
+| `HARDENED_USERCOPY`, `FORTIFY_SOURCE` | bounds-check copies to/from user space | `required.list` | implemented |
+| `INIT_ON_ALLOC_DEFAULT_ON`, `INIT_STACK_ALL_ZERO`, `ZERO_CALL_USED_REGS` | remove uninitialised-memory info leaks | `required.list` (first) / resolved config | implemented |
+| `SLAB_FREELIST_RANDOM/HARDENED`, `RANDOM_KMALLOC_CACHES`, `SHUFFLE_PAGE_ALLOCATOR`, `LIST_HARDENED`, `BUG_ON_DATA_CORRUPTION` | make heap exploitation harder | resolved config | implemented |
+| `LEGACY_VSYSCALL_NONE`, no `X86_IOPL_IOPERM`, `STRICT_DEVMEM` | remove legacy attack surface | resolved config | implemented |
+| `BPF_UNPRIV_DEFAULT_OFF` + sysctl | no unprivileged eBPF | boot test reads sysctl | implemented |
+| LSMs: Landlock, lockdown, Yama, integrity, AppArmor, BPF (`CONFIG_LSM`) | sandboxing APIs and MAC framework | boot test reads `/sys/kernel/security/lsm` | implemented |
+| Signed modules (`MODULE_SIG_ALL`, SHA-512, ephemeral per-build key) | only modules from this build carry a valid signature; private key destroyed with the build tree | `kernel.sh` checks a module's `sig_id`; boot test checks `modinfo -F sig_id zram` | implemented |
+| Module signature **enforcement** | refuse unsigned modules | boot with `module.sig_enforce=1` | **not default** — kept off until out-of-tree drivers (NVIDIA) have a MOK/DKMS signing workflow (0.4) |
+| Kernel lockdown mode | block runtime kernel modification by root | boot with `lockdown=integrity` | compiled in, **not active by default** (same reason; also blocks hibernation) |
+
+## 2. Runtime hardening — `security/hardening/50-nukeos-hardening.conf`
+
+Installed as `/etc/sysctl.d/50-nukeos-hardening.conf`. Each line is
+commented with its purpose. Highlights: `kernel.kptr_restrict=2`,
+`kernel.dmesg_restrict=1`, `kernel.yama.ptrace_scope=1`,
+`kernel.unprivileged_bpf_disabled=1`, `net.core.bpf_jit_harden=2`,
+`kernel.kexec_load_disabled=1`, `fs.protected_*`, `fs.suid_dumpable=0`,
+reverse-path filtering, no ICMP redirects or source routing, SYN cookies.
+**Validation:** `sysctl kernel.kptr_restrict` (boot test checks it), or
+`sysctl -a | grep -F -f <(cut -d= -f1 …)` against the file. Unprivileged user
+namespaces stay **enabled**: Flatpak/bubblewrap sandboxes need them.
+**Status:** implemented.
+
+## 3. Firewall — `security/firewall/nftables.conf`
+
+nftables, loaded by `nftables.service` before the network comes up
+(`network-pre.target`). Policy: **drop all unsolicited inbound traffic**
+(IPv4 + IPv6, one `inet` table), accept established/related, loopback, the
+ICMP/ICMPv6 types needed for path-MTU discovery and IPv6 neighbour
+discovery, and DHCP client replies. Echo requests (ping) are dropped. No
+forwarding. Outbound is allowed. Users add rules as `/etc/nftables.d/*.nft`.
+**Validation:** the boot test checks the `inet nuke_filter input` chain has
+`policy drop`; manual check `sudo nft list ruleset`. **Status:** implemented.
+
+## 4. Services and network exposure
+
+- No SSH server is installed. No service listens on a network port by default
+  (systemd-resolved listens on 127.0.0.53 only). Verify: `ss -tulpn`.
+- DHCP: the hostname is **not** sent to the DHCP server; IPv6 privacy
+  addresses are on.
+- DNS: no compiled-in fallback resolvers; only DNS servers supplied by the
+  network or configured by the user are used.
+- Time: systemd-timesyncd uses `pool.ntp.org` (documented network request;
+  needed for TLS certificate validation). It can be disabled with
+  `systemctl disable --now systemd-timesyncd`.
+
+## 5. Accounts and authentication
+
+| Protection | Implementation | Status |
+|---|---|---|
+| root account locked (no password login) | `usermod -p '!' root`; empty `/etc/securetty` | implemented |
+| Administrative access only via `sudo` for group `wheel` | `/etc/sudoers.d/00-sudo` (`use_pty`, log file) | implemented |
+| `su` limited to `wheel` | `pam_wheel.so use_uid` in `/etc/pam.d/su` | implemented |
+| yescrypt password hashes | `pam_unix.so yescrypt` | implemented |
+| Brute-force lockout | `pam_faillock` (5 failures → 10 min) in `system-auth` | implemented |
+| Private home directories | `HOME_MODE 0700` in `login.defs` | implemented |
+| Live session: passwordless `nuke` user with sudo | created at boot only when booted with `nuke.live`; exists only in RAM | implemented — this is a deliberate live-media convenience, never part of an installed system |
+
+## 6. Privacy defaults
+
+No telemetry, no advertising, no online account, no background "phone home".
+Core dumps are not stored (`Storage=none`), because they can contain secrets.
+Machine-id is regenerated on every live boot. See [docs/PRIVACY.md](docs/PRIVACY.md).
+
+## 7. Supply chain
+
+- Every source tarball is verified against the checksum published by LFS/BLFS
+  13.1 (MD5) or upstream (SHA-256), then pinned by SHA-256
+  (`packages/manifests/sources.sha256`). Four sources without an upstream
+  checksum are pinned trust-on-first-use (KNOWN_ISSUES NUKE-009).
+- `build/output/SBOM.json` (CycloneDX) lists every source package with its
+  version, URL, SHA-256 and declared license.
+- Signing keys: no production signing key exists yet. Private keys must never
+  be committed (`.gitignore` blocks `*.key`, `*.pem`, `signing_key*`). The
+  kernel module key is ephemeral and never leaves the build tree.
+
+## 8. Not yet provided (planned, with milestone)
+
+- Userspace hardening flags for every package (`_FORTIFY_SOURCE=3`,
+  `-fstack-clash-protection`, `-fcf-protection`, full RELRO/`-z now`): the LFS
+  base gets PIE + SSP by default from GCC; the full flag set arrives with the
+  package-recipe rebuild in **0.4** (NUKE-005).
+- AppArmor userspace and profiles — **0.5**.
+- Secure Boot (shim + signed GRUB/kernel) — **evaluated for 1.0**; not
+  supported now. Boot with Secure Boot disabled (NUKE-007).
+- Signed package repositories (pacman + GPG) — **0.4**.
+- LUKS2 full-disk encryption in the installer — **0.3**.
+- Nuke Security dashboard — **0.5**.

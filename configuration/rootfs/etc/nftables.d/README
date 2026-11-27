@@ -1,0 +1,4 @@
+Files named *.nft in this directory are included in the input chain of the
+Nuke OS firewall (/etc/nftables.conf). Example, to allow SSH from the LAN:
+    echo 'ip saddr 192.168.1.0/24 tcp dport 22 accept' > /etc/nftables.d/ssh.nft
+    systemctl reload nftables

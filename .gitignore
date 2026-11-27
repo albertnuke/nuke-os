@@ -1,0 +1,18 @@
+# Generated build state (reproducible from the repository)
+/build/cache/
+/build/logs/
+/build/output/
+/build/toolchain/
+/build/rootfs/
+/build/checkpoints/*.done
+/build/checkpoints/state.json
+/tests/results/*.log
+.DS_Store
+# Never commit private keys or credentials
+*.key
+*.pem
+signing_key*
+*.p12
+*.gpg
+secring*
+.env

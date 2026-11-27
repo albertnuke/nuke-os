@@ -1,0 +1,92 @@
+#!/bin/bash
+# Stage "configure" — LFS 13.1 §8.84-8.85 (strip, clean up) and chapter 9
+# (system configuration), plus the Nuke OS identity and security baseline.
+# Runs inside the chroot. The config step always re-applies (it is idempotent),
+# so edits under configuration/ and security/ take effect on the next build.
+source "$(dirname "$0")/../lib/common.sh"
+[[ -f /.nukeos-chroot ]] || die "must run inside the chroot"
+
+b_strip() {
+  # Strip every ELF object. Each file is rewritten via 'install' (a new inode),
+  # which is safe even for binaries in use by this script.
+  local f tmp=/tmp/nuke-strip
+  find /usr/lib /usr/libexec /usr/bin /usr/sbin -type f \
+       ! -path '/usr/lib/grub/*' ! -path '/usr/lib/modules/*' ! -name '*.dbg' -print0 |
+  while IFS= read -r -d '' f; do
+    [[ $(head -c4 "$f" 2>/dev/null | od -An -c | tr -d ' ') == 177ELF ]] || continue
+    cp -p "$f" "$tmp"
+    case $f in *.a) strip --strip-debug "$tmp" 2>/dev/null ;; *) strip --strip-unneeded "$tmp" 2>/dev/null ;; esac \
+      && install -m "$(stat -c %a "$f")" "$tmp" "$f"
+    rm -f "$tmp"
+  done
+}
+
+b_cleanup() {
+  find /tmp -mindepth 1 -delete
+  find /usr/lib /usr/libexec -name \*.la -delete
+  find /usr -depth -name "$LFS_TGT*" -print0 | xargs -0r rm -rf
+  id tester >/dev/null 2>&1 && userdel -r tester
+  rm -rf /tools
+  true
+}
+
+b_config() {
+  local ver=0.1 codename="Alpha" today; today=$(date -u +%Y%m%d)
+  # 1. Configuration overlay from the project (configuration/rootfs -> /)
+  cp -a --no-preserve=ownership "$NUKE_ROOT/configuration/rootfs/." /
+  chmod 755 /usr/lib/nukeos/live-setup.sh /usr/lib/systemd/system-generators/nukeos-live-generator
+  chmod 755 /usr/sbin/nuke-mkinitramfs /usr/lib/nukeos/initramfs/init
+
+  # 2. Identity (os-release(5)); no URLs are claimed for infrastructure that does not exist.
+  cat > /usr/lib/os-release << EOF
+NAME="Nuke OS"
+PRETTY_NAME="Nuke OS $ver $codename"
+ID=nukeos
+VERSION="$ver $codename"
+VERSION_ID=$ver
+VERSION_CODENAME=alpha
+BUILD_ID=$today
+ANSI_COLOR="1;36"
+LOGO=nukeos
+DOCUMENTATION_URL="file:///usr/share/doc/nukeos/"
+EOF
+  ln -sf ../usr/lib/os-release /etc/os-release
+  cat > /etc/lsb-release << EOF
+DISTRIB_ID="Nuke OS"
+DISTRIB_RELEASE="$ver"
+DISTRIB_CODENAME="alpha"
+DISTRIB_DESCRIPTION="Nuke OS $ver $codename"
+EOF
+  install -m644 "$NUKE_ROOT/branding/boot/issue" /etc/issue
+  mkdir -p /usr/share/doc/nukeos
+  cp "$NUKE_ROOT"/docs/LIVE.md "$NUKE_ROOT"/SECURITY.md "$NUKE_ROOT"/KNOWN_ISSUES.md /usr/share/doc/nukeos/ 2>/dev/null || true
+
+  # 3. Security baseline (see SECURITY.md)
+  install -m644 "$NUKE_ROOT/security/hardening/50-nukeos-hardening.conf" /etc/sysctl.d/50-nukeos-hardening.conf
+  install -m600 "$NUKE_ROOT/security/firewall/nftables.conf" /etc/nftables.conf
+  sed -i -e 's/^#\?UMASK.*/UMASK\t\t022/' -e 's/^#\?HOME_MODE.*/HOME_MODE\t0700/' /etc/login.defs
+  grep -q '^HOME_MODE' /etc/login.defs || echo -e 'HOME_MODE\t0700' >> /etc/login.defs
+  chmod 0700 /root
+  usermod -p '!' root                     # root login stays locked
+  : > /etc/securetty                      # no direct root logins on any terminal
+
+  # 4. Networking (systemd-networkd + resolved) and services
+  ln -sf ../run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+  systemctl enable systemd-networkd systemd-resolved systemd-timesyncd nftables nuke-live-setup
+  systemctl disable systemd-networkd-wait-online || true
+  systemctl set-default multi-user.target
+
+  # 5. Image hygiene: a fresh machine-id is generated on every boot of the image.
+  rm -f /etc/machine-id /var/lib/dbus/machine-id
+  : > /etc/machine-id
+  ln -sf /etc/machine-id /var/lib/dbus/machine-id
+  rm -f /root/.bash_history /etc/ssh/ssh_host_* 2>/dev/null || true
+  ldconfig
+  echo "nukeos $ver $(date -u +%FT%TZ)" > /etc/nukeos-build
+}
+
+step finalize.strip   b_strip
+step finalize.cleanup b_cleanup
+ckpt_clear finalize.config
+step finalize.config  b_config /etc/os-release /etc/nftables.conf /etc/sysctl.d/50-nukeos-hardening.conf
+log "system configured"

@@ -1,0 +1,19 @@
+#!/bin/bash
+# systemd generator: in the live environment (kernel cmdline 'nuke.live') log the
+# live user in automatically on tty1 and on every serial console named with
+# console=ttyS*. Generators run before units are loaded, so no reload is needed.
+out=${1:?}
+grep -qw nuke.live /proc/cmdline || exit 0
+dropin() {
+  mkdir -p "$out/$1.d"
+  cat > "$out/$1.d/nukeos-autologin.conf" <<UNIT
+[Service]
+ExecStart=
+ExecStart=-/sbin/agetty --autologin nuke --noclear %I \$TERM
+UNIT
+}
+dropin getty@tty1.service
+for c in $(tr ' ' '\n' < /proc/cmdline | sed -n 's/^console=\(ttyS[0-9]*\).*/\1/p'); do
+  dropin "serial-getty@$c.service"
+done
+exit 0

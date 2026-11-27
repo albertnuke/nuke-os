@@ -1,0 +1,111 @@
+#!/bin/bash
+# Nuke OS build library. Sourced by every stage script, on the build VM and inside
+# the LFS chroot (where the project is bind-mounted read-only at /nukeos, with
+# build/logs, build/checkpoints and packages/manifests bind-mounted writable).
+#
+# Checkpoints: a step is only skipped when build/checkpoints/<step>.done exists AND
+# records the same build id as the current rootfs ($ROOTFS/.nukeos-build-id).
+# Recreating the rootfs therefore invalidates every checkpoint automatically.
+
+set -o errexit -o nounset -o pipefail
+shopt -s nullglob
+
+NUKE_ROOT=/nukeos
+NUKE_BUILD=$NUKE_ROOT/build
+NUKE_SCRIPTS=$NUKE_BUILD/scripts
+NUKE_SOURCES=$NUKE_BUILD/cache/sources
+NUKE_LOGS=$NUKE_BUILD/logs
+NUKE_CKPT=$NUKE_BUILD/checkpoints
+NUKE_MANIFESTS=$NUKE_ROOT/packages/manifests
+NUKE_VERSION=0.1-alpha
+LFS_TGT=x86_64-lfs-linux-gnu
+
+# Inside the chroot the target root is "/", outside it is $LFS.
+if [[ -f /.nukeos-chroot ]]; then
+  ROOTFS=""
+else
+  LFS=${LFS:-/mnt/lfs}
+  ROOTFS=$LFS
+fi
+NUKE_WORK=$ROOTFS/work
+NUKE_JOBS=${NUKE_JOBS:-$(nproc)}
+export MAKEFLAGS="-j$NUKE_JOBS" TESTSUITEFLAGS="-j$NUKE_JOBS"
+# Test policy: none | critical (binutils, gmp; gcc sanity checks always run) | all
+NUKE_TESTS=${NUKE_TESTS:-critical}
+
+_c() { [[ -t 2 ]] && printf '\033[%sm' "$1" || true; }
+log()  { printf '%s[nuke %s]%s %s\n' "$(_c '1;36')" "$(date +%H:%M:%S)" "$(_c 0)" "$*" >&2; }
+warn() { printf '%s[nuke WARN]%s %s\n' "$(_c '1;33')" "$(_c 0)" "$*" >&2; }
+die()  { printf '%s[nuke FAIL]%s %s\n' "$(_c '1;31')" "$(_c 0)" "$*" >&2; exit 1; }
+
+build_id() { cat "$ROOTFS/.nukeos-build-id" 2>/dev/null || echo none; }
+
+ckpt_file() { echo "$NUKE_CKPT/$1.done"; }
+ckpt_done() {
+  local f; f=$(ckpt_file "$1")
+  [[ -f $f ]] && grep -qx "build_id=$(build_id)" "$f"
+}
+ckpt_mark() {
+  mkdir -p "$NUKE_CKPT"
+  printf 'step=%s\nbuild_id=%s\nfinished=%s\nseconds=%s\nstatus=compiled\n' \
+    "$1" "$(build_id)" "$(date -u +%FT%TZ)" "${2:-0}" > "$(ckpt_file "$1")"
+}
+ckpt_clear() { rm -f "$(ckpt_file "$1")"; }
+
+tests_wanted() { # tests_wanted critical|all
+  case $NUKE_TESTS in all) return 0 ;; critical) [[ $1 == critical ]] ;; *) return 1 ;; esac
+}
+
+# unpack TARBALL — extract a source tarball into a fresh work dir and cd into it.
+unpack() {
+  local tb=$NUKE_SOURCES/$1
+  [[ -f $tb ]] || die "missing source $1 (run: make download)"
+  rm -rf "$NUKE_WORK/src"; mkdir -p "$NUKE_WORK/src"
+  tar -xf "$tb" -C "$NUKE_WORK/src" --no-same-owner
+  local d=("$NUKE_WORK"/src/*/)
+  [[ ${#d[@]} -eq 1 ]] || die "unexpected layout in $1"
+  cd "${d[0]}"
+}
+src() { echo "$NUKE_SOURCES/$1"; }
+
+# Per-package file manifests (chroot stages only): every file whose inode changed
+# (ctime) during the step is recorded. This is the ownership data the native
+# package manager database is seeded from later (see ARCHITECTURE.md §6).
+_manifest_scan() {
+  find / -xdev \( -path /work -o -path /nukeos -o -path /tools -o -path /proc -o -path /sys \
+    -o -path /dev -o -path /run -o -path /tmp -o -path /var/tmp -o -path /root -o -path /var/cache/rosettad \) -prune -o \
+    \( -type f -o -type l \) -cnewer "$1" -print 2>/dev/null | LC_ALL=C sort
+}
+
+# step NAME FUNCTION [EXPECTED_PATH...]
+# Runs FUNCTION in a subshell with errexit, logs to build/logs/<stage>/<pkg>.log,
+# validates the expected outputs exist, then writes the checkpoint.
+step() {
+  local name=$1 fn=$2; shift 2
+  if ckpt_done "$name"; then log "skip  $name (checkpoint valid)"; return 0; fi
+  local stage=${name%%.*} pkg=${name#*.}
+  local logf=$NUKE_LOGS/$stage/$pkg.log stamp
+  mkdir -p "$NUKE_LOGS/$stage" "$NUKE_WORK"
+  stamp=$NUKE_WORK/.stamp-$pkg; : > "$stamp"; sleep 1
+  log "build $name  (log: ${logf#$NUKE_ROOT/})"
+  local t0=$SECONDS rc
+  set +e
+  ( set -e; cd "$NUKE_WORK"; "$fn" ) > "$logf" 2>&1
+  rc=$?
+  set -e
+  if (( rc != 0 )); then
+    tail -n 40 "$logf" >&2
+    die "$name failed (exit $rc). Full log: ${logf#$NUKE_ROOT/}"
+  fi
+  local p
+  for p in "$@"; do
+    [[ -e $ROOTFS$p || -L $ROOTFS$p ]] || die "$name: expected output $p is missing"
+  done
+  if [[ -z $ROOTFS ]]; then
+    mkdir -p "$NUKE_MANIFESTS/files"
+    _manifest_scan "$stamp" > "$NUKE_MANIFESTS/files/$pkg.files"
+  fi
+  rm -rf "$NUKE_WORK/src" "$stamp"
+  ckpt_mark "$name" $((SECONDS - t0))
+  log "done  $name in $((SECONDS - t0))s"
+}

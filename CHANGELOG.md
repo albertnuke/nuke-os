@@ -1,0 +1,28 @@
+# Changelog
+
+## 0.1 Alpha — unreleased (in development)
+
+### Added
+- Isolated build environment: Lima VM (Debian 13 aarch64) with Rosetta x86_64
+  emulation and AOT cache; project shared read-only into the chroot.
+- Resumable build system: `make` targets, per-step logs, build-id-bound
+  checkpoints, output validation, `make status`.
+- Source manifest for LFS 13.1-systemd + BLFS/upstream extras with MD5/SHA-256
+  verification and SHA-256 pinning; declared license table.
+- LFS 13.1 toolchain (ch. 5–6) and base system (ch. 7–8) build scripts, with
+  Linux-PAM, PAM-enabled shadow and systemd, sudo, nftables, ISO tooling.
+- Linux 6.18.65 LTS kernel config: hardening options, LSM stack, signed and
+  compressed modules, live-boot drivers built in, broad desktop/laptop drivers.
+- Live ISO pipeline: `nuke-mkinitramfs`, live init (SquashFS + tmpfs overlay,
+  to-RAM, media check), GRUB hybrid BIOS/UEFI menu with Try/Install/Safe
+  Graphics/Recovery entries.
+- Security baseline: default-deny nftables firewall, sysctl hardening, root
+  locked, sudo/su via wheel, faillock, private homes, no core dumps, no SSH.
+- Privacy defaults: no fallback DNS, hostname not sent via DHCP, IPv6 privacy
+  addresses, empty machine-id.
+- QEMU boot test harness (BIOS/UEFI × CD/USB, Recovery Mode), static security
+  checks, SBOM/manifest/report generators.
+
+### Fixed
+- NUKE-001: glibc built with `--enable-kernel=5.4` so `access()` works under
+  Rosetta (which lacks `faccessat2`).
