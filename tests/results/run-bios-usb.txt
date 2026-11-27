@@ -1,0 +1,5 @@
+== Nuke OS boot test: bios-usb (621.8s) ==
+  grub_menu        PASS
+  autologin_shell  FAIL
+  error: live user shell never appeared
+RESULT: FAIL

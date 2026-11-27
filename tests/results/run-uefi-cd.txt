@@ -1,0 +1,5 @@
+== Nuke OS boot test: uefi-cd (621.4s) ==
+  grub_menu        PASS
+  autologin_shell  FAIL
+  error: live user shell never appeared
+RESULT: FAIL

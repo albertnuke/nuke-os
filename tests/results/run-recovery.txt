@@ -1,0 +1,6 @@
+== Nuke OS boot test: uefi-cd-entry3 (2730.2s) ==
+  grub_menu       PASS
+  recovery_shell  PASS
+  recovery_root   FAIL
+  clean_poweroff  FAIL
+RESULT: FAIL

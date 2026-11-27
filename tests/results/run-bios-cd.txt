@@ -1,0 +1,17 @@
+== Nuke OS boot test: bios-cd (630.5s) ==
+  grub_menu        PASS
+  autologin_shell  PASS
+  os_release       PASS
+  kernel           PASS
+  root_overlay     PASS
+  system_state     PASS
+  firewall         FAIL
+  sysctl_kptr      PASS
+  lsm              PASS
+  network_dhcp     PASS
+  dns_resolved     PASS
+  sudo_wheel       PASS
+  root_locked      PASS
+  module_signed    PASS
+  clean_poweroff   PASS
+RESULT: FAIL

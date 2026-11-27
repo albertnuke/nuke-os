@@ -1,0 +1,18 @@
+{
+  "mode": "bios-usb",
+  "entry": 0,
+  "iso": "NukeOS-x86_64.iso",
+  "checks": {
+    "grub_menu": true,
+    "autologin_shell": false
+  },
+  "started": "2026-11-27T00:51:39-0500",
+  "host": "arm64",
+  "accel": "tcg (software emulation)",
+  "qemu": "qemu-system-x86_64 -machine pc -cpu max -smp 2 -m 2048 -display none -monitor none -serial stdio -no-reboot -nic user,model=e1000 -device qemu-xhci -drive if=none,id=stick,format=raw,readonly=on,file=/Users/albert/Desktop/build/build/output/NukeOS-x86_64.iso -device usb-storage,drive=stick,bootindex=0",
+  "t_grub": 0.5,
+  "t_shell": 621.8,
+  "error": "live user shell never appeared",
+  "seconds": 621.8,
+  "passed": false
+}

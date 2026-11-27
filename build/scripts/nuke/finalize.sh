@@ -72,6 +72,18 @@ EOF
   usermod -p '!' root                     # root login stays locked
   : > /etc/securetty                      # no direct root logins on any terminal
 
+  # 3b. Least privilege for network diagnostics: inetutils installs ping, ping6
+  #     and traceroute setuid root; they only need raw sockets (CAP_NET_RAW).
+  local b
+  for b in /usr/bin/ping /usr/bin/ping6 /usr/bin/traceroute; do
+    [[ -f $b ]] || continue
+    chmod u-s "$b"
+    setcap cap_net_raw+ep "$b"
+  done
+  # 3c. Test suites are not part of the OS (Python's includes throw-away private
+  #     keys used as test fixtures).
+  rm -rf /usr/lib/python3.*/test /usr/lib/python3.*/idlelib/idle_test
+
   # 4. Networking (systemd-networkd + resolved) and services
   ln -sf ../run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
   systemctl enable systemd-networkd systemd-resolved systemd-timesyncd nftables nuke-live-setup

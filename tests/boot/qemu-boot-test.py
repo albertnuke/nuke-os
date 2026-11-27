@@ -99,12 +99,23 @@ def main():
             if not m:
                 raise RuntimeError('GRUB menu never appeared on the serial console')
             time.sleep(1)
-            c.send('\x1b[B' * entry + '\r')          # select entry, boot
+            c.send('\x1b[B' * entry)                 # select entry
+            time.sleep(0.5)
             if entry == 3:
-                m = c.expect(r'(?i)(root@nukeos|maintenance|Press Enter|#\s*$)', timeout)
+                # Recovery puts its shell on the screen (tty0, the last console=).
+                # Edit the real menu entry so ttyS0 becomes the primary console:
+                # 'e' opens the editor, line 2 is the 'linux' line, Ctrl-E = end of
+                # line, Ctrl-X boots the edited entry.
+                c.send('e'); time.sleep(1)
+                c.send('\x1b[B'); time.sleep(0.3); c.send('\x05'); time.sleep(0.3)
+                c.send(' console=ttyS0,115200'); time.sleep(0.5); c.send('\x18')
+            else:
+                c.send('\r')
+            if entry == 3:
+                m = c.expect(r'(?i)(Press Enter for maintenance|rescue mode)', timeout)
                 ok('recovery_shell', bool(m)); res['t_shell'] = round(time.time() - t0, 1)
                 if m:
-                    c.send('\r'); time.sleep(2)
+                    c.send('\r'); c.expect(r'#\s*$', 120); time.sleep(1)
                     c.send('echo REC""OVERY-$(id -u)-$(systemctl is-system-running)\r')
                     m = c.expect(r'RECOVERY-(\d+)-(\S+)', 60)
                     ok('recovery_root', bool(m and m.group(1) == '0'))
