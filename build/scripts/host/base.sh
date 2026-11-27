@@ -14,6 +14,10 @@ if [[ ! -f $LFS/.nukeos-chown-done ]]; then
   touch "$LFS/.nukeos-chown-done"
 fi
 
+# Safety net: keep the cross toolchain before chapter 7 removes /tools.
+if [[ ! -x /var/lib/nukeos/cross-tools/bin/$LFS_TGT-gcc && -x $LFS/tools/bin/$LFS_TGT-gcc ]]; then
+  mkdir -p /var/lib/nukeos && cp -a "$LFS/tools" /var/lib/nukeos/cross-tools
+fi
 CHROOT="$NUKE_SCRIPTS/host/chroot.sh"
 if [[ $part == all || $part == ch7 ]]; then
   "$CHROOT" "$NUKE_SCRIPTS/lfs/ch7-chroot-tools.sh"

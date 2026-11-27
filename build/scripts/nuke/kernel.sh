@@ -26,7 +26,10 @@ CROSS=/var/lib/nukeos/cross-tools/bin/x86_64-lfs-linux-gnu-
 
 if [[ -z $ROOTFS ]]; then KMAKE=(make); else
   [[ $EUID -eq 0 ]] || die "run as root on the build VM"
-  [[ -x ${CROSS}gcc ]] || die "cross compiler not found at ${CROSS}gcc"
+  if [[ ! -x ${CROSS}gcc ]]; then
+    warn "cross compiler not found at ${CROSS}gcc; the kernel will be built inside the chroot (slower)"
+    exit 0
+  fi
   KMAKE=(nice -n 5 make ARCH=x86_64 CROSS_COMPILE=$CROSS)
 fi
 

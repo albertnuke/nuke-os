@@ -25,7 +25,9 @@ export NUKE_TESTS
 all: vm check download toolchain base kernel configure iso test
 
 vm:
-	@limactl list -q 2>/dev/null | grep -qx $(VM) || limactl create --name=$(VM) --tty=false $(VMCONF)
+	@mkdir -p build/cache/lima
+	@sed 's|@PROJECT_DIR@|$(CURDIR)|' $(VMCONF) > build/cache/lima/$(VM).yaml
+	@limactl list -q 2>/dev/null | grep -qx $(VM) || limactl create --name=$(VM) --tty=false build/cache/lima/$(VM).yaml
 	@limactl list --format '{{.Status}}' $(VM) | grep -q Running || limactl start $(VM)
 	@$(LIMA) sudo bash $(SCRIPTS)/host/vm-provision.sh
 
