@@ -42,18 +42,26 @@ mount_all() {
   touch "$LFS/.nukeos-chroot"
 }
 
+# umount_one PATH — retry briefly (virtiofs binds can be transiently busy while
+# another process writes through the same share), then detach lazily.
+umount_one() {
+  mountpoint -q "$1" || return 0
+  local i
+  for i in 1 2 3 4 5; do umount "$1" 2>/dev/null && return 0; sleep 1; done
+  warn "$1 busy; detaching lazily"; umount -l "$1" || true
+}
 umount_all() {
-  local d
-  for d in "${RW_DIRS[@]}"; do mountpoint -q "$LFS/nukeos/$d" && umount "$LFS/nukeos/$d"; done
-  mountpoint -q "$LFS/nukeos"  && umount "$LFS/nukeos"
-  mountpoint -q "$LFS/var/cache/rosettad" && umount "$LFS/var/cache/rosettad"
-  mountpoint -q "$LFS/dev/shm" && umount "$LFS/dev/shm"
-  mountpoint -q "$LFS/dev/pts" && umount "$LFS/dev/pts"
-  local m; for m in sys proc run dev; do mountpoint -q "$LFS/$m" && umount "$LFS/$m"; done
+  local d m
+  for d in "${RW_DIRS[@]}"; do umount_one "$LFS/nukeos/$d"; done
+  umount_one "$LFS/nukeos"
+  umount_one "$LFS/var/cache/rosettad"
+  umount_one "$LFS/dev/shm"
+  umount_one "$LFS/dev/pts"
+  for m in sys proc run dev; do umount_one "$LFS/$m"; done
   rm -f "$LFS/.nukeos-chroot"
   true
 }
-trap umount_all EXIT
+trap 'rc=$?; umount_all; exit $rc' EXIT
 
 mount_all
 script=$1; shift

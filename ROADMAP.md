@@ -23,6 +23,15 @@ its current status. A milestone is reached only when its exit criteria are
 5. `make security` static checks pass. *(pending)*
 6. SBOM, package manifest, checksums, build/test reports generated. *(pending)*
 
+## 0.2 Alpha planning data
+
+`packages/manifests/desktop-0.2-required.tsv` holds the BLFS 13.1 *required*
+dependency closure for the 0.2 stack, about 100 packages in build order, from
+`tools/blfs-deps.py`. Two refinements are still needed. First, xdg-desktop-portal's
+required list pulls in the GTK/GNOME backends; only the LXQt and wlr backends
+are wanted. Second, labwc and libinput/Xwayland are not resolved from the book's
+ids and must be added from upstream / the correct ids.
+
 ## Phase map (specification §29 → milestones)
 
 | Phase | Milestone |
