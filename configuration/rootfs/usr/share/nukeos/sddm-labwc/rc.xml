@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<!--
+  labwc configuration for the SDDM login screen only (sddm.conf.d/10-nukeos.conf).
+  labwc loads its default key and mouse bindings when a configuration defines
+  none; those include a desktop menu and a shortcut that start a terminal, which
+  must not exist on a login screen (it would run as the sddm user). So this file
+  defines a few harmless bindings and nothing else.
+-->
+<labwc_config>
+  <keyboard>
+    <keybind key="XF86_Switch_VT_12" />
+  </keyboard>
+  <mouse>
+    <context name="Client">
+      <mousebind button="Left" action="Press"><action name="Focus" /></mousebind>
+    </context>
+    <context name="Root">
+      <mousebind direction="Up" action="Scroll" />
+    </context>
+  </mouse>
+  <windowRules>
+    <windowRule identifier="*" serverDecoration="no" />
+  </windowRules>
+</labwc_config>

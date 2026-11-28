@@ -4,21 +4,23 @@
 
 | Entry | What it does |
 |---|---|
-| **Try Nuke OS** | Boots the live system. Nothing on the computer's disks is changed. |
-| **Install Nuke OS** | 0.1 Alpha has no installer yet (planned for 0.3). Boots the live system and shows a notice. Disks are not touched. |
-| **Safe Graphics Mode** | Like *Try*, with `nomodeset`: GPU drivers do not take over the display. Use it if the screen goes blank. |
+| **Try Nuke OS** | Boots the live system into the LXQt desktop. Nothing on the computer's disks is changed. |
+| **Install Nuke OS** | There is no installer yet (planned for 0.3). Boots the live system; a notice in the terminal says so. Disks are not touched. |
+| **Safe Graphics Mode** | Like *Try*, with `nomodeset`: GPU drivers do not take over the display and the desktop is drawn in software. Use it if the screen goes blank. |
 | **Recovery Mode** | Boots to a root rescue shell (`rescue.target`) with repair tools: fdisk, sfdisk, lsblk, mount, e2fsck, mkfs.*, nano, vim. |
-| Advanced options | Verbose boot · copy the system to RAM (`nuke.toram`) · verify the medium (`nuke.check`) · UEFI firmware settings / boot from first disk |
+| Advanced options | Text console only (no desktop) · verbose boot · copy the system to RAM (`nuke.toram`) · verify the medium (`nuke.check`) · UEFI firmware settings / boot from first disk |
 
 ## The live session
 
-- You are logged in automatically as **nuke** on the first console (and on a
-  serial console if the machine has one).
+- You are logged in automatically as **nuke**: into the LXQt desktop (Wayland,
+  labwc compositor) through the SDDM login manager, and on a serial console if
+  the machine has one. The terminal is QTerminal (panel menu → System Tools).
 - `sudo` works without a password **in the live session only**. Root login
   is disabled.
 - Everything you change lives in RAM and is gone after a reboot.
-- Wired Ethernet connects automatically via DHCP. Wi-Fi is not available in
-  0.1 (no firmware or Wi-Fi tools yet; see KNOWN_ISSUES NUKE-010).
+- Wired Ethernet connects automatically via DHCP. Wi-Fi and sound are not
+  available yet (no firmware, NetworkManager or PipeWire yet; see KNOWN_ISSUES
+  NUKE-010 and NUKE-020).
 - The firewall is on: unsolicited incoming connections are dropped
   (`sudo nft list ruleset`).
 

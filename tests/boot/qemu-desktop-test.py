@@ -57,6 +57,11 @@ class QMP:
     def button(self, button, down):
         self.cmd('input-send-event', events=[{'type': 'btn', 'data': {'down': down, 'button': button}}])
 
+    def key(self, qcode):
+        for down in (True, False):
+            self.cmd('input-send-event', events=[{'type': 'key', 'data': {'down': down, 'key': {'type': 'qcode', 'data': qcode}}}])
+            time.sleep(0.05)
+
 
 def read_ppm(path):
     data = open(path, 'rb').read()
@@ -136,8 +141,14 @@ def main():
                         'pgrep -u nuke -x labwc >/dev/null && echo RUNNING || echo MISSING', 300)
             ok('labwc_running', 'RUNNING' in out)
             res['t_compositor'] = round(time.time() - t0, 1)
-            out = probe('session_tty1', 'loginctl list-sessions --no-legend | grep -E "\\bnuke\\b.*seat0.*tty1" | wc -l')
+            out = probe('session_tty1', 'loginctl list-sessions --no-legend | grep -E "\\bnuke\\b.*seat0" | wc -l')
             ok('session_on_seat0', re.search(r'^[1-9]', out, re.M))
+            # With SDDM installed the session comes from the login manager
+            # (autologin in the live system), otherwise from the tty1 launcher.
+            sddm = 'YES' in probe('sddm_installed', 'test -f /usr/lib/systemd/system/sddm.service && echo YES || echo NO')
+            res['login_manager'] = 'sddm' if sddm else 'tty1 launcher'
+            if sddm:
+                ok('sddm_active', 'active' == probe('sddm_active', 'systemctl is-active sddm').strip())
             # Under emulation labwc needs a few seconds (renderer probing) before
             # it creates its socket: wait for it, up to 2 minutes.
             out = probe('wayland_socket', 'for i in $(seq 60); do ls /run/user/1000/ | grep -q "^wayland-[0-9]$" && break; sleep 2; done; '
@@ -145,49 +156,62 @@ def main():
             ok('wayland_socket', re.search(r'^[1-9]', out, re.M))
             res['t_wayland_socket'] = round(time.time() - t0, 1)
             probe('drm_driver', 'for c in /sys/class/drm/card?; do [ -e $c/device/driver ] && basename $(readlink -f $c/device/driver); done | sort -u | tr "\\n" " "; echo')
-            probe('labwc_log', 'journalctl -b -t labwc --no-pager -o cat | grep -iE "renderer|backend|xwayland|error|fail" | head -12')
-            # Diagnostics (recorded, not pass/fail): where the session lives and what it sees.
-            probe('runtime_dir', 'sudo ls -la /run/user/1000/ 2>&1 | head -20')
-            probe('labwc_env', 'sudo cat /proc/$(pgrep -u nuke -x labwc | head -1)/environ | tr "\\0" "\\n" | grep -E "^(XDG_|WAYLAND|DISPLAY|LIBSEAT)" | sort')
-            probe('input_devices', 'ls -l /dev/input/ | tail -n +2; journalctl -b -t labwc -o cat | grep -iE "libinput|input device|seat|tablet|keyboard|pointer" | head -15')
-            probe('labwc_log_head', 'journalctl -b -t labwc -o cat | head -40')
-            probe('runtime_mounts', 'findmnt --list -n -o TARGET,SOURCE,FSTYPE | grep "/run/user"; '
-                  'sudo journalctl -b -o short-monotonic --no-pager | grep -E "Runtime Directory|session|Session|labwc|nuke-session|getty@tty1" | grep -v "systemd\\[3[0-9][0-9]\\]" | head -60')
-            probe('labwc_sockets', 'P=$(pgrep -u nuke -x labwc | head -1); sudo ss -xlp 2>/dev/null | grep -E "pid=$P[,)]" | head; '
-                  'echo "state: $(sudo awk \'/^State/{print $2,$3}\' /proc/$P/status) wchan: $(sudo cat /proc/$P/wchan)"; '
-                  'sudo ls -l /proc/$P/fd | grep -c socket; pgrep -a -u nuke | head -20')
+            probe('session_log', '{ journalctl -b -t nuke-session --no-pager -o cat; cat /home/nuke/.local/share/sddm/wayland-session.log 2>/dev/null; } '
+                  '| grep -iE "renderer|backend|error|fail|warn" | head -15; journalctl -b -u sddm --no-pager -o cat | tail -5')
+            # LXQt (when installed the launcher starts startlxqtwayland on labwc).
+            lxqt = 'YES' in probe('lxqt_installed', 'command -v startlxqtwayland >/dev/null && echo YES || echo NO')
+            res['lxqt'] = lxqt
+            if lxqt:
+                out = probe('lxqt_panel', 'for i in $(seq 90); do pgrep -u nuke -x lxqt-panel >/dev/null && break; sleep 2; done; '
+                            'pgrep -u nuke -x lxqt-panel >/dev/null && echo RUNNING || echo MISSING', 240)
+                ok('lxqt_panel', 'RUNNING' in out)
+                res['t_panel'] = round(time.time() - t0, 1)
+                out = probe('lxqt_processes', 'sleep 15; pgrep -a -u nuke | grep -E "lxqt|pcmanfm|labwc" | sed "s/^[0-9]* //"')
+                ok('lxqt_session', re.search(r'^lxqt-session', out, re.M))
+                ok('desktop_pcmanfm', re.search(r'pcmanfm-qt.*--desktop', out))
             out = probe('xwayland_client', 'DISPLAY=:0 timeout 90 xkbcomp :0 /tmp/k.xkb 2>&1 | tail -2; '
                         'test -s /tmp/k.xkb && echo XKBCOMP-OK; pgrep -x Xwayland >/dev/null && echo XWAYLAND-UP', 180)
             ok('xwayland_x11_client', 'XKBCOMP-OK' in out and 'XWAYLAND-UP' in out)
             out = probe('failed_units', 'systemctl --failed --no-legend --plain | cut -d" " -f1 | tr "\\n" " "; echo')
             mem = probe('mem_used_mib', 'free -m | awk "/^Mem:/{print \\$3}"')
 
-            # Input trace (diagnostic): record raw kernel events on every input
-            # device while the right click is sent, to tell "QEMU input never
-            # reached the guest" apart from "the compositor ignored it".
-            probe('input_names', 'for e in /sys/class/input/event*; do echo "${e##*/}: $(cat $e/device/name)"; done')
-            probe('input_trace_start', 'sudo rm -f /tmp/ev.*; for d in /dev/input/event*; do '
-                  '(sudo timeout 20 cat $d > /tmp/ev.${d##*/} &) ; done; echo started')
-
-            # Screenshots: idle desktop, then the root menu while the right button
-            # is held. (labwc opens the menu on press; a release more than ~250 ms
-            # later activates the item under the pointer and closes the menu.)
+            # Screenshots: 1 the desktop; 2 a context menu while the right button
+            # is held (labwc and Qt open menus on press; a late release over an
+            # item would activate it); 3 (LXQt) a QTerminal window.
             shots = {}
-            for n, label in ((1, 'idle'), (2, 'menu')):
-                if n == 2:
-                    q.move(8000, 8000); q.button('right', True); time.sleep(8)
+
+            def shot(n, label):
                 ppm = os.path.join(tmp, f'{n}.ppm')
                 q.cmd('screendump', filename=ppm)
                 w, h, rgb = read_ppm(ppm)
                 png = os.path.join(RESULTS, f'desktop-{tag}-{n}-{label}.png')
                 write_png(png, w, h, rgb)
-                shots[label] = {'file': os.path.relpath(png, bt.ROOT), 'size': f'{w}x{h}', **image_stats(rgb)}
-                shots[label]['_rgb'] = rgb
-            q.move(30000, 30000); q.button('right', False)          # release away from the menu
-            probe('input_trace', 'sleep 10; for f in /tmp/ev.*; do echo "${f#/tmp/ev.}: $(stat -c %s $f) bytes"; done')
-            res['screenshots'] = {k: {kk: vv for kk, vv in v.items() if kk != '_rgb'} for k, v in shots.items()}
+                shots[label] = {'file': os.path.relpath(png, bt.ROOT), 'size': f'{w}x{h}', **image_stats(rgb), '_rgb': rgb}
+
+            shot(1, 'idle')
+            q.move(8000, 8000); q.button('right', True); time.sleep(8)
+            shot(2, 'menu')
+            q.move(30000, 30000); q.button('right', False); time.sleep(1); q.key('esc'); time.sleep(2)
             ok('screen_mode_set', shots['idle']['size'] not in ('640x480', '720x400'))
             ok('menu_drawn', shots['menu']['_rgb'] != shots['idle']['_rgb'] and shots['menu']['sampled_colours'] >= 3)
+            if lxqt:
+                ok('desktop_drawn', shots['idle']['sampled_colours'] >= 8)       # wallpaper + panel, not a blank screen
+                out = probe('terminal', 'WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/1000 setsid qterminal >/tmp/qterminal.log 2>&1 & '
+                            'for i in $(seq 30); do pgrep -u nuke -x qterminal >/dev/null && break; sleep 2; done; sleep 15; '
+                            'pgrep -u nuke -x qterminal >/dev/null && echo RUNNING || { echo MISSING; tail -5 /tmp/qterminal.log; }', 120)
+                shot(3, 'terminal')
+                ok('terminal_window', 'RUNNING' in out and shots['terminal']['_rgb'] != shots['idle']['_rgb'])
+            if sddm:
+                # The login screen itself (the live system skips it with
+                # autologin): drop the live autologin and restart SDDM.
+                out = probe('greeter', 'sudo rm -f /etc/sddm.conf.d/20-nukeos-live.conf; sudo systemctl restart sddm; '
+                            'for i in $(seq 60); do pgrep -u sddm -f sddm-greeter >/dev/null && break; sleep 2; done; sleep 15; '
+                            'pgrep -a -u sddm | sed "s/^[0-9]* //"', 240)
+                ok('greeter_running', re.search(r'sddm-greeter', out))
+                ok('greeter_compositor_locked', re.search(r'labwc -C /usr/share/nukeos/sddm-labwc', out))
+                shot(4, 'greeter')
+                ok('greeter_drawn', shots['greeter']['sampled_colours'] >= 8 and shots['greeter']['_rgb'] != shots['idle']['_rgb'])
+            res['screenshots'] = {k: {kk: vv for kk, vv in v.items() if kk != '_rgb'} for k, v in shots.items()}
             c.send('sudo systemctl poweroff\r')
             try:
                 p.wait(timeout=180); ok('clean_poweroff', p.returncode == 0)
@@ -210,7 +234,7 @@ def main():
     print(f"== Nuke OS desktop test: {tag} ({res['seconds']}s) ==")
     for k, v in res['checks'].items():
         print(f"  {k:<{width}}  {'PASS' if v else 'FAIL'}")
-    for k in ('drm_driver', 'labwc_log', 'failed_units', 'mem_used_mib'):
+    for k in ('drm_driver', 'session_log', 'failed_units', 'mem_used_mib'):
         print(f'  {k}: {res["output"].get(k)}')
     if res.get('error'):
         print('  error:', res['error'])

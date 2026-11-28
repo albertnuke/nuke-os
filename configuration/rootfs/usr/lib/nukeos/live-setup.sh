@@ -17,3 +17,14 @@ nuke ALL=(ALL) NOPASSWD: ALL
 SUDO
 
 # Console autologin drop-ins come from the nukeos-live generator.
+
+# Graphical login (SDDM): the live user is logged in automatically into the
+# LXQt Wayland session. Written at boot, so it exists only in the live session.
+if [ -f /usr/lib/systemd/system/sddm.service ]; then
+  mkdir -p /etc/sddm.conf.d
+  cat > /etc/sddm.conf.d/20-nukeos-live.conf <<'SDDM'
+[Autologin]
+User=nuke
+Session=lxqt-wayland.desktop
+SDDM
+fi

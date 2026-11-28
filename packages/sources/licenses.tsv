@@ -185,3 +185,57 @@ xwayland	MIT
 wlroots	MIT
 labwc	GPL-2.0-only
 dejavu-fonts-ttf	Bitstream-Vera AND LicenseRef-Public-Domain
+nasm	BSD-2-Clause
+libjpeg-turbo	IJG AND BSD-3-Clause AND Zlib
+qt-everywhere-src	LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+extra-cmake-modules	BSD-3-Clause
+XML-Parser	Artistic-1.0-Perl OR GPL-1.0-or-later
+intltool	GPL-2.0-or-later
+lxqt-build-tools	BSD-3-Clause
+libqtxdg	LGPL-2.1-or-later
+qtxdg-tools	LGPL-2.1-or-later
+plasma-wayland-protocols	LGPL-2.1-or-later
+kwindowsystem	LGPL-2.1-or-later
+layer-shell-qt	LGPL-3.0-or-later
+libdbusmenu-lxqt	LGPL-2.0-or-later
+duktape	MIT
+polkit	LGPL-2.0-or-later
+polkit-qt-1	LGPL-2.0-or-later
+liblxqt	LGPL-2.1-or-later
+lxqt-globalkeys	LGPL-2.1-or-later
+lxqt-menu-data	LGPL-2.1-or-later
+solid	LGPL-2.1-or-later
+libfm	LGPL-2.1-or-later
+menu-cache	LGPL-2.1-or-later
+lxqt-panel	LGPL-2.1-or-later
+xdg-user-dirs	GPL-2.0-or-later
+lxqt-session	LGPL-2.1-or-later
+lxqt-wayland-session	GPL-2.0-or-later AND LGPL-2.1-or-later
+libexif	LGPL-2.1-or-later
+libfm-qt	LGPL-2.1-or-later
+pcmanfm-qt	GPL-2.0-or-later
+qtermwidget	GPL-2.0-or-later
+qterminal	GPL-2.0-or-later
+lxqt-qtplugin	LGPL-2.1-or-later
+lxqt-notificationd	LGPL-2.1-or-later
+kconfig	LGPL-2.0-or-later
+kwayland	LGPL-2.1-or-later
+libkscreen	LGPL-2.1-or-later
+lxqt-config	LGPL-2.1-or-later
+muparser	BSD-2-Clause
+lxqt-runner	LGPL-2.1-or-later
+lxqt-policykit	LGPL-2.1-or-later
+lxqt-themes	LGPL-2.1-or-later AND CC-BY-SA-3.0
+breeze-icons	LGPL-3.0-or-later
+kidletime	LGPL-2.1-or-later
+libgudev	LGPL-2.1-or-later
+libusb	LGPL-2.1-or-later
+upower	GPL-2.0-or-later
+lxqt-powermanagement	LGPL-2.1-or-later
+lxqt-about	LGPL-2.1-or-later
+sddm	GPL-2.0-or-later
+Class-Inspector	Artistic-1.0-Perl OR GPL-1.0-or-later
+File-ShareDir-Install	Artistic-1.0-Perl OR GPL-1.0-or-later
+File-ShareDir	Artistic-1.0-Perl OR GPL-1.0-or-later
+shared-mime-info	GPL-2.0-or-later
+desktop-file-utils	GPL-2.0-or-later

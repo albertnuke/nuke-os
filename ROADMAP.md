@@ -53,7 +53,16 @@ Progress, by desktop-stage batch (`build/scripts/blfs/`):
 | 30 Wayland and input | libdrm, Wayland, xkbcommon, libinput, libseat, libdisplay-info (11) | **compiled** |
 | 40 graphics | CMake, LLVM/Clang, SPIR-V, Vulkan loader, Mesa, libepoxy (14) | **compiled** |
 | 50 compositor | XWayland, wlroots, labwc, DejaVu fonts (7) | **tested**: labwc session + XWayland in QEMU (`make test-desktop` 4/4) |
-| later | Qt 6, LXQt, SDDM, PipeWire, NetworkManager, BlueZ, firmware, branding | planned |
+| 60 Qt 6 | NASM, libjpeg-turbo, Qt 6.11 (desktop modules), Extra CMake Modules (4) | **compiled** |
+| 70 LXQt | LXQt 2.4 on Wayland with KF6 parts, polkit, UPower, Breeze icons, MIME database (49) | **tested**: panel, desktop, QTerminal in QEMU |
+| 80 login | SDDM 0.21 on Wayland, live autologin (1) | **tested**: autologin and login screen in QEMU |
+| later | PipeWire + WirePlumber, NetworkManager + Wi-Fi, BlueZ, firmware, Nuke branding | planned |
+
+Exit criterion 2 is met in QEMU (`make test-desktop`, 18 checks per run).
+Each run boots through SDDM (live autologin) into LXQt on labwc and checks:
+the panel; pcmanfm-qt running as the desktop; a QTerminal window; an X11
+client through XWayland; the login screen itself; standard VGA and virtio-gpu,
+BIOS and UEFI, and Safe Graphics. Criteria 1 and 3–5 are open.
 
 `packages/manifests/desktop-0.2-required.tsv` (from `tools/blfs-deps.py`) is the
 BLFS *required* dependency closure the batches are planned from. The GNOME

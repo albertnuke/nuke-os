@@ -11,11 +11,16 @@
   Mesa 26.1 with AMD/Intel/NVIDIA/virtual GPU drivers, Vulkan), and the
   compositor (wlroots 0.20, labwc 0.20.3, XWayland 24.1, DejaVu fonts). Each
   package is one checkpoint with its own log, file manifest and hardening flags.
-- Graphical live session: "Try Nuke OS" starts labwc on tty1 (interim
-  launcher until the SDDM login manager); "Advanced options > Try Nuke OS
-  (text console only)" keeps the console session.
+- Qt 6.11 (desktop modules, in `/usr`), LXQt 2.4 on Wayland (panel,
+  pcmanfm-qt desktop and file manager, QTerminal, runner, notifications,
+  policykit agent, power management, configuration center), polkit, UPower,
+  Breeze icons, the freedesktop MIME database.
+- SDDM 0.21 graphical login on Wayland (greeter inside a locked-down labwc);
+  the live system logs in automatically to "LXQt (Wayland)".
+  "Advanced options > Try Nuke OS (text console only)" boots without it.
 - `make test-desktop`: QEMU test of the graphical session with screenshots
-  (standard VGA, virtio-gpu, Safe Graphics Mode).
+  (standard VGA, virtio-gpu, Safe Graphics Mode): SDDM, LXQt panel, desktop,
+  a QTerminal window, X11 through XWayland, and the login screen.
 - `VERSION`: one file for the version shown everywhere ("0.2 Alpha
   (development)").
 - Mozilla CA certificates (pinned to NSS 3.126) and curl.

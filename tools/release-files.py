@@ -37,7 +37,7 @@ def parse_name(fname):
     if base.startswith('tzdata'):
         return 'tzdata', base[6:]
     if m and m.group(1):
-        return m.group(1), m.group(2)
+        return re.sub(r'-v$', '', m.group(1)), m.group(2)    # name-vX.Y tarballs
     return base, 'unknown'
 
 

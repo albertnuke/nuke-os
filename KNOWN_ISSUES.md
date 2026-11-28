@@ -65,8 +65,28 @@ signalled process (`debug.exception-trace`), so the next occurrence names it.
 
 ## Operating system (0.1 Alpha)
 
-**NUKE-004 — Console only.** No graphical desktop, display server, audio stack
-or Nuke applications yet (milestone 0.2+). The live session is a text console.
+**NUKE-004 — Console only (0.1).** Resolved in 0.2 development: the live system
+boots into an LXQt Wayland desktop (see NUKE-020 for what is still missing).
+
+**NUKE-020 — Desktop (0.2 development) gaps.** What the LXQt desktop lacks so
+far, each to be closed within 0.2 unless noted:
+
+- **No sound or network yet.** PipeWire, WirePlumber and NetworkManager are the
+  next batches. Until then the panel's volume plugin is off, and wired
+  networking comes from systemd-networkd as in 0.1.
+- **Panel plugins off:** CPU load and network monitor (need libstatgrab),
+  sensors (lm-sensors), system statistics (libsysstat).
+- **Login screen keyboard box:** SDDM's layout selector shows "?? zz". Its
+  Wayland keyboard backend reports no layout names; typing works.
+- **Desktop icons:** pcmanfm-qt marks the Computer/Network/Home launchers with
+  an "untrusted" emblem.
+- **Window icons and SVG buttons:** labwc is built without libsfdo and librsvg
+  (Rust), so window titlebars show a menu button instead of the application icon.
+- **Software rendering in VMs:** in QEMU without 3D acceleration the compositor
+  renders with pixman and Qt with llvmpipe. Mesa's hardware drivers are built
+  but untested (NUKE-010).
+- **No GObject introspection.** Nothing in the current stack needs it.
+- **Branding:** the desktop still uses LXQt's and SDDM's stock themes.
 
 **NUKE-005 — Userspace hardening flags are partial.** GCC defaults to PIE and
 the stack protector, and glibc uses `--enable-stack-protector=strong`. Global

@@ -1,0 +1,12 @@
+/usr/include/dbusmenu-lxqt/dbusmenu_export.h
+/usr/include/dbusmenu-lxqt/dbusmenu_version.h
+/usr/include/dbusmenu-lxqt/dbusmenuexporter.h
+/usr/include/dbusmenu-lxqt/dbusmenuimporter.h
+/usr/lib/cmake/dbusmenu-lxqt/dbusmenu-lxqt-config-version.cmake
+/usr/lib/cmake/dbusmenu-lxqt/dbusmenu-lxqt-config.cmake
+/usr/lib/cmake/dbusmenu-lxqt/dbusmenu-lxqt-targets-none.cmake
+/usr/lib/cmake/dbusmenu-lxqt/dbusmenu-lxqt-targets.cmake
+/usr/lib/libdbusmenu-lxqt.so
+/usr/lib/libdbusmenu-lxqt.so.0
+/usr/lib/libdbusmenu-lxqt.so.0.4.0
+/usr/lib/pkgconfig/dbusmenu-lxqt.pc

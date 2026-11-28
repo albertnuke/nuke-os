@@ -1,0 +1,5 @@
+/usr/bin/qtxdg-mat
+/usr/share/cmake/qtxdg-tools/qtxdg-tools-config-version.cmake
+/usr/share/cmake/qtxdg-tools/qtxdg-tools-config.cmake
+/usr/share/cmake/qtxdg-tools/qtxdg-tools-targets-none.cmake
+/usr/share/cmake/qtxdg-tools/qtxdg-tools-targets.cmake

@@ -89,7 +89,17 @@ EOF
   ln -sf ../run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
   systemctl enable systemd-networkd systemd-resolved systemd-timesyncd nftables nuke-live-setup
   systemctl disable systemd-networkd-wait-online || true
-  systemctl set-default multi-user.target
+  # pkexec ships without setuid (minimal setuid policy, SECURITY.md): nothing in
+  # Nuke OS needs it, administration uses sudo. polkit authentication dialogs
+  # use polkit-agent-helper-1, which keeps its setuid bit.
+  [[ -f /usr/bin/pkexec ]] && chmod u-s /usr/bin/pkexec
+  # Graphical login when the desktop stage installed SDDM, text console otherwise.
+  if [[ -f /usr/lib/systemd/system/sddm.service ]]; then
+    systemctl enable sddm
+    systemctl set-default graphical.target
+  else
+    systemctl set-default multi-user.target
+  fi
 
   # 5. Image hygiene: a fresh machine-id is generated on every boot of the image.
   rm -f /etc/machine-id /var/lib/dbus/machine-id

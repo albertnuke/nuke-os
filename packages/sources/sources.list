@@ -224,3 +224,61 @@ https://gitlab.freedesktop.org/wlroots/wlroots/-/archive/0.20.2/wlroots-0.20.2.t
 # Not in BLFS 13.1: upstream releases (GitHub archive / release asset; pinned on first fetch).
 https://github.com/labwc/labwc/archive/refs/tags/0.20.3/labwc-0.20.3.tar.gz  tofu  blfs
 https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2  tofu  blfs
+
+# --- Milestone 0.2, desktop stage batch 60 (Qt 6): BLFS 13.1 package pages.
+https://www.nasm.us/pub/nasm/releasebuilds/3.02/nasm-3.02.tar.xz  md5:31ba022fff8de3065b5bc5ad5559188c  blfs
+https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.2.0/libjpeg-turbo-3.2.0.tar.gz  md5:a80f9f1c735b57d3cdd66daed1ba6bb4  blfs
+https://download.qt.io/archive/qt/6.11/6.11.2/single/qt-everywhere-src-6.11.2.tar.xz  md5:669c1f3a41c37fdda389094882044d7a  blfs
+https://download.kde.org/stable/frameworks/6.29/extra-cmake-modules-6.29.0.tar.xz  md5:b3795f9b843a58746ca5461713c088d8  blfs
+
+# --- Milestone 0.2, desktop stage batch 70 (LXQt and SDDM): BLFS 13.1 package pages.
+https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/Class-Inspector-1.36.tar.gz  md5:084c3aeec023639d21ecbaf7d4460b21  blfs
+https://cpan.metacpan.org/authors/id/E/ET/ETHER/File-ShareDir-Install-0.14.tar.gz  md5:bac4d924f3d863b00648ab56ec0dcbdc  blfs
+https://cpan.metacpan.org/authors/id/R/RE/REHSACK/File-ShareDir-1.118.tar.gz  md5:0084f730f4e3d4d89703d92b3ea82f54  blfs
+https://www.cpan.org/authors/id/T/TO/TODDR/XML-Parser-2.59.tar.gz  md5:f483e6b8541d60a84e4bf50803e476bc  blfs
+http://launchpad.net/intltool/trunk/0.51.0/+download/intltool-0.51.0.tar.gz  md5:12e517cac2b57a0121cda351570f1e63  blfs
+https://github.com/lxqt/lxqt-build-tools/releases/download/2.4.0/lxqt-build-tools-2.4.0.tar.xz  md5:a480ab7ffadf032340d7b0a705585101  blfs
+https://github.com/lxqt/libqtxdg/releases/download/4.4.0/libqtxdg-4.4.0.tar.xz  md5:ea81dc21611085a6601defb3fe6cce89  blfs
+https://github.com/lxqt/qtxdg-tools/releases/download/4.4.0/qtxdg-tools-4.4.0.tar.xz  md5:e5d4680526ed7751eb2ee8068c14cf50  blfs
+https://download.kde.org/stable/plasma-wayland-protocols/plasma-wayland-protocols-1.21.0.tar.xz  md5:9a2f58d154a6cb514f60c59311e14559  blfs
+https://download.kde.org/stable/frameworks/6.29/kwindowsystem-6.29.0.tar.xz  md5:d996373ba3aeda5299c92d9b9f05244a  blfs
+https://download.kde.org/stable/plasma/6.7.4/layer-shell-qt-6.7.4.tar.xz  md5:34f89e74bc586c7e280ac512f8474691  blfs
+https://github.com/lxqt/libdbusmenu-lxqt/releases/download/0.4.0/libdbusmenu-lxqt-0.4.0.tar.xz  md5:f2aef1535a2ed37da8e5983d001ec194  blfs
+https://duktape.org/duktape-2.7.0.tar.xz  md5:b3200b02ab80125b694bae887d7c1ca6  blfs
+https://github.com/polkit-org/polkit/archive/127/polkit-127.tar.gz  md5:2cc95f1b02fc1de6c9e52db986642ec4  blfs
+https://download.kde.org/stable/polkit-qt-1/polkit-qt-1-0.201.1.tar.xz  md5:0b255fb033de543c3010ebec33f4d233  blfs
+https://github.com/lxqt/liblxqt/releases/download/2.4.0/liblxqt-2.4.0.tar.xz  md5:daa81b9deda0ac4c37ab3ec914bae82b  blfs
+https://github.com/lxqt/lxqt-globalkeys/releases/download/2.4.0/lxqt-globalkeys-2.4.0.tar.xz  md5:bc6d90bfaed073da2fa9c8aa976e7f79  blfs
+https://github.com/lxqt/lxqt-menu-data/releases/download/2.4.0/lxqt-menu-data-2.4.0.tar.xz  md5:bfb146f255c3c670f2b2c56c2515ce3c  blfs
+https://download.kde.org/stable/frameworks/6.29/solid-6.29.0.tar.xz  md5:7098fdaa4c55a369813a70a2c952a7cc  blfs
+https://downloads.sourceforge.net/pcmanfm/libfm-1.3.2.tar.xz  md5:c87a0ff41ae77825079b2f785ec0741e  blfs
+https://github.com/lxde/menu-cache/archive/1.1.1/menu-cache-1.1.1.tar.gz  md5:a15e0de38188622a6b9e63433a6d616f  blfs
+https://github.com/lxqt/lxqt-panel/releases/download/2.4.1/lxqt-panel-2.4.1.tar.xz  md5:bd2273c99d752fe36a013993cd68d060  blfs
+https://gitlab.freedesktop.org/xdg/xdg-user-dirs/-/archive/v0.20/xdg-user-dirs-v0.20.tar.gz  md5:a80c6f2cc9fd3d9870fcda76d73ce3e6  blfs
+https://github.com/lxqt/lxqt-session/releases/download/2.4.0/lxqt-session-2.4.0.tar.xz  md5:42a340dbb742c6afb872cb3bd5a6eeda  blfs
+https://github.com/lxqt/lxqt-wayland-session/releases/download/0.4.1/lxqt-wayland-session-0.4.1.tar.xz  md5:677cb8d34f2c2b7e16d5c7c62e0cea37  blfs
+https://github.com/libexif/libexif/releases/download/v0.6.26/libexif-0.6.26.tar.bz2  md5:d659a750d1be6330105de54eb3bf627a  blfs
+https://github.com/lxqt/libfm-qt/releases/download/2.4.0/libfm-qt-2.4.0.tar.xz  md5:d836e9732df22a1fc8a5b3d3919f4549  blfs
+https://github.com/lxqt/pcmanfm-qt/releases/download/2.4.0/pcmanfm-qt-2.4.0.tar.xz  md5:68051ade13df176dcc267a7350059baa  blfs
+https://github.com/lxqt/qtermwidget/releases/download/2.4.0/qtermwidget-2.4.0.tar.xz  md5:033823bc2599813ad02b1cfcabcefec9  blfs
+https://github.com/lxqt/qterminal/releases/download/2.4.0/qterminal-2.4.0.tar.xz  md5:d381d0aad8d9eb44368c5ddcd22dade5  blfs
+https://github.com/lxqt/lxqt-qtplugin/releases/download/2.4.0/lxqt-qtplugin-2.4.0.tar.xz  md5:679a8472698a88556622c3a4d3c1a524  blfs
+https://github.com/lxqt/lxqt-notificationd/releases/download/2.4.0/lxqt-notificationd-2.4.0.tar.xz  md5:053f0b2de428b53fa4ce6e2f94ff2217  blfs
+https://download.kde.org/stable/frameworks/6.29/kconfig-6.29.0.tar.xz  md5:194b8c40c5c7e143b44ee2f8dadae775  blfs
+https://download.kde.org/stable/plasma/6.7.4/kwayland-6.7.4.tar.xz  md5:020f2d5ae392678298050babb4e60337  blfs
+https://download.kde.org/stable/plasma/6.7.4/libkscreen-6.7.4.tar.xz  md5:227422d0896d13924d99a74707b3e05c  blfs
+https://github.com/lxqt/lxqt-config/releases/download/2.4.0/lxqt-config-2.4.0.tar.xz  md5:7bb4cc66ce5fc8cd5bc53127643888a1  blfs
+https://github.com/beltoforion/muparser/archive/v2.3.5/muparser-2.3.5.tar.gz  md5:04d4224cb01712207b85af05a255b6fc  blfs
+https://github.com/lxqt/lxqt-runner/releases/download/2.4.0/lxqt-runner-2.4.0.tar.xz  md5:9ceae166db36448dfbc5825434c2dc08  blfs
+https://github.com/lxqt/lxqt-policykit/releases/download/2.4.0/lxqt-policykit-2.4.0.tar.xz  md5:407421121bd60292723424e7827fc45e  blfs
+https://github.com/lxqt/lxqt-themes/releases/download/2.4.0/lxqt-themes-2.4.0.tar.xz  md5:5f7a80bc279fc8063ecd077653f3731b  blfs
+https://download.kde.org/stable/frameworks/6.29/breeze-icons-6.29.0.tar.xz  md5:04a8c3e8651fdf4dead94221a3451f93  blfs
+https://download.kde.org/stable/frameworks/6.29/kidletime-6.29.0.tar.xz  md5:212c502ef7cf38f31ec3aea352a7e401  blfs
+https://download.gnome.org/sources/libgudev/238/libgudev-238.tar.xz  md5:46da30a1c69101c3a13fa660d9ab7b73  blfs
+https://github.com/libusb/libusb/releases/download/v1.0.30/libusb-1.0.30.tar.bz2  md5:b0b0bacc2c6919515db8e863f0517db8  blfs
+https://gitlab.freedesktop.org/upower/upower/-/archive/v1.91.3/upower-v1.91.3.tar.bz2  md5:bf09da2eb695224e249e38077460414c  blfs
+https://github.com/lxqt/lxqt-powermanagement/releases/download/2.4.0/lxqt-powermanagement-2.4.0.tar.xz  md5:3a2ed6c122e16e9c16b92009395ac397  blfs
+https://github.com/lxqt/lxqt-about/releases/download/2.4.0/lxqt-about-2.4.0.tar.xz  md5:12336bf5f198694c8a9736c4565c9a80  blfs
+https://github.com/sddm/sddm/archive/v0.21.0/sddm-0.21.0.tar.gz  md5:e32a35c282d9be3360737eefbe25b5fa  blfs
+https://gitlab.freedesktop.org/xdg/shared-mime-info/-/archive/2.5.1/shared-mime-info-2.5.1.tar.gz  md5:5f8baa7bac254ea9e65782f754a2880b  blfs
+https://www.freedesktop.org/software/desktop-file-utils/releases/desktop-file-utils-0.28.tar.xz  md5:dec5d7265c802db1fde3980356931b7b  blfs

@@ -210,10 +210,27 @@ commented in place. Rules for every desktop package:
   missing dependency fails the build instead of silently shrinking it. This was
   learned from libdrm and cairo.
 
-**Session start (interim).** Until SDDM is packaged, the boot entries pass
-`nuke.session=labwc`. The live user's tty1 login (logind session on seat0)
-runs `/usr/lib/nukeos/nuke-session`, which starts labwc and logs to the
-journal. Without a usable GPU the user stays on the text console.
+**Session start.** `graphical.target` with SDDM 0.21 as the display manager.
+
+- **Greeter on Wayland.** Nuke OS ships no Xorg server, so SDDM runs its
+  greeter on Wayland inside labwc (`/etc/sddm.conf.d/10-nukeos.conf`).
+- **Locked-down greeter compositor.** That labwc instance uses a dedicated
+  configuration (`/usr/share/nukeos/sddm-labwc/rc.xml`) that defines only
+  harmless bindings. labwc's defaults include a desktop menu and a shortcut
+  that start a terminal, which must not exist on a login screen.
+- **Live session.** The live system writes an SDDM autologin for the live user
+  into `/etc/sddm.conf.d` at boot. The session is LXQt's Wayland session
+  (`startlxqtwayland`) on labwc; labwc is the distribution's default compositor
+  in `/usr/share/lxqt/session.conf`.
+- **Text-console entry.** "Try Nuke OS (text console only)" boots
+  `multi-user.target`.
+- **Fallback.** When SDDM is not installed, the tty1 launcher
+  (`/usr/lib/nukeos/nuke-session`, `nuke.session=labwc`) starts the session.
+
+**Qt 6** is installed in `/usr` with a distribution layout (`/usr/lib/qt6`),
+not BLFS's `/opt/qt6`. Only the modules the desktop uses are built: base,
+declarative, wayland, svg, imageformats, tools, translations, 5compat,
+shadertools.
 
 - **Graphics/session (0.2):** Mesa (Vulkan + OpenGL), libdrm, Wayland,
   **labwc** compositor with XWayland, **LXQt 2.x on Qt 6** as the shell base,

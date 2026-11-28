@@ -8,14 +8,15 @@ Status words: **planned** · **in progress** · **implemented** (code/config wri
 **failed** · **blocked** · **deferred**. Something is never marked complete just
 because its source files exist.
 
-_Last updated: 2026-11-28 (session 2: native compiler, desktop stage, first graphical session)._
+_Last updated: 2026-11-28 (session 2: native compiler, desktop stage, LXQt desktop with SDDM)._
 
 ## Milestone 0.2 Alpha — in progress
 
 **Current artifact:** `build/output/NukeOS-x86_64.iso`, "0.2 Alpha (development)",
-696 MiB, SHA-256 `5b03838d3489fc8d0f23d804c68fc0959e68fd1f20519ffb2e4ebf7588f73522`.
-It boots into a labwc Wayland session; LXQt, the login manager, audio and
-networking are not built yet (see [ROADMAP.md](ROADMAP.md) for the exit criteria).
+801 MiB, SHA-256 `2ecddbff61bd467f689385f3c08ee9f71c029967ddb019138a5c3ddbcee31ce5`.
+It boots through SDDM (live autologin) into an LXQt 2.4 desktop on labwc/Wayland.
+Audio, NetworkManager, Bluetooth, firmware and branding are not built yet (see
+[ROADMAP.md](ROADMAP.md) for the exit criteria and KNOWN_ISSUES NUKE-020).
 
 | Component | Status | Evidence |
 |---|---|---|
@@ -25,14 +26,17 @@ networking are not built yet (see [ROADMAP.md](ROADMAP.md) for the exit criteria
 | Desktop batch 30, Wayland and input (11: libdrm, Wayland, xkbcommon, libinput, libseat …) | compiled | libdisplay-info 68/68; Wayland 24/26 test programs — the 10 failing sub-tests in the other 2 are all fd-leak checks, broken by Rosetta (NUKE-002) |
 | Desktop batch 40, graphics (14: CMake, LLVM/Clang 22, SPIR-V, glslang, Vulkan loader, Mesa 26.1, libepoxy) | compiled | Mesa: radeonsi r300 r600 iris crocus i915 nouveau virgl svga llvmpipe softpipe zink; Vulkan: RADV ANV hasvk lavapipe virtio |
 | Desktop batch 50, compositor (7: XWayland 24.1, wlroots 0.20.2, labwc 0.20.3, DejaVu …) | **tested** | graphical session tests below |
-| Graphical live session, standard VGA (BIOS) | **tested — PASS** | 9/9: labwc in a seat0 session, Wayland socket, X11 client through XWayland, 1280×800, root menu drawn; 378 MiB in use; 0 failed units |
-| Graphical live session, virtio-gpu (UEFI) | **tested — PASS** | 9/9; 422 MiB |
-| Safe Graphics Mode, BIOS and UEFI (`nomodeset`, firmware framebuffer) | **tested — PASS** | 9/9 each; driver simple-framebuffer |
-| 0.1 boot matrix on the 0.2 ISO (BIOS/UEFI × CD/USB, Recovery) | **tested — PASS** | 5/5 (15/15 checks each, recovery 4/4) |
-| `make security` on the 0.2 system | **tested — PASS** | 23/23 |
-| SBOM / package manifests | compiled | 203 sources, all with a declared license; 190 packages, 68,846 files |
+| Desktop batch 60, Qt 6.11 (4: NASM, libjpeg-turbo, Qt desktop modules in `/usr`, ECM) | compiled | Qt built in 14 min; Wayland, EGL/OpenGL, Vulkan, XCB, libinput, accessibility found |
+| Desktop batch 70, LXQt 2.4 (49: LXQt, KF6 parts, polkit, UPower, Breeze icons, MIME database …) | **tested** | graphical session tests below |
+| Desktop batch 80, SDDM 0.21 (Wayland greeter in locked-down labwc) | **tested** | login screen check in the session tests |
+| LXQt session, standard VGA (BIOS) | **tested — PASS** | 18/18: SDDM active; LXQt session, panel, pcmanfm-qt desktop; QTerminal window; X11 client via XWayland; context menu; login screen (greeter as `sddm`, locked config); 458 MiB in use; 0 failed units |
+| LXQt session, virtio-gpu (UEFI) | **tested — PASS** | 18/18; 513 MiB |
+| Safe Graphics Mode, BIOS and UEFI (`nomodeset`, firmware framebuffer) | **tested — PASS** | 18/18 each; driver simple-framebuffer |
+| 0.1 boot matrix on the 0.2 ISO (BIOS/UEFI × CD/USB, Recovery) | **tested — PASS** | 5/5 |
+| `make security` on the 0.2 system | **tested — PASS** | 23/23 (polkit's setuid helper allowlisted, `pkexec` without setuid) |
+| SBOM / package manifests | compiled | 257 sources, all with a declared license; 244 packages, 113,941 files |
 
-Screenshots: `tests/results/desktop-*-1-idle.png` and `-2-menu.png`. In QEMU
+Screenshots: `tests/results/desktop-*-{1-idle,2-menu,3-terminal,4-greeter}.png`. In QEMU
 (no 3D acceleration) wlroots declines OpenGL on llvmpipe and renders with its
 pixman software renderer; the Mesa hardware drivers are untested (no physical
 hardware has been tested).
@@ -149,5 +153,15 @@ dependency closure is in `packages/manifests/desktop-0.2-required.tsv`.
 - First graphical session: labwc on tty1 with XWayland. Desktop tests pass on
   standard VGA, virtio-gpu and Safe Graphics Mode under BIOS and UEFI; the 0.1
   boot matrix and `make security` still pass.
-- Next: Qt 6, LXQt, SDDM; then PipeWire, NetworkManager, BlueZ, firmware,
-  branding.
+- Qt 6.11 (14 min), LXQt 2.4 and SDDM built (desktop stage now 147 steps,
+  69 min). The ISO boots SDDM → LXQt on labwc; the login screen runs as a
+  Wayland greeter in a labwc with no menus or shortcuts. Fixed on the way:
+  - missing BLFS requirements (XML::Parser → File-ShareDir);
+  - polkit's introspection default;
+  - menu-cache's GTK-Doc build;
+  - lxqt-panel plugins needing unpackaged libraries;
+  - startlxqtwayland's first-run dialog (labwc made the default compositor);
+  - missing MIME database (desktop icons);
+  - `make security` caught polkit's setuid binaries.
+- Next: PipeWire + WirePlumber, NetworkManager, BlueZ, firmware, Nuke
+  branding; then a clean-checkout `make all` for 0.2.
