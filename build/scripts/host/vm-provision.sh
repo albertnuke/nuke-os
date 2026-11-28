@@ -23,6 +23,13 @@ RestartSec=2
 UNIT
 systemctl daemon-reload
 systemctl is-active -q rosettad || systemctl restart rosettad
+# 8 GiB of swap on the VM's own virtual disk: memory peaks in big C++ builds
+# (LLVM, Qt) then slow down instead of being OOM-killed.
+if ! swapon --show=NAME --noheadings | grep -qx /swapfile; then
+  [[ -f /swapfile ]] || { fallocate -l 8G /swapfile && chmod 600 /swapfile && mkswap -q /swapfile; }
+  swapon /swapfile
+fi
+grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
 # Log every process killed by a fatal signal (which program crashed: NUKE-019).
 echo 'debug.exception-trace = 1' > /etc/sysctl.d/90-nukeos-diagnostics.conf
 sysctl -q -p /etc/sysctl.d/90-nukeos-diagnostics.conf

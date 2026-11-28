@@ -1,0 +1,12 @@
+/usr/include/X11/ICE/ICE.h
+/usr/include/X11/ICE/ICEconn.h
+/usr/include/X11/ICE/ICElib.h
+/usr/include/X11/ICE/ICEmsg.h
+/usr/include/X11/ICE/ICEproto.h
+/usr/include/X11/ICE/ICEutil.h
+/usr/lib/libICE.so
+/usr/lib/libICE.so.6
+/usr/lib/libICE.so.6.3.0
+/usr/lib/pkgconfig/ice.pc
+/usr/share/doc/libICE-1.1.2/ICElib.xml
+/usr/share/doc/libICE-1.1.2/ice.xml
