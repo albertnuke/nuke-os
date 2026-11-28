@@ -11,6 +11,12 @@
 import hashlib, importlib.util, json, os, re, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def nuke_version():
+    """(id, stage) from the project VERSION file, e.g. ('0.2', 'Alpha (development)')."""
+    v = dict(re.findall(r'^(NUKE_VERSION_\w+)="?([^"\n]*)"?', open(os.path.join(ROOT, 'VERSION')).read(), re.M))
+    return v['NUKE_VERSION_ID'], v['NUKE_VERSION_STAGE']
 OUT = os.path.join(ROOT, 'build', 'output')
 ISO = os.path.join(OUT, 'NukeOS-x86_64.iso')
 
@@ -77,7 +83,7 @@ def main():
         comps.append(c)
     sbom = {'bomFormat': 'CycloneDX', 'specVersion': '1.5', 'version': 1,
             'metadata': {'timestamp': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
-                         'component': {'type': 'operating-system', 'name': 'Nuke OS', 'version': '0.1-alpha'},
+                         'component': {'type': 'operating-system', 'name': 'Nuke OS', 'version': ' '.join(nuke_version())},
                          'properties': [{'name': 'nukeos:license-note',
                                          'value': 'Licenses are as declared by upstream; not legally audited.'}]},
             'components': comps}
@@ -100,7 +106,7 @@ def main():
     _, st = bs.collect()
     done = {k: v for k, v in st.items() if v['status'] != 'pending'}
     total = sum(v['seconds'] for v in done.values())
-    rep = ['# Nuke OS 0.1 Alpha — build report', '',
+    rep = [f'# Nuke OS {" ".join(nuke_version())} — build report', '',
            f'Generated {time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())} from build/checkpoints and build/logs.', '',
            '## Environment', '',
            '- Host: Apple Silicon Mac (arm64), macOS; build VM: Lima (Virtualization.framework), Debian 13 aarch64',

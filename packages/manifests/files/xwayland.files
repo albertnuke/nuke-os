@@ -1,0 +1,6 @@
+/usr/bin/Xwayland
+/usr/lib/pkgconfig/xwayland.pc
+/usr/lib/xorg/protocol.txt
+/usr/share/applications/org.freedesktop.Xwayland.desktop
+/usr/share/man/man1/Xserver.1
+/usr/share/man/man1/Xwayland.1

@@ -196,7 +196,24 @@ libalpm and Flatpak. The 0.1 per-package file manifests (§3) will be converted
 into a pacman local database, so the existing base becomes package-managed
 without a rebuild. Arch Linux repositories will **not** be used.
 
-## 7. Desktop, installer and applications (milestones 0.2–0.5 — planned)
+## 7. Desktop, installer and applications (0.2 in progress, 0.3–0.5 planned)
+
+**Desktop stage (`make desktop`, implemented in 0.2).** BLFS 13.1 packages are
+built in the chroot in numbered batches (`build/scripts/blfs/NN-*.sh`), each
+package one checkpointed step written from its BLFS page; deviations are
+commented in place. Rules for every desktop package:
+
+- Compiled by the native-speed compiler (§2).
+- Built with distribution hardening flags (`lib/blfs-flags.sh`).
+- Stripped and stripped of `.la` files by `post_install`.
+- Optional features that matter are made required (`-D x=enabled`), so a
+  missing dependency fails the build instead of silently shrinking it. This was
+  learned from libdrm and cairo.
+
+**Session start (interim).** Until SDDM is packaged, the boot entries pass
+`nuke.session=labwc`. The live user's tty1 login (logind session on seat0)
+runs `/usr/lib/nukeos/nuke-session`, which starts labwc and logs to the
+journal. Without a usable GPU the user stays on the text console.
 
 - **Graphics/session (0.2):** Mesa (Vulkan + OpenGL), libdrm, Wayland,
   **labwc** compositor with XWayland, **LXQt 2.x on Qt 6** as the shell base,

@@ -8,12 +8,40 @@ Status words: **planned** · **in progress** · **implemented** (code/config wri
 **failed** · **blocked** · **deferred**. Something is never marked complete just
 because its source files exist.
 
-_Last updated: 2026-11-27 (session 1, after the clean-checkout `make all` verification)._
+_Last updated: 2026-11-28 (session 2: native compiler, desktop stage, first graphical session)._
+
+## Milestone 0.2 Alpha — in progress
+
+**Current artifact:** `build/output/NukeOS-x86_64.iso`, "0.2 Alpha (development)",
+696 MiB, SHA-256 `5b03838d3489fc8d0f23d804c68fc0959e68fd1f20519ffb2e4ebf7588f73522`.
+It boots into a labwc Wayland session; LXQt, the login manager, audio and
+networking are not built yet (see [ROADMAP.md](ROADMAP.md) for the exit criteria).
+
+| Component | Status | Evidence |
+|---|---|---|
+| Native-speed compiler `make xcc` (GCC 16.2 + binutils 2.47, aarch64 → x86_64) | **tested** | `make xcc-check` 17/17: identical specs/macros/options; 32 objects, shared lib, C++/LTO/static programs and expat byte-identical (`tests/results/xcc-compare.txt`) |
+| Desktop batch 10, foundation (13: CA certs, ICU, libxml2, curl, FreeType, Fontconfig, GLib, HarfBuzz …) | compiled | libtasn1 40/40, libpng 36/36, FriBidi 8/8 tests |
+| Desktop batch 20, X11 libraries (48: Xorg Libraries, XCB, xcb-utilities, cairo, Pango) | compiled | cairo with X11 backends required |
+| Desktop batch 30, Wayland and input (11: libdrm, Wayland, xkbcommon, libinput, libseat …) | compiled | libdisplay-info 68/68; Wayland 24/26 test programs — the 10 failing sub-tests in the other 2 are all fd-leak checks, broken by Rosetta (NUKE-002) |
+| Desktop batch 40, graphics (14: CMake, LLVM/Clang 22, SPIR-V, glslang, Vulkan loader, Mesa 26.1, libepoxy) | compiled | Mesa: radeonsi r300 r600 iris crocus i915 nouveau virgl svga llvmpipe softpipe zink; Vulkan: RADV ANV hasvk lavapipe virtio |
+| Desktop batch 50, compositor (7: XWayland 24.1, wlroots 0.20.2, labwc 0.20.3, DejaVu …) | **tested** | graphical session tests below |
+| Graphical live session, standard VGA (BIOS) | **tested — PASS** | 9/9: labwc in a seat0 session, Wayland socket, X11 client through XWayland, 1280×800, root menu drawn; 378 MiB in use; 0 failed units |
+| Graphical live session, virtio-gpu (UEFI) | **tested — PASS** | 9/9; 422 MiB |
+| Safe Graphics Mode, BIOS and UEFI (`nomodeset`, firmware framebuffer) | **tested — PASS** | 9/9 each; driver simple-framebuffer |
+| 0.1 boot matrix on the 0.2 ISO (BIOS/UEFI × CD/USB, Recovery) | **tested — PASS** | 5/5 (15/15 checks each, recovery 4/4) |
+| `make security` on the 0.2 system | **tested — PASS** | 23/23 |
+| SBOM / package manifests | compiled | 203 sources, all with a declared license; 190 packages, 68,846 files |
+
+Screenshots: `tests/results/desktop-*-1-idle.png` and `-2-menu.png`. In QEMU
+(no 3D acceleration) wlroots declines OpenGL on llvmpipe and renders with its
+pixman software renderer; the Mesa hardware drivers are untested (no physical
+hardware has been tested).
 
 ## Milestone 0.1 Alpha — all exit criteria met (QEMU only)
 
-**Artifact:** `build/output/NukeOS-x86_64.iso`, 395 MiB, SHA-256
-`b7cee7f9adf65af19e18b18164d15104c32b99dd9d345e9a58e2d319d20472d2`
+**Artifact (0.1):** `NukeOS-x86_64.iso`, 395 MiB, SHA-256
+`b7cee7f9adf65af19e18b18164d15104c32b99dd9d345e9a58e2d319d20472d2` (since replaced
+in `build/output/` by the 0.2 development ISO; reproducible from commit 7face99)
 (hybrid: El Torito BIOS + UEFI x86_64/IA32, protective MBR, GPT).
 
 | Component | Status | Evidence |
@@ -101,3 +129,25 @@ dependency closure is in `packages/manifests/desktop-0.2-required.tsv`.
   `BUILD_REPORT.md` (fixed) and mixed time zones in the log (now UTC). 0.1
   exit criteria all met.
 - Next: milestone 0.2: make-ca/curl, firmware, Mesa/Wayland/labwc, LXQt.
+
+### Session 2 — 2026-11-28
+- Built `make xcc`, a native-speed copy of the chroot's GCC, and proved it
+  byte-identical (`make xcc-check`). Getting there exposed three faults in my
+  first attempts, each caught by the comparison:
+  - the C++ header path was stripped by `--with-sysroot=/`;
+  - binutils was built without zstd;
+  - a `specs` file made GCC drop `libgcc_s` from link lines.
+- Added the desktop stage (`make desktop`) and built 93 steps in five batches,
+  44 min of build time; LLVM/Clang took ~15 min instead of hours.
+- Problems found and fixed:
+  - clang compiles were OOM-killed (compile jobs capped, VM swap added);
+  - libdrm and cairo silently lost Intel/X11 support when built before
+    their optional dependencies (now required);
+  - `mkiso` died with SIGPIPE;
+  - the chroot lock descriptor leaked into builds;
+  - a transient SIGSEGV under Rosetta (NUKE-019, retry).
+- First graphical session: labwc on tty1 with XWayland. Desktop tests pass on
+  standard VGA, virtio-gpu and Safe Graphics Mode under BIOS and UEFI; the 0.1
+  boot matrix and `make security` still pass.
+- Next: Qt 6, LXQt, SDDM; then PipeWire, NetworkManager, BlueZ, firmware,
+  branding.

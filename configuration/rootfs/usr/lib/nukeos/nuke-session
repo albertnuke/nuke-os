@@ -1,0 +1,9 @@
+#!/bin/bash
+# nuke-session — start the Nuke OS graphical session (labwc, Wayland) for the
+# current login on tty1. Interim launcher for 0.2 development: the SDDM login
+# manager replaces it once Qt 6 is packaged. The compositor's output goes to the
+# journal (journalctl -t labwc); if it fails, the user is left at the text console.
+export XDG_SESSION_TYPE=wayland XDG_SESSION_DESKTOP=labwc XDG_CURRENT_DESKTOP=labwc:wlroots
+systemd-cat -t labwc -- labwc
+rc=$?
+printf '\n  Nuke OS graphical session ended (exit %s). Log: journalctl -t labwc\n\n' "$rc"

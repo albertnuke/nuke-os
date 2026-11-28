@@ -61,6 +61,20 @@ xcb_util() { unpack "$1"; ./configure $XORG_CONFIG; make; make install; }
 
 b_libxcvt() { unpack libxcvt-0.1.3.tar.xz; meson_build; ninja install; }
 
+# cairo and Pango (BLFS 13.1) come after the X11 libraries: cairo's X11
+# backends are required here, so they cannot silently be left out.
+b_cairo() {
+  unpack cairo-1.18.4.tar.xz
+  meson_build -D xlib=enabled -D xcb=enabled
+  ninja install
+}
+b_pango() {
+  unpack pango-1.58.2.tar.xz
+  # Deviation: no GObject introspection (see glib2 in batch 10).
+  meson_build -D introspection=disabled
+  ninja install
+}
+
 step blfs.util-macros b_util-macros /usr/share/pkgconfig/xorg-macros.pc
 step blfs.xorgproto   b_xorgproto   /usr/share/pkgconfig/xproto.pc
 step blfs.libXau      b_libXau      /usr/lib/libXau.so
@@ -112,4 +126,6 @@ step blfs.xcb-util-wm         "xcb_util xcb-util-wm-0.4.2.tar.xz"
 step blfs.xcb-util-cursor     "xcb_util xcb-util-cursor-0.1.6.tar.xz"
 step blfs.xcb-util-errors     "xcb_util xcb-util-errors-1.0.1.tar.xz"
 step blfs.libxcvt b_libxcvt /usr/lib/libxcvt.so
+step blfs.cairo   b_cairo   /usr/lib/libcairo.so /usr/lib/pkgconfig/cairo-xlib.pc /usr/lib/pkgconfig/cairo-xcb.pc
+step blfs.pango   b_pango   /usr/lib/libpango-1.0.so /usr/lib/libpangocairo-1.0.so
 log "batch 20 (X11 libraries) complete"

@@ -1,6 +1,38 @@
 # Changelog
 
-## 0.1 Alpha — unreleased (in development)
+## 0.2 Alpha — in development
+
+### Added
+- `make xcc`: a native-speed GCC 16.2 + binutils 2.47 for the chroot, whose
+  output `make xcc-check` proves byte-identical to the chroot compiler's
+  (17 checks). Compiles C 8× and C++ 2.7× faster than under Rosetta.
+- `make desktop`: the desktop stage. 90 BLFS 13.1 packages in five batches:
+  foundation libraries, X11 libraries, Wayland and input, graphics (LLVM 22,
+  Mesa 26.1 with AMD/Intel/NVIDIA/virtual GPU drivers, Vulkan), and the
+  compositor (wlroots 0.20, labwc 0.20.3, XWayland 24.1, DejaVu fonts). Each
+  package is one checkpoint with its own log, file manifest and hardening flags.
+- Graphical live session: "Try Nuke OS" starts labwc on tty1 (interim
+  launcher until the SDDM login manager); "Advanced options > Try Nuke OS
+  (text console only)" keeps the console session.
+- `make test-desktop`: QEMU test of the graphical session with screenshots
+  (standard VGA, virtio-gpu, Safe Graphics Mode).
+- `VERSION`: one file for the version shown everywhere ("0.2 Alpha
+  (development)").
+- Mozilla CA certificates (pinned to NSS 3.126) and curl.
+
+### Changed
+- The build VM has an 8 GiB swap file and logs crashed processes.
+- A build step that hits a crash signal is retried once (NUKE-019).
+
+### Fixed
+- `mkiso` died with SIGPIPE once several checkpoints were newer than the cached
+  SquashFS (`find | head` under pipefail).
+- Build processes inherited the chroot lock's file descriptor.
+- libdrm silently built without Intel support when built before libpciaccess,
+  and cairo without X11 when built before the X libraries. The GPU and X11
+  components are now required, so a missing dependency fails the build.
+
+## 0.1 Alpha — exit criteria met 2026-11-27 (QEMU only)
 
 ### Added
 - Isolated build environment: Lima VM (Debian 13 aarch64) with Rosetta x86_64

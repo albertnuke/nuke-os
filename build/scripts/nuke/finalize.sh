@@ -31,7 +31,7 @@ b_cleanup() {
 }
 
 b_config() {
-  local ver=0.1 codename="Alpha" today; today=$(date -u +%Y%m%d)
+  local ver=$NUKE_VERSION_ID codename=$NUKE_VERSION_STAGE today; today=$(date -u +%Y%m%d)   # VERSION
   # 1. Configuration overlay from the project (configuration/rootfs -> /)
   cp -a --no-preserve=ownership "$NUKE_ROOT/configuration/rootfs/." /
   chmod 755 /usr/lib/nukeos/live-setup.sh /usr/lib/systemd/system-generators/nukeos-live-generator
@@ -57,7 +57,8 @@ DISTRIB_RELEASE="$ver"
 DISTRIB_CODENAME="alpha"
 DISTRIB_DESCRIPTION="Nuke OS $ver $codename"
 EOF
-  install -m644 "$NUKE_ROOT/branding/boot/issue" /etc/issue
+  sed "s/@VERSION@/$ver $codename/" "$NUKE_ROOT/branding/boot/issue" > /etc/issue
+  chmod 644 /etc/issue
   mkdir -p /usr/share/doc/nukeos
   cp "$NUKE_ROOT"/docs/LIVE.md "$NUKE_ROOT"/SECURITY.md "$NUKE_ROOT"/KNOWN_ISSUES.md /usr/share/doc/nukeos/ 2>/dev/null || true
 

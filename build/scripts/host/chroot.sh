@@ -84,6 +84,8 @@ trap 'rc=$?; umount_all; exit $rc' EXIT
 mount_all
 script=$1; shift
 log "chroot: $script"
+# 9>&-: the lock stays held by this script; build processes do not inherit it
+# (an inherited descriptor shows up as a leak in fd-leak test suites).
 chroot "$LFS" /usr/bin/env -i HOME=/root TERM="${TERM:-dumb}" \
   PATH=/usr/bin:/usr/sbin NUKE_JOBS="$NUKE_JOBS" NUKE_TESTS="$NUKE_TESTS" NUKE_XCC="${NUKE_XCC:-0}" \
-  /bin/bash "$script" "$@"
+  /bin/bash "$script" "$@" 9>&-

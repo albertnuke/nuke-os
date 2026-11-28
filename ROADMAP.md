@@ -7,7 +7,7 @@ its current status. A milestone is reached only when its exit criteria are
 | Milestone | Scope | Status |
 |---|---|---|
 | **0.1 Alpha** — bootable base OS | LFS 13.1 base, PAM/sudo/nftables, hardened 6.18 LTS kernel, hybrid live ISO (BIOS/UEFI, CD/USB), 4-entry boot menu, console live session, build system, docs | **reached in QEMU** — all six exit criteria met (2026-11-27); not yet tested on physical hardware |
-| 0.2 Alpha — graphical desktop | Mesa/Vulkan, Wayland + labwc + XWayland, LXQt/Qt 6 shell, PipeWire/WirePlumber, NetworkManager + Wi-Fi, BlueZ, linux-firmware, make-ca, curl, Nuke theme/wallpaper/icons/cursor, SDDM or greetd login, lock screen, Plymouth splash, GRUB theme | planned |
+| 0.2 Alpha — graphical desktop | Mesa/Vulkan, Wayland + labwc + XWayland, LXQt/Qt 6 shell, PipeWire/WirePlumber, NetworkManager + Wi-Fi, BlueZ, linux-firmware, make-ca, curl, Nuke theme/wallpaper/icons/cursor, SDDM or greetd login, lock screen, Plymouth splash, GRUB theme | **in progress** (see below) |
 | 0.3 Alpha — graphical installer | Calamares (Qt 6) branded as Nuke Installer: GPT/EFI, auto/manual partitioning, ext4 + optional Btrfs, LUKS2, users, hostname, bootloader; tested only on disposable virtual disks | planned |
 | 0.4 Alpha — packages & apps | pacman/libalpm, makepkg recipes for every package, signed repositories (stable/testing/development), base rebuilt with full hardening flags, `nuke` CLI, Flatpak + Flathub + portals, Sober/Steam/Discord/Spotify/Firefox via Flatpak | planned |
 | 0.5 Beta — integrated system | Nuke Settings, Files, Terminal, Monitor, Software, Update, Security; AppArmor profiles; Btrfs snapshot rollback | planned |
@@ -28,14 +28,37 @@ its current status. A milestone is reached only when its exit criteria are
 5. `make security` static checks pass. **Met** (23/23).
 6. SBOM, package manifest, checksums, build/test reports generated. **Met.**
 
-## 0.2 Alpha planning data
+## 0.2 Alpha — exit criteria and progress
 
-`packages/manifests/desktop-0.2-required.tsv` holds the BLFS 13.1 *required*
-dependency closure for the 0.2 stack, about 100 packages in build order, from
-`tools/blfs-deps.py`. Two refinements are still needed. First, xdg-desktop-portal's
-required list pulls in the GTK/GNOME backends; only the LXQt and wlr backends
-are wanted. Second, labwc and libinput/Xwayland are not resolved from the book's
-ids and must be added from upstream / the correct ids.
+Exit criteria (all must be **tested**):
+
+1. `make all` builds the desktop ISO from a clean checkout with no manual steps.
+2. In QEMU (standard VGA and virtio-gpu, BIOS and UEFI) the live ISO boots
+   to a graphical login (SDDM) and into an LXQt session on the labwc
+   compositor, with a panel, file manager and terminal; X11 applications run
+   through XWayland; Safe Graphics Mode works.
+3. Audio (PipeWire + WirePlumber) and networking (NetworkManager) are
+   running in the session; Bluetooth (BlueZ) and redistributable firmware are
+   installed.
+4. Nuke branding: theme, wallpaper, icons, cursor, GRUB theme, boot splash.
+5. All 0.1 checks still pass (boot matrix, `make security`).
+
+Progress, by desktop-stage batch (`build/scripts/blfs/`):
+
+| Batch | Contents | Status |
+|---|---|---|
+| xcc | native-speed GCC for the chroot | **tested** (`make xcc-check` 17/17, byte-identical output) |
+| 10 foundation | CA certificates, ICU, libxml2, curl, font libraries, GLib, HarfBuzz (13) | **compiled** |
+| 20 X11 libraries | Xorg Libraries, XCB, xcb-utilities, cairo, Pango (48) | **compiled** |
+| 30 Wayland and input | libdrm, Wayland, xkbcommon, libinput, libseat, libdisplay-info (11) | **compiled** |
+| 40 graphics | CMake, LLVM/Clang, SPIR-V, Vulkan loader, Mesa, libepoxy (14) | **compiled** |
+| 50 compositor | XWayland, wlroots, labwc, DejaVu fonts (7) | **tested**: labwc session + XWayland in QEMU (`make test-desktop` 4/4) |
+| later | Qt 6, LXQt, SDDM, PipeWire, NetworkManager, BlueZ, firmware, branding | planned |
+
+`packages/manifests/desktop-0.2-required.tsv` (from `tools/blfs-deps.py`) is the
+BLFS *required* dependency closure the batches are planned from. The GNOME
+xdg-desktop-portal backend and its GTK 4/libadwaita/Rust chain are not
+planned for 0.2; only the LXQt and wlr portal backends are.
 
 ## Phase map (specification §29 → milestones)
 

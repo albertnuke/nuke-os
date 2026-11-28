@@ -5,15 +5,21 @@ Sources: tests/results/boot-*.json (QEMU boot tests) and
 build/output/security-static.json (make security). Only recorded results are
 reported; a test that was not run is listed as "not run", never as passed.
 """
-import glob, json, os, time
+import re, glob, json, os, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def nuke_version():
+    """(id, stage) from the project VERSION file, e.g. ('0.2', 'Alpha (development)')."""
+    v = dict(re.findall(r'^(NUKE_VERSION_\w+)="?([^"\n]*)"?', open(os.path.join(ROOT, 'VERSION')).read(), re.M))
+    return v['NUKE_VERSION_ID'], v['NUKE_VERSION_STAGE']
 OUT = os.path.join(ROOT, 'build', 'output')
 MODES = ['bios-cd', 'uefi-cd', 'bios-usb', 'uefi-usb', 'uefi-cd-recovery']
 
 
 def main():
-    lines = ['# Nuke OS 0.1 Alpha — test report', '',
+    lines = [f'# Nuke OS {" ".join(nuke_version())} — test report', '',
              f'Generated {time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())} from tests/results/.', '',
              '## Test conditions', '',
              '- Virtual hardware only: QEMU on an Apple Silicon Mac, x86_64 guest under **TCG software',
@@ -45,6 +51,26 @@ def main():
             lines.append(f"Memory in use after boot (console only): {out['idle_mem_used_mib']} MiB")
         if r.get('t_shell'):
             lines.append(f"Time to live shell (TCG emulation): {r['t_shell']} s")
+        lines.append('')
+    lines += ['## Graphical session tests (`make test-desktop`)', '',
+              'q35 machine, 4 vCPUs, 4 GiB RAM, USB tablet + keyboard; screenshots taken through QMP.', '']
+    DESKTOP = ['bios-std', 'uefi-virtio', 'bios-std-safe', 'uefi-std-safe']
+    desk = {os.path.basename(f)[8:-5]: json.load(open(f))
+            for f in glob.glob(os.path.join(ROOT, 'tests', 'results', 'desktop-*.json'))}
+    for tag in DESKTOP:
+        r = desk.get(tag)
+        if not r:
+            lines += [f'### {tag}: not run', '']; continue
+        lines += [f"### {tag}: {'PASS' if r['passed'] else 'FAIL'}  ({r['seconds']} s, {r['started']})", '',
+                  '| check | result |', '|---|---|']
+        lines += [f"| {k} | {'pass' if v else '**FAIL**'} |" for k, v in r['checks'].items()]
+        if r.get('error'):
+            lines.append(f"\nError: {r['error']}")
+        out = r.get('output', {})
+        lines.append(f"\nKernel DRM driver: `{(out.get('drm_driver') or '').strip() or 'none'}`; "
+                     f"memory in use: {out.get('mem_used_mib')} MiB; failed units: `{(out.get('failed_units') or '').strip() or 'none'}`")
+        for label, s in (r.get('screenshots') or {}).items():
+            lines.append(f"Screenshot ({label}, {s['size']}): `{s['file']}`")
         lines.append('')
     sec = os.path.join(OUT, 'security-static.json')
     lines += ['## Static security checks (`make security`)', '']

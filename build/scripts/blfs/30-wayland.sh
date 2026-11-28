@@ -7,7 +7,10 @@ source "$NUKE_SCRIPTS/lib/blfs.sh"
 
 b_libdrm() {
   unpack libdrm-2.4.134.tar.xz
-  meson_build -D udev=true -D valgrind=disabled
+  # The x86 GPU components are required, not "auto": Intel support silently
+  # disappears when libpciaccess (batch 20) is missing, and Mesa then fails.
+  meson_build -D udev=true -D valgrind=disabled -D intel=enabled -D radeon=enabled \
+    -D amdgpu=enabled -D nouveau=enabled -D vmwgfx=enabled
   ninja install
 }
 

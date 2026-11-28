@@ -45,10 +45,13 @@ make status
 | `make download` / `make verify` | fetch and checksum-verify all sources |
 | `make toolchain` | LFS ch. 5–6: x86_64 cross toolchain and temporary tools |
 | `make base` | LFS ch. 7–8 + Nuke extras (PAM, sudo, nftables, ISO tools) |
+| `make xcc` / `make xcc-check` | native-speed compiler for the chroot; prove its output is identical |
+| `make desktop` | 0.2 desktop stage: BLFS batches in `build/scripts/blfs/` (`BATCH="10 20"` for some) |
 | `make kernel` | Linux 6.18 LTS, hardened config, signed modules |
 | `make configure` | strip, clean up, system configuration, security baseline |
 | `make iso` | `build/output/NukeOS-x86_64.iso` + SBOM, manifests, checksums |
 | `make test` | QEMU boot tests: BIOS/UEFI × CD/USB, plus Recovery Mode |
+| `make test-desktop` | QEMU graphical session tests with screenshots (VGA/virtio, Safe Graphics) |
 | `make security` | static security checks of the built system |
 
 ## Try the ISO in a virtual machine

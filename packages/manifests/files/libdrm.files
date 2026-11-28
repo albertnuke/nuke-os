@@ -5,6 +5,9 @@
 /usr/include/libdrm/drm_mode.h
 /usr/include/libdrm/drm_sarea.h
 /usr/include/libdrm/i915_drm.h
+/usr/include/libdrm/intel_aub.h
+/usr/include/libdrm/intel_bufmgr.h
+/usr/include/libdrm/intel_debug.h
 /usr/include/libdrm/mach64_drm.h
 /usr/include/libdrm/mga_drm.h
 /usr/include/libdrm/msm_drm.h
@@ -44,6 +47,9 @@
 /usr/lib/libdrm_amdgpu.so
 /usr/lib/libdrm_amdgpu.so.1
 /usr/lib/libdrm_amdgpu.so.1.134.0
+/usr/lib/libdrm_intel.so
+/usr/lib/libdrm_intel.so.1
+/usr/lib/libdrm_intel.so.1.134.0
 /usr/lib/libdrm_nouveau.so
 /usr/lib/libdrm_nouveau.so.2
 /usr/lib/libdrm_nouveau.so.2.134.0
@@ -52,6 +58,7 @@
 /usr/lib/libdrm_radeon.so.1.134.0
 /usr/lib/pkgconfig/libdrm.pc
 /usr/lib/pkgconfig/libdrm_amdgpu.pc
+/usr/lib/pkgconfig/libdrm_intel.pc
 /usr/lib/pkgconfig/libdrm_nouveau.pc
 /usr/lib/pkgconfig/libdrm_radeon.pc
 /usr/share/libdrm/amdgpu.ids

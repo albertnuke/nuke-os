@@ -6,7 +6,7 @@
 source "$(dirname "$0")/../lib/common.sh"
 [[ -f /.nukeos-chroot ]] || die "must run inside the chroot"
 KVER=6.18.65-nukeos
-VERSION="0.1 Alpha"
+VERSION="$NUKE_VERSION"           # from the project VERSION file
 LABEL=NUKEOS_01
 ISO=$NUKE_BUILD/output/NukeOS-x86_64.iso
 STAGE=$NUKE_WORK/iso
@@ -19,7 +19,9 @@ b_iso() {
   local cache=$NUKE_WORK/iso-cache t0=$SECONDS newer
   mkdir -p "$cache"
   newer=""
-  [[ -f $cache/rootfs.sfs ]] && newer=$(find "$NUKE_CKPT" -name '*.done' ! -name 'iso.*' -newer "$cache/rootfs.sfs" | head -1)
+  # (-print -quit, not "| head -1": with pipefail, head closing the pipe early
+  # kills find with SIGPIPE once several checkpoints are newer.)
+  [[ -f $cache/rootfs.sfs ]] && newer=$(find "$NUKE_CKPT" -name '*.done' ! -name 'iso.*' -newer "$cache/rootfs.sfs" -print -quit)
   if [[ ! -f $cache/rootfs.sfs || -n $newer || ${NUKE_REBUILD_SFS:-0} == 1 ]]; then
     rm -f "$cache/rootfs.sfs"
     # Everything that belongs to the build environment, not the OS, is excluded.

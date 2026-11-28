@@ -17,7 +17,8 @@ NUKE_SOURCES=$NUKE_BUILD/cache/sources
 NUKE_LOGS=$NUKE_BUILD/logs
 NUKE_CKPT=$NUKE_BUILD/checkpoints
 NUKE_MANIFESTS=$NUKE_ROOT/packages/manifests
-NUKE_VERSION=0.1-alpha
+source "$NUKE_ROOT/VERSION"                       # NUKE_VERSION_ID, NUKE_VERSION_STAGE
+NUKE_VERSION="$NUKE_VERSION_ID $NUKE_VERSION_STAGE"
 LFS_TGT=x86_64-lfs-linux-gnu
 
 # Inside the chroot the target root is "/", outside it is $LFS.

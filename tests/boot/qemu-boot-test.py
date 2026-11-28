@@ -122,7 +122,7 @@ def main():
                 if not m:
                     raise RuntimeError('live user shell never appeared')
                 probes = {
-                    'os_release': ('. /etc/os-release; echo "$PRETTY_NAME"', r'^Nuke OS 0\.1'),
+                    'os_release': ('. /etc/os-release; echo "$PRETTY_NAME"', r'^Nuke OS [0-9]+\.[0-9]+'),
                     'kernel': ('uname -r', r'-nukeos$'),
                     'root_overlay': ('findmnt -no FSTYPE /', r'^overlay$'),
                     'system_state': ('systemctl is-system-running --wait', r'^(running|degraded)$'),

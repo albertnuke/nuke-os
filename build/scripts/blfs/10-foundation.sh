@@ -120,24 +120,14 @@ b_pixman() {
   ninja install
 }
 
-b_cairo() {
-  unpack cairo-1.18.4.tar.xz
-  meson_build
-  ninja install
-}
-
 b_harfbuzz() {
   unpack harfbuzz-14.3.1.tar.xz
   # Deviation: without graphite2 for now (needed only for Graphite smart fonts).
   meson_build -D graphite2=disabled -D tests=disabled
   ninja install
 }
-
-b_pango() {
-  unpack pango-1.58.2.tar.xz
-  meson_build -D introspection=disabled
-  ninja install
-}
+# (cairo and Pango are built at the end of batch 20, after the X11 libraries,
+# as in BLFS: cairo's X11 backends need them.)
 
 step blfs.libtasn1   b_libtasn1   /usr/lib/libtasn1.so
 step blfs.p11-kit    b_p11-kit    /usr/bin/trust /usr/lib/pkcs11/p11-kit-trust.so
@@ -151,7 +141,5 @@ step blfs.fontconfig b_fontconfig /usr/bin/fc-cache /usr/lib/libfontconfig.so
 step blfs.glib2      b_glib2      /usr/lib/libglib-2.0.so /usr/lib/libgio-2.0.so
 step blfs.fribidi    b_fribidi    /usr/lib/libfribidi.so
 step blfs.pixman     b_pixman     /usr/lib/libpixman-1.so
-step blfs.cairo      b_cairo      /usr/lib/libcairo.so
 step blfs.harfbuzz   b_harfbuzz   /usr/lib/libharfbuzz.so
-step blfs.pango      b_pango      /usr/lib/libpango-1.0.so /usr/lib/libpangocairo-1.0.so
 log "batch 10 (foundation) complete"

@@ -20,7 +20,13 @@ openat2, pidfd_open, pidfd_getfd, epoll_pwait2, mount_setattr, landlock,
 futex_waitv, rseq, io_uring and statmount. glibc and most programs fall back
 gracefully, but test suites that exercise these (glibc, systemd, util-linux,
 Python, GCC) would report emulator gaps, not real defects, and take many hours
-emulated. So the default policy `NUKE_TESTS=critical` runs only binutils and GMP
+emulated. Rosetta also keeps extra file descriptors open in every translated
+process (its runtime, its translation-cache files, the original binary), so
+test suites that count a process's open descriptors fail under emulation.
+Seen in Wayland 1.26 (2026-11-28): 24 of 26 test programs pass, and the 10
+failing sub-tests in the other two are all its fd-leak checks; the same failures occur with the chroot compiler and without
+hardening flags, and a translated `ls` lists the Rosetta descriptors in
+`/proc/self/fd`. So the default policy `NUKE_TESTS=critical` runs only binutils and GMP
 (must pass), plus the mandatory toolchain sanity checks. **Before 1.0 the full
 LFS test suites must run on native x86_64 hardware** (`NUKE_TESTS=all`).
 

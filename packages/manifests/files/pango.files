@@ -37,6 +37,8 @@
 /usr/include/pango-1.0/pango/pangofc-font.h
 /usr/include/pango-1.0/pango/pangofc-fontmap.h
 /usr/include/pango-1.0/pango/pangoft2.h
+/usr/include/pango-1.0/pango/pangoxft-render.h
+/usr/include/pango-1.0/pango/pangoxft.h
 /usr/lib/libpango-1.0.so
 /usr/lib/libpango-1.0.so.0
 /usr/lib/libpango-1.0.so.0.5800.2
@@ -46,8 +48,12 @@
 /usr/lib/libpangoft2-1.0.so
 /usr/lib/libpangoft2-1.0.so.0
 /usr/lib/libpangoft2-1.0.so.0.5800.2
+/usr/lib/libpangoxft-1.0.so
+/usr/lib/libpangoxft-1.0.so.0
+/usr/lib/libpangoxft-1.0.so.0.5800.2
 /usr/lib/pkgconfig/pango.pc
 /usr/lib/pkgconfig/pangocairo.pc
 /usr/lib/pkgconfig/pangofc.pc
 /usr/lib/pkgconfig/pangoft2.pc
 /usr/lib/pkgconfig/pangoot.pc
+/usr/lib/pkgconfig/pangoxft.pc
