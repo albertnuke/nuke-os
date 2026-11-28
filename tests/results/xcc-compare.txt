@@ -1,0 +1,36 @@
+Nuke OS xcc comparison — 2026-11-28T20:53:35Z
+native: gcc (GCC) 16.2.0 / GNU ld (GNU Binutils) 2.47.20260726
+xcc:    gcc (GCC) 16.2.0 / GNU ld (GNU Binutils) 2.47.20260726
+xcc host: ELF 64-bit LSB pie executable, ARM aarch64
+
+Configuration
+  PASS version
+  PASS dumpmachine
+  PASS specs
+  PASS macros-c
+  PASS macros-c++
+  PASS target-opts
+  PASS optimizer-opts
+  PASS multilib
+  PASS runtime-files
+  PASS include-dirs
+  (xcc adds: -ffile-prefix-map=/tools/xcc/lib/gcc/x86_64-pc-linux-gnu/16.2.0=/usr/lib/gcc/x86_64-pc-linux-gnu/16.2.0" "-ffile-prefix-map=/tools/xcc/lib/gcc/x86_64-pc-linux-gnu/16.2.0/../../../../x86_64-pc-linux-gnu/include/c++=/usr/lib/gcc/x86_64-pc-linux-gnu/16.2.0/../../../../include/c++" -o /tmp/ccROq9DW.s )
+
+Object files (byte for byte)
+  PASS objects: 32 compared (zlib C at -O2 and -O2 -g, C++ at -O2 and -O0 -g), all identical incl. debug info
+
+Linked output (byte for byte)
+  PASS shared-lib
+  PASS cxx-exe
+  PASS lto-exe
+  PASS static-exe
+
+A real package (expat: autotools + libtool), installed files compared
+  PASS expat (default flags): 14 installed files identical
+  PASS expat (desktop flags): 14 installed files identical
+
+Speed (zlib, 15 C files at -O2, one at a time; C++ test at -O2)
+  native  C   7.89s   C++   4.35s
+  xcc     C   0.96s   C++   1.61s
+
+RESULT: 17 passed, 0 failed

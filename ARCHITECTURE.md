@@ -47,6 +47,36 @@ daemon), full cross compilation of chapter 8 (LFS is not designed for it).
 [KNOWN_ISSUES.md](KNOWN_ISSUES.md) NUKE-001/002). That affects the build
 sandbox only. The ISO runs on real kernels or QEMU, where every syscall exists.
 
+**Decision: a native-speed compiler for the desktop stages (`make xcc`).**
+Under Rosetta, compiling is about 7× slower than native (NUKE-003), and the
+desktop stack (Qt 6, Mesa, LLVM) is mostly C++ compile time. `build/scripts/host/xcc.sh`
+builds GCC 16.2 + binutils 2.47 (the same tarballs and target-visible configure
+options as the chroot's own compiler) as an aarch64 → `x86_64-pc-linux-gnu`
+cross compiler at `/tools/xcc` on the VM. It is bind-mounted read-only into the
+chroot for the desktop stages and put first in `PATH`; `configure`, `make`,
+meson, cmake and every test program still run as x86_64 under Rosetta, but the
+compiler processes run natively.
+
+- Only the compiler programs come from this build. Everything linked into a
+  program — `crt*.o`, `libgcc`, GCC's own headers, the libstdc++ headers and
+  libraries — is the chroot's own (symlinks into `/usr/lib/gcc/...` and
+  `/usr/include/c++`).
+- A driver self-spec (`--with-specs`) maps the compiler's header paths to the
+  chroot compiler's, so debug info and `__FILE__` in system headers match too.
+- The programs carry their own aarch64 loader and libraries (`/tools/xcc/host`),
+  so nothing is added to the x86_64 rootfs. `/tools` is excluded from the ISO
+  and from package manifests, and is never mounted during chapters 7–8.
+- **Evidence:** `make xcc-check` (`tests/xcc/compare.sh`) runs 17 checks
+  inside the chroot. Versions, specs, predefined macros and target/optimizer
+  options must be identical; 32 object files (C and C++, with and without `-g`),
+  a shared library, C++/LTO/static executables and a full autotools+libtool
+  package (expat, default and hardened flags) must be byte-identical. The only
+  differences allowed are the two inherent to any cross compiler, both named in
+  the script: the `cross_compile` spec value and `-march=native`, which a cross
+  compiler cannot support. Under Rosetta, `native` would describe the emulated
+  CPU anyway; with xcc it fails loudly. Measured: C 8×, C++ 2.7× faster.
+- `NUKE_XCC=0 make desktop` builds with the chroot compiler instead.
+
 **Host safety rules (enforced by the scripts):**
 
 - The target root is a plain directory on the VM's virtual disk (`/dev/vda`).

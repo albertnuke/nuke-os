@@ -28,7 +28,9 @@ LFS test suites must run on native x86_64 hardware** (`NUKE_TESTS=all`).
 process start ≈ 8 ms (native 0.2 ms), `-O2` compile ≈ 7× native, `configure`
 scripts ≈ 20–25× native. Mitigations: Rosetta's AOT cache (`rosettad`) is
 shared into the chroot, and the kernel is cross-compiled at native speed with
-the project's own chapter-5 cross GCC.
+the project's own chapter-5 cross GCC. From 0.2, desktop packages are compiled
+by a native-speed copy of the same GCC (`make xcc`, proven byte-identical by
+`make xcc-check`); `configure` and test programs still run under emulation.
 
 **NUKE-011 — Python built without PGO.** `--enable-optimizations` would run
 Python's profiling workload under emulation (~1 h). Python is about 10–20%

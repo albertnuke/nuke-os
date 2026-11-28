@@ -7,6 +7,8 @@
 #   $LFS/nukeos/build/checkpoints   <- writable bind
 #   $LFS/nukeos/packages/manifests  <- writable bind
 #   $LFS/nukeos/build/output        <- writable bind
+#   $LFS/tools/xcc                  <- /tools/xcc, READ-ONLY, only with NUKE_XCC=1
+#                                      (native-speed compiler, see host/xcc.sh)
 # Everything is unmounted again on exit, so the rootfs never retains host mounts.
 source "$(dirname "$0")/../lib/common.sh"
 [[ $EUID -eq 0 ]] || die "run as root on the build VM"
@@ -44,6 +46,16 @@ mount_all() {
     mountpoint -q "$LFS/var/cache/rosettad" || mount --bind /var/cache/rosettad "$LFS/var/cache/rosettad"
     ln -sf /var/cache/rosettad/uds/rosetta.sock "$LFS/run/rosettad/rosetta.sock"
   fi
+  # Native-speed compiler (desktop stages only; never during ch7-8, whose
+  # cleanup removes /tools). /tools is excluded from the ISO and manifests.
+  if [[ ${NUKE_XCC:-0} == 1 ]]; then
+    [[ -x /tools/xcc/wrap/gcc ]] || die "NUKE_XCC=1 but /tools/xcc is not built (run: make xcc)"
+    mkdir -p "$LFS/tools/xcc"
+    if ! mountpoint -q "$LFS/tools/xcc"; then
+      mount --bind /tools/xcc "$LFS/tools/xcc"
+      mount -o remount,bind,ro "$LFS/tools/xcc"
+    fi
+  fi
   touch "$LFS/.nukeos-chroot"
 }
 
@@ -60,6 +72,7 @@ umount_all() {
   for d in "${RW_DIRS[@]}"; do umount_one "$LFS/nukeos/$d"; done
   umount_one "$LFS/nukeos"
   umount_one "$LFS/var/cache/rosettad"
+  umount_one "$LFS/tools/xcc"
   umount_one "$LFS/dev/shm"
   umount_one "$LFS/dev/pts"
   for m in sys proc run dev; do umount_one "$LFS/$m"; done
@@ -72,5 +85,5 @@ mount_all
 script=$1; shift
 log "chroot: $script"
 chroot "$LFS" /usr/bin/env -i HOME=/root TERM="${TERM:-dumb}" \
-  PATH=/usr/bin:/usr/sbin NUKE_JOBS="$NUKE_JOBS" NUKE_TESTS="$NUKE_TESTS" \
+  PATH=/usr/bin:/usr/sbin NUKE_JOBS="$NUKE_JOBS" NUKE_TESTS="$NUKE_TESTS" NUKE_XCC="${NUKE_XCC:-0}" \
   /bin/bash "$script" "$@"

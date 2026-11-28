@@ -19,7 +19,7 @@ NUKE_TESTS ?= critical
 export NUKE_TESTS
 
 .PHONY: all vm check download verify toolchain base configure kernel iso test test-bios test-uefi \
-        test-usb test-bios-usb test-uefi-usb test-recovery status shell chroot release-files clean-output \
+        test-usb test-bios-usb test-uefi-usb test-recovery status shell chroot release-files clean-output xcc xcc-check \
         firmware graphics network desktop packages flatpak applications installer security release
 
 all: vm check download toolchain base kernel configure iso test
@@ -55,6 +55,14 @@ kernel: vm
 	@$(LIMA) sudo bash $(SCRIPTS)/nuke/kernel.sh
 	@$(CHROOT) $(SCRIPTS)/nuke/kernel.sh
 	@cp build/output/kernel/config-*-nukeos kernel/config/ 2>/dev/null || true
+
+# Native-speed compiler for the chroot (build acceleration for the desktop stages).
+xcc: vm
+	@$(LIMA) sudo bash $(SCRIPTS)/host/xcc.sh
+
+xcc-check: xcc
+	@$(LIMA) sudo env NUKE_XCC=1 bash $(SCRIPTS)/host/chroot.sh /nukeos/tests/xcc/compare.sh; \
+	  rc=$$?; cp build/logs/xcc-compare.txt tests/results/ 2>/dev/null; exit $$rc
 
 iso: vm
 	@$(LIMA) sudo bash $(SCRIPTS)/host/grub-font.sh

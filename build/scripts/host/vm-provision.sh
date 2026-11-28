@@ -4,7 +4,7 @@ set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 cloud-init status --wait >/dev/null 2>&1 || true
 pkgs=(build-essential bison gawk texinfo m4 patch perl python3 xz-utils wget curl rsync
-      git file bc flex libelf-dev libssl-dev cpio zstd lz4 pigz time)
+      git file bc flex libelf-dev libssl-dev cpio zstd lz4 pigz time patchelf pkgconf libzstd-dev)
 missing=()
 for p in "${pkgs[@]}"; do dpkg -s "$p" >/dev/null 2>&1 || missing+=("$p"); done
 if ((${#missing[@]})); then
