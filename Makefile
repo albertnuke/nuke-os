@@ -4,7 +4,7 @@
 # target root filesystem lives on that VM's own virtual disk (/mnt/lfs).
 # Nothing here partitions, formats or writes to physical host storage.
 #
-#   make all        vm → check → download → toolchain → base → configure → kernel → iso → test
+#   make all        vm → check → download → toolchain → base → desktop → kernel → configure → iso → test
 #   make status     show checkpoint state
 # Stages are resumable: completed steps are skipped while their checkpoint is valid.
 
@@ -22,7 +22,7 @@ export NUKE_TESTS
         test-usb test-bios-usb test-uefi-usb test-recovery status shell chroot release-files clean-output xcc xcc-check \
         firmware graphics network desktop packages flatpak applications installer security release
 
-all: vm check download toolchain base kernel configure iso test
+all: vm check download toolchain base desktop kernel configure iso test
 
 vm:
 	@mkdir -p build/cache/lima
@@ -55,6 +55,12 @@ kernel: vm
 	@$(LIMA) sudo bash $(SCRIPTS)/nuke/kernel.sh
 	@$(CHROOT) $(SCRIPTS)/nuke/kernel.sh
 	@cp build/output/kernel/config-*-nukeos kernel/config/ 2>/dev/null || true
+
+# Milestone 0.2 desktop stage (BLFS packages). BATCH="10 20" runs only those
+# batches; NUKE_XCC=0 builds with the chroot's own compiler.
+NUKE_XCC ?= 1
+desktop: vm
+	@$(LIMA) sudo env NUKE_XCC=$(NUKE_XCC) NUKE_TESTS=$(NUKE_TESTS) bash $(SCRIPTS)/host/desktop.sh $(BATCH)
 
 # Native-speed compiler for the chroot (build acceleration for the desktop stages).
 xcc: vm
@@ -106,5 +112,5 @@ clean-output:
 
 # Stages from the master specification that do not exist yet. They fail loudly
 # instead of pretending to work; see ROADMAP.md for when each one lands.
-firmware graphics network desktop packages flatpak applications installer release:
-	@echo "make $@: not implemented in Nuke OS 0.1 Alpha — see ROADMAP.md" >&2; exit 2
+firmware graphics network packages flatpak applications installer release:
+	@echo "make $@: not implemented yet — see ROADMAP.md" >&2; exit 2

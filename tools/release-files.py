@@ -16,10 +16,14 @@ ISO = os.path.join(OUT, 'NukeOS-x86_64.iso')
 
 
 def parse_name(fname):
-    base = re.sub(r'\.(tar\.(gz|xz|bz2|zst)|tgz|zip|patch)$', '', fname)
+    base = re.sub(r'\.(tar\.(gz|xz|bz2|zst)|tgz|zip|patch|patch\.gz)$', '', fname)
     m = re.match(r'^(.*?)[-_]?((?:\d[\w.]*?)(?:-src)?(?:\.pl\d+)?)$', base)
-    if fname.endswith('.patch'):
+    if fname.endswith(('.patch', '.patch.gz')):
         return base, 'patch'
+    if fname == 'certdata.txt':             # pinned to the NSS release BLFS 13.1 uses
+        return 'nss-certdata', '3.126'
+    if base.startswith('icu4c-'):
+        return 'icu4c', base[6:].replace('-sources', '')
     if base.startswith('tcl'):
         return 'tcl', base[3:].replace('-src', '')
     if base.startswith('expect'):

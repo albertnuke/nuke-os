@@ -97,3 +97,91 @@ xz	0BSD AND GPL-2.0-or-later
 zlib	Zlib
 zstd	BSD-3-Clause OR GPL-2.0-only
 unifont	GPL-2.0-or-later WITH Font-exception-2.0 OR OFL-1.1
+nss-certdata	MPL-2.0
+libtasn1	LGPL-2.1-or-later AND GPL-3.0-or-later
+p11-kit	BSD-3-Clause
+make-ca	MIT
+icu4c	Unicode-3.0
+libxml2	MIT
+curl	curl
+libpng	libpng-2.0
+freetype	FTL OR GPL-2.0-or-later
+fontconfig	MIT
+glib	LGPL-2.1-or-later
+fribidi	LGPL-2.1-or-later
+pixman	MIT
+cairo	LGPL-2.1-only OR MPL-1.1
+harfbuzz	MIT-Modern-Variant
+pango	LGPL-2.0-or-later
+libdrm	MIT
+wayland	MIT
+wayland-protocols	MIT
+xkeyboard-config	MIT
+libxkbcommon	MIT
+libevdev	MIT
+mtdev	MIT
+libinput	MIT
+seatd	MIT
+hwdata	GPL-2.0-or-later OR XFree86-1.0
+libdisplay-info	MIT
+# X.Org/XCB libraries: MIT-style licenses as declared upstream (X11/HPND variants per file).
+util-macros	MIT
+xorgproto	MIT
+libXau	MIT
+libXdmcp	MIT
+xcb	MIT
+libxcb	MIT
+xtrans	MIT
+libX11	MIT
+libXext	MIT
+libFS	MIT
+libICE	MIT
+libSM	MIT
+libXScrnSaver	MIT
+libXt	MIT
+libXmu	MIT
+libXpm	MIT
+libXaw	MIT
+libXfixes	MIT
+libXcomposite	MIT
+libXrender	MIT
+libXcursor	MIT
+libXdamage	MIT
+libfontenc	MIT
+libXfont2	MIT
+libXft	MIT
+libXi	MIT
+libXinerama	MIT
+libXrandr	MIT
+libXres	MIT
+libXtst	MIT
+libXv	MIT
+libXvMC	MIT
+libXxf86dga	MIT
+libXxf86vm	MIT
+libpciaccess	MIT
+libxkbfile	MIT
+libxshmfence	MIT
+libXpresent	MIT
+libxcvt	MIT
+cmake	BSD-3-Clause
+yaml	MIT
+mako	MIT
+pyyaml	MIT
+llvm-project	Apache-2.0 WITH LLVM-exception
+llvm	Apache-2.0 WITH LLVM-exception
+SPIRV-Headers-vulkan-sdk	MIT
+SPIRV-Tools-vulkan-sdk	Apache-2.0
+glslang	BSD-3-Clause AND BSD-2-Clause AND MIT AND Apache-2.0
+SPIRV-LLVM-Translator	NCSA
+Vulkan-Headers-vulkan-sdk	Apache-2.0 OR MIT
+Vulkan-Loader-vulkan-sdk	Apache-2.0
+mesa	MIT
+libepoxy	MIT
+libtirpc	BSD-3-Clause
+font-util	MIT
+xkbcomp	MIT
+xwayland	MIT
+wlroots	MIT
+labwc	GPL-2.0-only
+dejavu-fonts-ttf	Bitstream-Vera AND LicenseRef-Public-Domain

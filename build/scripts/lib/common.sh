@@ -82,6 +82,7 @@ _manifest_scan() {
 # step NAME FUNCTION [EXPECTED_PATH...]
 # Runs FUNCTION in a subshell with errexit, logs to build/logs/<stage>/<pkg>.log,
 # validates the expected outputs exist, then writes the checkpoint.
+# FUNCTION may carry arguments as one quoted word: step x.y "x_lib foo.tar.xz".
 step() {
   local name=$1 fn=$2; shift 2
   if ckpt_done "$name"; then log "skip  $name (checkpoint valid)"; return 0; fi
@@ -92,10 +93,25 @@ step() {
   log "build $name  (log: ${logf#$NUKE_ROOT/})"
   local t0=$SECONDS rc
   NUKE_STEP_SRC=$NUKE_WORK/src.$pkg
-  set +e
-  ( set -e; cd "$NUKE_WORK"; "$fn" ) > "$logf" 2>&1
-  rc=$?
-  set -e
+  local -a cmd; read -r -a cmd <<< "$fn"
+  local attempt
+  for attempt in 1 2; do
+    set +e
+    ( set -e; cd "$NUKE_WORK"; "${cmd[@]}" ) > "$logf" 2>&1
+    rc=$?
+    set -e
+    (( rc == 0 )) && break
+    # NUKE-019: under Rosetta an x86_64 process (make, ninja, sh) very rarely
+    # dies with SIGSEGV/SIGBUS/SIGILL. Retry such a crash once, keeping the first
+    # log; a genuine, reproducible crash fails again and stops the build.
+    if (( attempt == 1 )) && { (( rc == 132 || rc == 135 || rc == 139 )) ||
+         tail -n 300 "$logf" | grep -qE 'FAILED: \[code=(132|135|139)\]|Error (132|135|139)\b|Segmentation fault|Bus error|Illegal instruction'; }; then
+      mv "$logf" "${logf%.log}.crash-attempt1.log"
+      warn "$name: a process crashed (exit $rc; see ${logf#$NUKE_ROOT/} .crash-attempt1); retrying once (NUKE-019)"
+      continue
+    fi
+    break
+  done
   if (( rc != 0 )); then
     tail -n 40 "$logf" >&2
     die "$name failed (exit $rc). Full log: ${logf#$NUKE_ROOT/}"
@@ -106,9 +122,13 @@ step() {
   done
   # Manifests only for stages that install packages (not ch7 temporary tools,
   # nor finalize/iso, which rewrite files that belong to other packages).
-  if [[ -z $ROOTFS && $stage =~ ^(ch8|extras|kernel)$ ]]; then
+  if [[ -z $ROOTFS && $stage =~ ^(ch8|extras|kernel|blfs)$ ]]; then
     mkdir -p "$NUKE_MANIFESTS/files"
     _manifest_scan "$stamp" > "$NUKE_MANIFESTS/files/$pkg.files"
+    # Optional per-stage hook (lib/blfs.sh: strip and drop .la files).
+    if declare -F post_install >/dev/null; then
+      post_install "$NUKE_MANIFESTS/files/$pkg.files" >> "$logf" 2>&1 || die "$name: post_install failed"
+    fi
   fi
   rm -rf "$NUKE_STEP_SRC" "$stamp"
   ckpt_mark "$name" $((SECONDS - t0))

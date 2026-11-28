@@ -6,14 +6,16 @@ build order. A step counts as compiled only if build/checkpoints/NAME.done
 exists. (The build id inside it is validated again by the scripts at run time.)
 Writes build/checkpoints/state.json for tooling and prints a summary table.
 """
-import json, os, re, sys
+import glob, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = os.path.join(ROOT, 'build', 'scripts')
 STAGES = [('toolchain', 'lfs/ch5-cross-toolchain.sh'), ('toolchain', 'lfs/ch6-temp-tools.sh'),
           ('base', 'lfs/ch7-chroot-tools.sh'), ('base', 'lfs/ch8-base-system.sh'),
-          ('base', 'nuke/base-extras.sh'), ('configure', 'nuke/finalize.sh'),
-          ('kernel', 'nuke/kernel.sh'), ('iso', 'nuke/mkiso.sh')]
+          ('base', 'nuke/base-extras.sh'), ('xcc', 'host/xcc.sh')] + \
+         [('desktop', os.path.relpath(p, S))
+          for p in sorted(glob.glob(os.path.join(S, 'blfs', '[0-9][0-9]-*.sh')))] + \
+         [('configure', 'nuke/finalize.sh'), ('kernel', 'nuke/kernel.sh'), ('iso', 'nuke/mkiso.sh')]
 
 
 def steps(path):

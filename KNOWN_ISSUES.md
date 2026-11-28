@@ -46,6 +46,17 @@ every build by design. Plan before 1.0: `SOURCE_DATE_EPOCH`, fixed
 `mksquashfs`/`xorriso` dates, and a comparison tool (diffoscope); module
 signatures will still differ unless a persistent release key is used.
 
+**NUKE-019 — Rare process crashes under Rosetta during builds.** On
+2026-11-28 one GLib compile command ended with SIGSEGV (ninja: `code=139`) with
+no compiler message. Rebuilding the same object five times with the native
+compiler worked every time, and the result was byte-identical to the chroot
+compiler's, so the crash was transient. The likely cause is an x86_64 process
+(ninja or `/bin/sh`) running under Rosetta, whose daemon has crashed before.
+Mitigation: `step()` retries a package once when its log shows a crash signal
+(SIGSEGV, SIGBUS, SIGILL), keeps the first log as `*.crash-attempt1.log` and
+warns; a reproducible crash still fails. The VM now logs every fatally
+signalled process (`debug.exception-trace`), so the next occurrence names it.
+
 ## Operating system (0.1 Alpha)
 
 **NUKE-004 — Console only.** No graphical desktop, display server, audio stack

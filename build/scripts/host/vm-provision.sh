@@ -23,3 +23,6 @@ RestartSec=2
 UNIT
 systemctl daemon-reload
 systemctl is-active -q rosettad || systemctl restart rosettad
+# Log every process killed by a fatal signal (which program crashed: NUKE-019).
+echo 'debug.exception-trace = 1' > /etc/sysctl.d/90-nukeos-diagnostics.conf
+sysctl -q -p /etc/sysctl.d/90-nukeos-diagnostics.conf
