@@ -1,5 +1,6 @@
 {
   "gpu": "virtio",
+  "heads": 1,
   "entry": 0,
   "iso": "NukeOS-x86_64.iso",
   "checks": {
@@ -25,6 +26,7 @@
     "kernel_modules": true,
     "lspci_lsusb": true,
     "vaapi_drivers": true,
+    "thermal_fan_drivers": true,
     "journal_probe": true,
     "no_failed_units": true,
     "screen_mode_set": true,
@@ -52,6 +54,17 @@
     "udisks2_sees_disks": true,
     "usb_stick_mounts_as_user": true,
     "usb_stick_unmounts": true,
+    "network_applet_running": true,
+    "network_icon_in_panel": true,
+    "wifi_no_password_prompt": true,
+    "wifi_access_point_up": true,
+    "wifi_scan_finds_network": true,
+    "wifi_click_opens_window": true,
+    "wifi_window_drawn": true,
+    "wifi_wpa2_connects": true,
+    "displays_in_menu": true,
+    "displays_reads_outputs": true,
+    "displays_window": true,
     "boot_splash": true,
     "greeter_running": true,
     "greeter_compositor_locked": true,
@@ -65,7 +78,7 @@
     "sddm_active": "active",
     "wayland_socket": "1",
     "drm_driver": "virtio-pci",
-    "session_log": "00:00:00.072 [ERROR] [../src/config/rcxml.c:172] libsfdo is not linked. Replacing 'icon' in titlebar layout with 'menu'.\nlibEGL warning: egl: failed to create dri2 screen\n00:00:00.210 [ERROR] [EGL] command: eglInitialize, error: EGL_NOT_INITIALIZED (0x3001), message: \"DRI2: failed to create screen\"\nlibEGL warning: egl: failed to create dri2 screen\n00:00:00.234 [ERROR] [EGL] command: eglInitialize, error: EGL_NOT_INITIALIZED (0x3001), message: \"DRI2: failed to create screen\"\nlibEGL warning: NEEDS EXTENSION: falling back to kms_swrast\n00:00:00.379 [ERROR] [EGL] command: eglQueryDeviceStringEXT, error: EGL_BAD_DEVICE_EXT (0x322b), message: \"eglQueryDeviceStringEXT\"\n00:00:00.386 [ERROR] [EGL] command: eglQueryDeviceStringEXT, error: EGL_BAD_DEVICE_EXT (0x322b), message: \"eglQueryDeviceStringEXT\"\n[PAM] Authenticating...\n[PAM] returning.\nAuthentication for user  \"nuke\"  successful\npam_unix(sddm-autologin:session): session opened for user nuke(uid=1000) by (uid=0)\nSession started true",
+    "session_log": "00:00:00.072 [ERROR] [../src/config/rcxml.c:172] libsfdo is not linked. Replacing 'icon' in titlebar layout with 'menu'.\nlibEGL warning: egl: failed to create dri2 screen\n00:00:00.210 [ERROR] [EGL] command: eglInitialize, error: EGL_NOT_INITIALIZED (0x3001), message: \"DRI2: failed to create screen\"\nlibEGL warning: egl: failed to create dri2 screen\n00:00:00.232 [ERROR] [EGL] command: eglInitialize, error: EGL_NOT_INITIALIZED (0x3001), message: \"DRI2: failed to create screen\"\nlibEGL warning: NEEDS EXTENSION: falling back to kms_swrast\n00:00:00.373 [ERROR] [EGL] command: eglQueryDeviceStringEXT, error: EGL_BAD_DEVICE_EXT (0x322b), message: \"eglQueryDeviceStringEXT\"\n00:00:00.381 [ERROR] [EGL] command: eglQueryDeviceStringEXT, error: EGL_BAD_DEVICE_EXT (0x322b), message: \"eglQueryDeviceStringEXT\"\n[PAM] Authenticating...\n[PAM] returning.\nAuthentication for user  \"nuke\"  successful\npam_unix(sddm-autologin:session): session opened for user nuke(uid=1000) by (uid=0)\nSession started true",
     "lxqt_installed": "YES",
     "lxqt_panel": "RUNNING",
     "lxqt_processes": "/bin/bash --login /usr/share/sddm/scripts/wayland-session startlxqtwayland\nlabwc -C /home/nuke/.config/labwc -S lxqt-session\nlxqt-session\n/usr/bin/pcmanfm-qt --desktop --profile=lxqt\n/usr/bin/lxqt-notificationd\n/usr/bin/lxqt-panel\n/usr/bin/lxqt-policykit-agent\n/usr/bin/lxqt-runner\ngrep --color=auto -E lxqt|pcmanfm|labwc",
@@ -74,21 +87,21 @@
     "audio": "PIPEWIRE\nWIREPLUMBER\nServer Name: PulseAudio (on PipeWire 1.6.8)",
     "network": "active\nconnected\nenp0s1:connected\nlo:connected (externally)",
     "bluetooth": "enabled",
-    "fastfetch": "OS  Nuke OS 0.2 Alpha (development) x86_64\nKernel  Linux 6.18.65-nukeos\nTheme  KvNuke [Qt]\nIcons  Papirus-Dark [Qt]\nCursor  Adwaita (24px)\n1",
-    "plymouth": "ActiveState=active Result=success  ActiveState=active Result=success \n[    9.071744] nukeos kernel: Command line: BOOT_IMAGE=/boot/vmlinuz nuke.live nuke.label=NUKEOS_01 console=ttyS0,115200 console=tty0 nuke.session=labwc splash plymouth.ignore-serial-consoles quiet loglevel=3 systemd.show_status=auto\n[    9.081232] nukeos kernel: Kernel command line: BOOT_IMAGE=/boot/vmlinuz nuke.live nuke.label=NUKEOS_01 console=ttyS0,115200 console=tty0 nuke.session=labwc splash plymouth.ignore-serial-consoles quiet loglevel=3 systemd.show_status=auto\n[    9.081295] nukeos kernel: Unknown kernel command line parameters \"splash\", will be passed to user space.\n[    9.244833] nukeos kernel:     splash\n[   13.310216] nukeos systemd[1]: Starting Show Plymouth Boot Screen...\n[   13.545237] nukeos systemd[1]: Received SIGRTMIN+20 from PID 242 (plymouthd).\n[   14.034041] nukeos systemd[1]: Received SIGRTMIN+20 from PID 242 (plymouthd).\n[   14.037196] nukeos systemd[1]: Started Show Plymouth Boot Screen.\n[   14.041516] nukeos systemd[1]: Dispatch Password Requests to Console Directory Watch skipped, unmet condition check ConditionPathExists=!/run/plymouth/pid\n[   14.044460] nukeos systemd[1]: Started Forward Password Requests to Plymouth Directory Watch.\n[   16.407862] nukeos systemd[1]: Starting Tell Plymouth To Write Out Runtime Data...\n[   17.718457] nukeos systemd[1]: Received SIGRTMIN+20 from PID 242 (plymouthd).\n[   17.724599] nukeos systemd[1]: Finished Tell Plymouth To Write Out Runtime Data.\n[   19.421090] nukeos systemd[1]: Starting Terminate Plymouth Boot Screen...\n[   19.484909] nukeos systemd[1]: Received SIGRTMIN+21 from PID 242 (plymouthd).\nBOOT_IMAGE=/boot/vmlinuz nuke.live nuke.label=NUKEOS_01 console=ttyS0,115200 console=tty0 nuke.session=labwc splash plymouth.ignore-serial-consoles quiet loglevel=3 systemd.show_status=auto",
+    "fastfetch": "OS  Nuke OS 0.2.1 Alpha (development) x86_64\nKernel  Linux 6.18.65-nukeos\nTheme  KvNuke [Qt]\nIcons  Papirus-Dark [Qt]\nCursor  Adwaita (24px)\n1",
+    "plymouth": "ActiveState=active Result=success  ActiveState=active Result=success \n[    8.833585] nukeos kernel: Command line: BOOT_IMAGE=/boot/vmlinuz nuke.live nuke.label=NUKEOS_01 console=ttyS0,115200 console=tty0 nuke.session=labwc splash plymouth.ignore-serial-consoles quiet loglevel=3 systemd.show_status=auto\n[    8.844894] nukeos kernel: Kernel command line: BOOT_IMAGE=/boot/vmlinuz nuke.live nuke.label=NUKEOS_01 console=ttyS0,115200 console=tty0 nuke.session=labwc splash plymouth.ignore-serial-consoles quiet loglevel=3 systemd.show_status=auto\n[    8.844968] nukeos kernel: Unknown kernel command line parameters \"splash\", will be passed to user space.\n[    9.030897] nukeos kernel:     splash\n[   13.035713] nukeos systemd[1]: Starting Show Plymouth Boot Screen...\n[   13.272740] nukeos systemd[1]: Received SIGRTMIN+20 from PID 241 (plymouthd).\n[   13.856458] nukeos systemd[1]: Received SIGRTMIN+20 from PID 241 (plymouthd).\n[   13.860847] nukeos systemd[1]: Started Show Plymouth Boot Screen.\n[   13.867778] nukeos systemd[1]: Dispatch Password Requests to Console Directory Watch skipped, unmet condition check ConditionPathExists=!/run/plymouth/pid\n[   13.868708] nukeos systemd[1]: Started Forward Password Requests to Plymouth Directory Watch.\n[   16.492752] nukeos systemd[1]: Starting Tell Plymouth To Write Out Runtime Data...\n[   17.727599] nukeos systemd[1]: Received SIGRTMIN+20 from PID 241 (plymouthd).\n[   17.733517] nukeos systemd[1]: Finished Tell Plymouth To Write Out Runtime Data.\n[   19.408708] nukeos systemd[1]: Starting Terminate Plymouth Boot Screen...\n[   19.477927] nukeos systemd[1]: Received SIGRTMIN+21 from PID 241 (plymouthd).\nBOOT_IMAGE=/boot/vmlinuz nuke.live nuke.label=NUKEOS_01 console=ttyS0,115200 console=tty0 nuke.session=labwc splash plymouth.ignore-serial-consoles quiet loglevel=3 systemd.show_status=auto",
     "theme": "theme=nuke\nicon_theme=Papirus-Dark\nstyle=kvantum\ntheme=KvNuke\nInter-Regular.ttf: \"Inter\" \"Regular\"\nJetBrainsMono-Regular.ttf: \"JetBrains Mono\" \"Regular\"\ncursor_theme=Adwaita\n<name>Nuke</name>",
     "memory_safety": "/dev/zram0 1.9G\nactive\nactive\nzram-log: Starting Compressed swap in RAM (zram)...\nzram-log: zram swap on /dev/zram0: 1953 MiB\nzram-log: Finished Compressed swap in RAM (zram).",
-    "hardware_support": "6352\n00:00.0 Host bridge: Intel Corporation 82G33/G31/P35/P31 Express DRAM Controller\n00:01.0 Ethernet controller: Intel Corporation 82540EM Gigabit Ethernet Controller (rev 03)\n00:02.0 USB controller: Red Hat, Inc. QEMU XHCI Host Controller (rev 01)\n00:03.0 VGA compatible controller: Red Hat, Inc. Virtio 1.0 GPU (rev 01)\nBus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub\nBus 001 Device 002: ID 0627:0001 Adomax Technology Co., Ltd QEMU Tablet\ni965_drv_video.so iHD_drv_video.so nouveau_drv_video.so r600_drv_video.so radeonsi_drv_video.so virtio_gpu_drv_video.so",
+    "hardware_support": "6352\n00:00.0 Host bridge: Intel Corporation 82G33/G31/P35/P31 Express DRAM Controller\n00:01.0 Ethernet controller: Intel Corporation 82540EM Gigabit Ethernet Controller (rev 03)\n00:02.0 USB controller: Red Hat, Inc. QEMU XHCI Host Controller (rev 01)\n00:03.0 VGA compatible controller: Red Hat, Inc. Virtio 1.0 GPU (rev 01)\nBus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub\nBus 001 Device 002: ID 0627:0001 Adomax Technology Co., Ltd QEMU Tablet\ni965_drv_video.so iHD_drv_video.so nouveau_drv_video.so r600_drv_video.so radeonsi_drv_video.so virtio_gpu_drv_video.so \ndriver: /sys/bus/acpi/drivers/thermal\ndriver: /sys/bus/platform/drivers/acpi-fan\nmodule: coretemp\nmodule: k10temp\nmodule: thinkpad_acpi\nmodule: dell_smm_hwmon",
     "journal_errors": "",
     "failed_units": "",
     "mem_used_mib": "578",
-    "terminal": "[1] 970\n[1]+  Done                       setsid env $(tr \"\\0\" \"\\n\" < /proc/$(pgrep -u nuke -x lxqt-panel | head -1)/environ | grep -E \"^(WAYLAND_DISPLAY|DISPLAY|XDG_[A-Z_]+|DBUS_SESSION_BUS_ADDRESS|QT_[A-Z_]+|XCURSOR_[A-Z]+)=\" | tr \"\\n\" \" \") qterminal > /tmp/qterminal.log 2>&1\nRUNNING",
+    "terminal": "[1] 969\n[1]+  Done                       setsid env $(tr \"\\0\" \"\\n\" < /proc/$(pgrep -u nuke -x lxqt-panel | head -1)/environ | grep -E \"^(WAYLAND_DISPLAY|DISPLAY|XDG_[A-Z_]+|DBUS_SESSION_BUS_ADDRESS|QT_[A-Z_]+|XCURSOR_[A-Z]+)=\" | tr \"\\n\" \" \") qterminal > /tmp/qterminal.log 2>&1\nRUNNING",
     "lock_without_password": "NOT-LOCKED",
     "lock": "IDLE-WATCHER\nLOCKED",
     "lock_wrong": "LOCKED",
     "lock_right": "UNLOCKED",
     "store_installed": "YES",
-    "dns": "2a04:4e42:600::347 dualstack.n.sni.global.fastly.net",
+    "dns": "2a04:4e42:f000::347 dualstack.n.sni.global.fastly.net",
     "apps": "Name\nflathub\nnuke \u2014 applications on Nuke OS (Flatpaks from Flathub, installed for you)\nSTORE-RUNNING\nuser-remote: flathub\n2",
     "nuke_search": "Firefox\torg.mozilla.firefox\t161.0\tFast, Private & Safe Web Browser\nAdd Water\tdev.qwery.AddWater\t1.3\tKeep Firefox in fashion\nGlate\tcom.ktechpit.glate\t4.6.0\tOffline translator, text to speech",
     "store_close": "closed",
@@ -96,15 +109,23 @@
     "gvfs_installed": "YES",
     "files": "1\n1\nQEMU DVD-ROM              2.5+      QM00001              sr0     \nQEMU DVD-ROM              2.5+      QM00005              sr1     \nQEMU QEMU HARDDISK        2.5+      1-0000:00:02.0-3     sda     \nactive",
     "usb_stick": "disk=/dev/sda\ndev=/dev/sda1\nMounted /dev/sda1 at /run/media/nuke/NUKEUSB\nmounted=/run/media/nuke/NUKEUSB\nWRITE-OK\nUnmounted /dev/sda1.\nUNMOUNTED",
+    "network_applet": "nmtray-pid=974\nnmtray-item=:1.27/StatusNotifierItem\napplet-polkit=0",
+    "wifi_ap": "radios=wlan0,wlan1\nAP-UP\nseen: NukeTestAP:WPA2",
+    "wifi_click": "WIFI-WINDOW",
+    "wifi_join": "link: Connected to 0e:e8:3b:43:f0:5e (on wlan1)\nlink: SSID: NukeTestAP\nstate: 100 (connected)\naddress: inet 10.42.99.2/24\n1",
+    "wifi_cleanup": "cleaned",
+    "displays_menu": "1\nExec=nuke-displays\noutput: Virtual-1 on Red Hat, Inc. QEMU Monitor 1280x800 at 0,0 scale 1 normal",
+    "displays_window": "DISPLAYS-RUNNING",
+    "displays_close": "closed",
     "splash_start": "shown",
     "splash_quit": "quit",
-    "greeter": "/usr/lib/systemd/systemd --user\n(sd-pam)\n/usr/libexec/sddm-helper-start-wayland labwc -C /usr/share/nukeos/sddm-labwc /usr/bin/sddm-greeter-qt6 --socket /tmp/sddm--rysbIE --theme /usr/share/sddm/themes/nuke\n/usr/bin/labwc -C /usr/share/nukeos/sddm-labwc\n/usr/bin/sddm-greeter-qt6 --socket /tmp/sddm--rysbIE --theme /usr/share/sddm/themes/nuke\n/usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only"
+    "greeter": "/usr/lib/systemd/systemd --user\n(sd-pam)\n/usr/libexec/sddm-helper-start-wayland labwc -C /usr/share/nukeos/sddm-labwc /usr/bin/sddm-greeter-qt6 --socket /tmp/sddm--uACrNq --theme /usr/share/sddm/themes/nuke\n/usr/bin/labwc -C /usr/share/nukeos/sddm-labwc\n/usr/bin/sddm-greeter-qt6 --socket /tmp/sddm--uACrNq --theme /usr/share/sddm/themes/nuke\n/usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only"
   },
-  "started": "2026-11-29T11:52:03-0500",
+  "started": "2026-11-29T15:41:16-0500",
   "host": "arm64",
   "accel": "tcg (software emulation)",
-  "qemu": "qemu-system-x86_64 -machine q35 -cpu max -smp 4 -m 4096 -display none -monitor none -serial stdio -no-reboot -nic user,model=e1000 -qmp unix:$TMPDIR/tmpd3tp4wws/qmp.sock,server=on,wait=off -device qemu-xhci -device usb-tablet -device usb-kbd -drive file=./build/output/NukeOS-x86_64.iso,media=cdrom,readonly=on -boot d -vga none -device virtio-vga -drive file=$TMPDIR/tmpd3tp4wws/usb.img,if=none,id=usbstick,format=raw -device usb-storage,drive=usbstick -drive if=pflash,format=raw,unit=0,readonly=on,file=/opt/homebrew/share/qemu/edk2-x86_64-code.fd -drive if=pflash,format=raw,unit=1,file=$TMPDIR/tmpd3tp4wws/vars.fd",
-  "t_shell": 30.5,
+  "qemu": "qemu-system-x86_64 -machine q35 -cpu max -smp 4 -m 4096 -display none -monitor none -serial stdio -no-reboot -nic user,model=e1000 -qmp unix:$TMPDIR/tmp8frzcc48/qmp.sock,server=on,wait=off -device qemu-xhci -device usb-tablet -device usb-kbd -drive file=./build/output/NukeOS-x86_64.iso,media=cdrom,readonly=on -boot d -vga none -device virtio-vga,id=gpu0,max_outputs=1 -drive file=$TMPDIR/tmp8frzcc48/usb.img,if=none,id=usbstick,format=raw -device usb-storage,drive=usbstick -drive if=pflash,format=raw,unit=0,readonly=on,file=/opt/homebrew/share/qemu/edk2-x86_64-code.fd -drive if=pflash,format=raw,unit=1,file=$TMPDIR/tmp8frzcc48/vars.fd",
+  "t_shell": 30.7,
   "splash": {
     "navy_fraction": 0.894,
     "cyan_fraction": 0.0081
@@ -146,17 +167,17 @@
       0.001
     ],
     [
-      14.5,
+      14.6,
       0.507,
       0.001
     ],
     [
-      15.5,
+      15.6,
       0.507,
       0.001
     ],
     [
-      16.5,
+      16.6,
       0.507,
       0.001
     ],
@@ -196,56 +217,56 @@
       0.001
     ],
     [
-      24.6,
+      24.7,
       0.507,
       0.001
     ],
     [
-      25.6,
+      25.7,
+      0.507,
+      0.001
+    ],
+    [
+      26.7,
       0.894,
-      0.0078
+      0.0081
     ],
     [
-      26.6,
+      27.7,
       0.894,
-      0.008
+      0.0079
     ],
     [
-      27.5,
+      28.5,
       0.0,
       0.0
     ],
     [
-      28.2,
+      29.9,
       0.0,
       0.0
     ],
     [
-      29.6,
-      0.0,
-      0.0
-    ],
-    [
-      30.2,
+      30.4,
       0.0,
       0.0
     ]
   ],
   "splash_seen_during_boot": true,
-  "t_compositor": 32.8,
+  "t_compositor": 33.2,
   "login_manager": "sddm",
-  "t_wayland_socket": 37.5,
+  "t_wayland_socket": 37.6,
   "lxqt": true,
-  "t_panel": 42.3,
+  "t_panel": 42.4,
   "brand": {
-    "idle_navy_fraction": 0.942,
+    "idle_navy_fraction": 0.94,
     "terminal_navy_fraction": 0.966,
-    "terminal_light_fraction": 0.0026,
+    "terminal_light_fraction": 0.0029,
     "lock_navy_fraction": 0.959,
-    "lock_cyan_fraction": 0.003,
-    "store_navy_fraction": 0.939,
+    "lock_cyan_fraction": 0.0028,
+    "store_navy_fraction": 0.938,
     "store_cyan_fraction": 0.0131,
-    "greeter_navy_fraction": 0.928,
+    "greeter_navy_fraction": 0.927,
     "greeter_cyan_fraction": 0.0039
   },
   "test_dns": "8.8.8.8",
@@ -254,54 +275,62 @@
     "catalogue_downloaded": true,
     "search_finds_firefox": true
   },
+  "displays": [
+    {
+      "name": "Virtual-1",
+      "on": true,
+      "w": 1280,
+      "h": 800
+    }
+  ],
   "screenshots": {
     "grub": {
       "file": "tests/results/desktop-uefi-virtio-0a-grub.png",
       "size": "1280x800",
       "pixels": 1024000,
-      "sampled_colours": 680,
+      "sampled_colours": 679,
       "nonblack_fraction": 1.0
     },
     "splash": {
       "file": "tests/results/desktop-uefi-virtio-8-splash.png",
       "size": "1280x800",
       "pixels": 1024000,
-      "sampled_colours": 297,
+      "sampled_colours": 298,
       "nonblack_fraction": 1.0
     },
     "idle": {
       "file": "tests/results/desktop-uefi-virtio-1-idle.png",
       "size": "1280x800",
       "pixels": 1024000,
-      "sampled_colours": 658,
+      "sampled_colours": 672,
       "nonblack_fraction": 0.9998
     },
     "menu": {
       "file": "tests/results/desktop-uefi-virtio-2-menu.png",
       "size": "1280x800",
       "pixels": 1024000,
-      "sampled_colours": 686,
+      "sampled_colours": 698,
       "nonblack_fraction": 0.9999
     },
     "terminal": {
       "file": "tests/results/desktop-uefi-virtio-3-terminal.png",
       "size": "1280x800",
       "pixels": 1024000,
-      "sampled_colours": 628,
+      "sampled_colours": 627,
       "nonblack_fraction": 1.0
     },
     "lock": {
       "file": "tests/results/desktop-uefi-virtio-5-lock.png",
       "size": "1280x800",
       "pixels": 1024000,
-      "sampled_colours": 390,
+      "sampled_colours": 387,
       "nonblack_fraction": 1.0
     },
     "unlocked": {
       "file": "tests/results/desktop-uefi-virtio-6-unlocked.png",
       "size": "1280x800",
       "pixels": 1024000,
-      "sampled_colours": 587,
+      "sampled_colours": 588,
       "nonblack_fraction": 1.0
     },
     "store": {
@@ -311,15 +340,43 @@
       "sampled_colours": 566,
       "nonblack_fraction": 1.0
     },
+    "wifi": {
+      "file": "tests/results/desktop-uefi-virtio-9a-wifi.png",
+      "size": "1280x800",
+      "pixels": 1024000,
+      "sampled_colours": 634,
+      "nonblack_fraction": 0.9996
+    },
+    "wifi-password": {
+      "file": "tests/results/desktop-uefi-virtio-9b-wifi-password.png",
+      "size": "1280x800",
+      "pixels": 1024000,
+      "sampled_colours": 654,
+      "nonblack_fraction": 0.9996
+    },
+    "wifi-connected": {
+      "file": "tests/results/desktop-uefi-virtio-9c-wifi-connected.png",
+      "size": "1280x800",
+      "pixels": 1024000,
+      "sampled_colours": 686,
+      "nonblack_fraction": 0.9996
+    },
+    "displays": {
+      "file": "tests/results/desktop-uefi-virtio-10-displays.png",
+      "size": "1280x800",
+      "pixels": 1024000,
+      "sampled_colours": 517,
+      "nonblack_fraction": 0.9996
+    },
     "greeter": {
       "file": "tests/results/desktop-uefi-virtio-4-greeter.png",
       "size": "1280x800",
       "pixels": 1024000,
-      "sampled_colours": 399,
+      "sampled_colours": 407,
       "nonblack_fraction": 1.0
     }
   },
-  "seconds": 269.6,
+  "seconds": 331.6,
   "host_slept_s": 0.0,
   "passed": true
 }

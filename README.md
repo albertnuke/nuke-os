@@ -16,6 +16,8 @@ hardened base, and an installer.
 | ![Login screen](docs/screenshots/login.png) | ![Lock screen](docs/screenshots/lock.png) |
 | **Installer** | **Nuke Software** |
 | ![Installer](docs/screenshots/installer.png) | ![Nuke Software](docs/screenshots/software.png) |
+| **Wi-Fi** | **Displays** |
+| ![Wi-Fi](docs/screenshots/wifi.png) | ![Displays](docs/screenshots/displays.png) |
 
 > **Status: alpha.** Nuke OS boots, installs and runs in virtual machines
 > (QEMU: BIOS and UEFI, standard and virtio graphics), where it is tested

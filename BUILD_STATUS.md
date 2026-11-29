@@ -8,7 +8,7 @@ Status words: **planned** · **in progress** · **implemented** (code/config wri
 **failed** · **blocked** · **deferred**. Something is never marked complete just
 because its source files exist.
 
-_Last updated: 2026-11-29 (session 2: native compiler, desktop stage, LXQt desktop with SDDM, audio, networking, Bluetooth, firmware, Nuke branding, broad hardware support, lock screen, darker modern theme, memory safety, installer, applications, storage services; clean-checkout verification of 0.2)._
+_Last updated: 2026-11-29 (0.2.1 fixes; session 2: native compiler, desktop stage, LXQt desktop with SDDM, audio, networking, Bluetooth, firmware, Nuke branding, broad hardware support, lock screen, darker modern theme, memory safety, installer, applications, storage services; clean-checkout verification of 0.2)._
 
 ## Milestone 0.2 Alpha — in progress
 
@@ -62,6 +62,38 @@ most of the screen (93–94 % in these runs), so a garbled picture fails. In QEM
 (no 3D acceleration) wlroots declines OpenGL on llvmpipe and renders with its
 pixman software renderer; the Mesa hardware drivers are untested (no physical
 hardware has been tested).
+
+## 0.2.1 (2026-11-29): fixes from the first real-hardware report
+
+A laptop user found that Wi-Fi could not be configured and that a second
+monitor did not work; LXQt's monitor settings only said "use kanshi". The
+causes, all fixed (CHANGELOG 0.2.1, KNOWN_ISSUES NUKE-026):
+
+| Problem | Cause | Fix |
+|---|---|---|
+| No network icon in the panel | nm-tray installed its autostart entry under `/usr/etc` | installed to `/etc/xdg/autostart`; `make security` fails on anything under `/usr/etc` |
+| Clicking the icon could not show networks | a tray applet cannot open a pop-up on Wayland (nm-tray issue 72) | Nuke Wi-Fi window, opened by the click (nm-tray patch) |
+| Saving a Wi-Fi network needed an administrator password (none in the live system) | NetworkManager's default polkit policy | polkit rule for `wheel` in their own active local session |
+| Second monitor black | pcmanfm-qt put every desktop on the first screen with Qt ≥ 6.11.2 | upstream fix 1e47f660 applied |
+| No way to arrange monitors | LXQt's monitor settings need libkscreen, which cannot drive labwc | Nuke Displays with wlr-randr and kanshi |
+
+How it was built: `make all` at tag `v0.2.1-alpha-dev` in the 0.2.0
+clean-checkout build tree; the changed and new packages were rebuilt
+(checkpoints of wpa_supplicant, NetworkManager, nm-tray, pcmanfm-qt,
+nuke-installer and nuke-displays cleared by hand; new: popt moved, S-Lang,
+newt, libscfg, wlr-randr, kanshi, Nuke Displays, Nuke Wi-Fi). Not a
+from-scratch build.
+
+Results on that one ISO (1,632,407,552 bytes, SHA-256
+`fe55f5f39b2b519dbcaa566c3496859d93e5819f2980bebfed55eb7dedb15ec3`):
+
+| Test | Result |
+|---|---|
+| Boot (BIOS/UEFI × CD/USB, Recovery) | 5/5 |
+| Desktop, 4 runs (standard VGA BIOS, virtio-gpu UEFI, Safe Graphics BIOS and UEFI) | 66/66 each: the earlier 54 plus the network applet and its panel icon, the polkit decision for it, a WPA2 network joined in Nuke Wi-Fi through a click on the icon (two mac80211_hwsim radios, one an access point; address by DHCP), Nuke Displays, thermal and fan drivers |
+| Desktop, two monitors (virtio-gpu, second connector plugged in at boot) | 71/71: desktop drawn on both screens, a layout applied and saved in Nuke Displays, moved away and restored by kanshi |
+| Install UEFI / BIOS | 29/29 / 27/27; installed system at its login prompt in 22.1 s / 22.8 s |
+| `make security` | 24/24 |
 
 ## Clean-checkout verification, 0.2 (2026-11-29)
 

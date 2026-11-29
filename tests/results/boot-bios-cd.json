@@ -19,14 +19,14 @@
     "module_signed": true,
     "clean_poweroff": true
   },
-  "started": "2026-11-29T11:44:12-0500",
+  "started": "2026-11-29T15:32:25-0500",
   "host": "arm64",
   "accel": "tcg (software emulation)",
   "qemu": "qemu-system-x86_64 -machine pc -cpu max -smp 2 -m 2048 -display none -monitor none -serial stdio -no-reboot -nic user,model=e1000 -drive file=./build/output/NukeOS-x86_64.iso,media=cdrom,readonly=on -boot d",
   "t_grub": 1.7,
-  "t_shell": 32.4,
+  "t_shell": 32.7,
   "output": {
-    "os_release": "Nuke OS 0.2 Alpha (development)",
+    "os_release": "Nuke OS 0.2.1 Alpha (development)",
     "kernel": "6.18.65-nukeos",
     "root_overlay": "overlay",
     "system_state": "running",
@@ -39,9 +39,9 @@
     "sudo_wheel": "1",
     "root_locked": "L",
     "module_signed": "PKCS#7",
-    "idle_mem_used_mib": "283"
+    "idle_mem_used_mib": "294"
   },
-  "seconds": 42.4,
+  "seconds": 42.8,
   "host_slept_s": 0.0,
   "passed": true
 }
