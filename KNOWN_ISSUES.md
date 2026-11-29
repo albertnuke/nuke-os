@@ -135,14 +135,32 @@ far is QEMU (software emulation of i440fx/q35, e1000, AHCI/PIIX, xHCI). No
 claim is made about any physical computer. From 0.2 linux-firmware is installed
 (see NUKE-020 for what is left out); CPU microcode is not loaded early yet.
 
-**NUKE-012 — "Install Nuke OS" boots the live system with a notice.** The
-graphical installer is milestone 0.3. In 0.1 the menu entry boots the live
-system and prints a message that no installer exists yet. It never touches
-disks.
+**NUKE-012 — "Install Nuke OS" boots the live system with a notice.**
+*Resolved:* the entry boots the live system and opens the Nuke Installer
+(Calamares); "Install Nuke OS" is also on the live desktop.
+
+**NUKE-022 — The installer offers no disk encryption.** Nuke OS's initramfs
+cannot unlock LUKS volumes yet, so the "Encrypt system" option is turned off
+(`branding/installer/modules/partition.conf`). Laptops that may be lost or
+stolen are better installed once encryption is supported. Btrfs is not
+offered either (ext4 only).
+
+**NUKE-023 — The base system has no update channel yet.** Applications from
+Flathub update with Nuke Software or `nuke update`, but the operating system
+itself (kernel, drivers, desktop) is not updated: the native package manager
+and its signed repository are milestone 0.4. To move to a newer Nuke OS
+release, back up your home folder and install the new release. Security fixes
+to the base reach you only that way until then.
 
 **NUKE-013 — Installed-system boot path in the initramfs is untested.**
-`nuke-mkinitramfs` supports `root=UUID=…` for future installs. Only the live
-path has been exercised.
+*Resolved:* `make test-install` installs onto a blank virtual disk (UEFI with
+NVMe and GPT, BIOS with SATA and MBR) and boots the installed system through
+the `root=UUID=…` path to a graphical login.
+
+**NUKE-024 — "Install alongside" and manual partitioning are untested.** The
+automated install test erases a blank disk. Installing next to Windows (which
+shrinks its partition with ntfsresize) and manual layouts are offered by the
+installer but not tested yet: back up first.
 
 **NUKE-014 — No boot splash or graphical GRUB theme.** *Resolved in 0.2:* the
 Plymouth theme `nuke` and the GRUB menu theme (branding/README.md); both are

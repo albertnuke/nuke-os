@@ -1,0 +1,46 @@
+# Nuke Installer branding (Calamares). Original work for Nuke OS, MIT.
+# @VERSION@ is filled in from the project's VERSION file at build time.
+---
+componentName:  nuke
+welcomeStyleCalamares:   false
+welcomeExpandingLogo:    true
+windowExpanding:    normal
+windowSize: 1000px,660px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+    productName:         "Nuke OS"
+    shortProductName:    "Nuke OS"
+    version:             "@VERSION@"
+    shortVersion:        "@VERSION_ID@"
+    versionedName:       "Nuke OS @VERSION@"
+    shortVersionedName:  "Nuke OS @VERSION_ID@"
+    bootloaderEntryName: "Nuke OS"
+    productUrl:          ""
+    supportUrl:          ""
+    knownIssuesUrl:      ""
+    releaseNotesUrl:     ""
+    donateUrl:           ""
+
+images:
+    productLogo:         "logo.png"
+    productIcon:         "icon.png"
+    productWelcome:      "welcome.png"
+
+slideshow:
+    - "slide-1.png"
+    - "slide-2.png"
+    - "slide-3.png"
+
+style:
+   SidebarBackground:        "#070B14"
+   SidebarText:              "#CBD5E1"
+   SidebarTextCurrent:       "#FFFFFF"
+   SidebarBackgroundCurrent: "#0E7490"
+
+uploadServer:
+    type:    "none"
+    url:     ""
+    sizeLimit: -1

@@ -8,8 +8,8 @@ its current status. A milestone is reached only when its exit criteria are
 |---|---|---|
 | **0.1 Alpha** — bootable base OS | LFS 13.1 base, PAM/sudo/nftables, hardened 6.18 LTS kernel, hybrid live ISO (BIOS/UEFI, CD/USB), 4-entry boot menu, console live session, build system, docs | **reached in QEMU** — all six exit criteria met (2026-11-27); not yet tested on physical hardware |
 | 0.2 Alpha — graphical desktop | Mesa/Vulkan, Wayland + labwc + XWayland, LXQt/Qt 6 shell, PipeWire/WirePlumber, NetworkManager + Wi-Fi, BlueZ, linux-firmware, make-ca, curl, Nuke theme/wallpaper/icons/cursor, SDDM or greetd login, lock screen, Plymouth splash, GRUB theme | **in progress** (see below) |
-| 0.3 Alpha — graphical installer | Calamares (Qt 6) branded as Nuke Installer: GPT/EFI, auto/manual partitioning, ext4 + optional Btrfs, LUKS2, users, hostname, bootloader; tested only on disposable virtual disks | planned |
-| 0.4 Alpha — packages & apps | pacman/libalpm, makepkg recipes for every package, signed repositories (stable/testing/development), base rebuilt with full hardening flags, `nuke` CLI, Flatpak + Flathub + portals, Sober/Steam/Discord/Spotify/Firefox via Flatpak | planned |
+| 0.3 Alpha — graphical installer | Calamares (Qt 6) branded as Nuke Installer: GPT/EFI, auto/manual partitioning, ext4 + optional Btrfs, LUKS2, users, hostname, bootloader; tested only on disposable virtual disks | **in progress** — the installer ships (ext4, GPT, UEFI/BIOS, users, GRUB) and is install-tested in QEMU; open: LUKS2 (NUKE-022), Btrfs |
+| 0.4 Alpha — packages & apps | pacman/libalpm, makepkg recipes for every package, signed repositories (stable/testing/development), base rebuilt with full hardening flags, `nuke` CLI, Flatpak + Flathub + portals, Sober/Steam/Discord/Spotify/Firefox via Flatpak | **in progress** — Flatpak, Flathub, portals, the `nuke` command and Nuke Software ship; open: pacman, recipes, signed repositories, base updates (NUKE-023) |
 | 0.5 Beta — integrated system | Nuke Settings, Files, Terminal, Monitor, Software, Update, Security; AppArmor profiles; Btrfs snapshot rollback | planned |
 | 0.9 RC | integration and stability testing, full native-hardware test suites (NUKE-002), real-hardware matrix | planned |
 | 1.0 | stable release once the release criteria are met; Secure Boot evaluated | planned |
@@ -64,6 +64,9 @@ Progress, by desktop-stage batch (`build/scripts/blfs/`):
 | 94 drivers | lspci/lsusb, Intel VA-API drivers (media driver, gmmlib, legacy driver), libwacom (7) | **compiled**: installed; video decoding needs real hardware |
 | 96 lock screen | swaylock (clock patch), swayidle, nuke-lock (3) | **tested**: refuses without a password; locks via logind; wrong password rejected; right one unlocks |
 | kernel | Arch `linux-lts` 6.18.65 configuration as the base (6,352 modules), amdgpu fixes, early microcode | **tested**: boots all modes; hardware itself untested |
+| 97 installer | Calamares 3.4.3, kpmcore, KF6 parts, yaml-cpp, disk tools (dosfstools, efibootmgr, ntfs-3g, rsync, os-prober), brightnessctl (16) | **tested**: `make test-install` installs onto a blank virtual disk and boots it |
+| 98 applications | Flatpak 1.18, OSTree, GnuPG, AppStream (+Qt), gdk-pixbuf, GStreamer, portals, Nuke Software, `nuke` (30) | **tested**: Flathub configured, the store and `nuke` run in the session |
+| 99 storage | udisks2, libblockdev, cryptsetup, LVM2/device-mapper, gvfs (local backends) and their libraries (13) | **tested**: trash, trusted launcher, disks seen by udisks2 |
 
 Status of the exit criteria, in QEMU (`make test-desktop`, 41 checks per run;
 the 0.1 boot matrix; `make security`):

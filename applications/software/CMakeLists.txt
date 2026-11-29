@@ -1,0 +1,11 @@
+# Nuke Software — the Nuke OS application store (Flatpak/Flathub). MIT.
+cmake_minimum_required(VERSION 3.20)
+project(nuke-software VERSION 0.1 LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+find_package(AppStreamQt 1.0 REQUIRED)
+add_executable(nuke-software src/main.cpp)
+target_link_libraries(nuke-software PRIVATE Qt6::Widgets AppStreamQt)
+install(TARGETS nuke-software RUNTIME DESTINATION bin)
+install(FILES nuke-software.desktop DESTINATION share/applications)

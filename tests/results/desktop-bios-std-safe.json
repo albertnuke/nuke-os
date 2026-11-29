@@ -39,6 +39,18 @@
     "lock_rejects_wrong_password": true,
     "unlocked_with_password": true,
     "desktop_after_unlock": true,
+    "dns_lookup": true,
+    "flathub_configured": true,
+    "nuke_command": true,
+    "store_running": true,
+    "store_catalogue": true,
+    "store_drawn": true,
+    "nuke_search": true,
+    "installer_icon_trusted": true,
+    "trash_works": true,
+    "udisks2_sees_disks": true,
+    "usb_stick_mounts_as_user": true,
+    "usb_stick_unmounts": true,
     "boot_splash": true,
     "greeter_running": true,
     "greeter_compositor_locked": true,
@@ -52,37 +64,45 @@
     "sddm_active": "active",
     "wayland_socket": "1",
     "drm_driver": "simple-framebuffer",
-    "session_log": "00:00:00.075 [ERROR] [../src/config/rcxml.c:172] libsfdo is not linked. Replacing 'icon' in titlebar layout with 'menu'.\n00:00:00.393 [ERROR] [render/egl.c:334] Software rendering detected, please use the WLR_RENDERER_ALLOW_SOFTWARE environment variable to proceed\n00:00:00.395 [ERROR] [render/egl.c:611] Failed to initialize EGL context\n00:00:00.395 [ERROR] [render/gles2/renderer.c:499] Could not initialize EGL\n00:00:01.601 [ERROR] [render/vulkan/renderer.c:2608] Could not match drm and vulkan device\n[PAM] Authenticating...\n[PAM] returning.\nAuthentication for user  \"nuke\"  successful\npam_unix(sddm-autologin:session): session opened for user nuke(uid=1000) by (uid=0)\nSession started true",
+    "session_log": "00:00:00.078 [ERROR] [../src/config/rcxml.c:172] libsfdo is not linked. Replacing 'icon' in titlebar layout with 'menu'.\n00:00:00.403 [ERROR] [render/egl.c:334] Software rendering detected, please use the WLR_RENDERER_ALLOW_SOFTWARE environment variable to proceed\n00:00:00.404 [ERROR] [render/egl.c:611] Failed to initialize EGL context\n00:00:00.404 [ERROR] [render/gles2/renderer.c:499] Could not initialize EGL\n00:00:01.610 [ERROR] [render/vulkan/renderer.c:2608] Could not match drm and vulkan device\n[PAM] Authenticating...\n[PAM] returning.\nAuthentication for user  \"nuke\"  successful\npam_unix(sddm-autologin:session): session opened for user nuke(uid=1000) by (uid=0)\nSession started true",
     "lxqt_installed": "YES",
     "lxqt_panel": "RUNNING",
-    "lxqt_processes": "/bin/bash --login /usr/share/sddm/scripts/wayland-session startlxqtwayland\nlabwc -C /home/nuke/.config/labwc -S lxqt-session\nlxqt-session\n/usr/bin/pcmanfm-qt --desktop --profile=lxqt\n/usr/bin/lxqt-notificationd\n/usr/bin/lxqt-panel\n/usr/bin/lxqt-policykit-agent\n/usr/bin/lxqt-runner\n/usr/bin/lxqt-powermanagement\ngrep --color=auto -E lxqt|pcmanfm|labwc",
+    "lxqt_processes": "/bin/bash --login /usr/share/sddm/scripts/wayland-session startlxqtwayland\nlabwc -C /home/nuke/.config/labwc -S lxqt-session\nlxqt-session\n/usr/bin/pcmanfm-qt --desktop --profile=lxqt\n/usr/bin/lxqt-notificationd\n/usr/bin/lxqt-panel\n/usr/bin/lxqt-policykit-agent\n/usr/bin/lxqt-runner\ngrep --color=auto -E lxqt|pcmanfm|labwc",
     "xwayland_client": "BadName (named color or font does not exist)\n                  Resulting keymap file will not describe geometry\nXKBCOMP-OK\nXWAYLAND-UP",
     "installed": "pipewire\nNetworkManager\nbluetoothctl\nfastfetch\nplymouthd",
     "audio": "PIPEWIRE\nWIREPLUMBER\nServer Name: PulseAudio (on PipeWire 1.6.8)",
     "network": "active\nconnected\nenp0s2:connected\nlo:connected (externally)",
     "bluetooth": "enabled",
     "fastfetch": "OS  Nuke OS 0.2 Alpha (development) x86_64\nKernel  Linux 6.18.65-nukeos\nTheme  KvNuke [Qt]\nIcons  Papirus-Dark [Qt]\nCursor  Adwaita (24px)\n1",
-    "plymouth": "ActiveState=active Result=success  ActiveState=active Result=success \n[    7.756780] nukeos kernel: Command line: BOOT_IMAGE=/boot/vmlinuz nuke.live nuke.label=NUKEOS_01 console=ttyS0,115200 console=tty0 nuke.session=labwc splash plymouth.ignore-serial-consoles nomodeset\n[    7.768249] nukeos kernel: Kernel command line: BOOT_IMAGE=/boot/vmlinuz nuke.live nuke.label=NUKEOS_01 console=ttyS0,115200 console=tty0 nuke.session=labwc splash plymouth.ignore-serial-consoles nomodeset\n[    7.768406] nukeos kernel: Unknown kernel command line parameters \"splash\", will be passed to user space.\n[    7.905947] nukeos kernel:     splash\n[   12.182762] nukeos systemd[1]: Starting Show Plymouth Boot Screen...\n[   12.413482] nukeos systemd[1]: Received SIGRTMIN+20 from PID 237 (plymouthd).\n[   13.120333] nukeos systemd[1]: Received SIGRTMIN+20 from PID 237 (plymouthd).\n[   14.257351] nukeos systemd[1]: Starting Tell Plymouth To Write Out Runtime Data...\n[   16.284537] nukeos systemd[1]: Started Show Plymouth Boot Screen.\n[   16.286255] nukeos systemd[1]: Dispatch Password Requests to Console Directory Watch skipped, unmet condition check ConditionPathExists=!/run/plymouth/pid\n[   16.288270] nukeos systemd[1]: Started Forward Password Requests to Plymouth Directory Watch.\n[   16.630049] nukeos systemd[1]: Received SIGRTMIN+20 from PID 237 (plymouthd).\n[   16.636415] nukeos systemd[1]: Finished Tell Plymouth To Write Out Runtime Data.\n[   18.357922] nukeos systemd[1]: Starting Terminate Plymouth Boot Screen...\n[   18.436515] nukeos systemd[1]: Received SIGRTMIN+21 from PID 237 (plymouthd).\nBOOT_IMAGE=/boot/vmlinuz nuke.live nuke.label=NUKEOS_01 console=ttyS0,115200 console=tty0 nuke.session=labwc splash plymouth.ignore-serial-consoles nomodeset",
+    "plymouth": "ActiveState=active Result=success  ActiveState=active Result=success \n[    9.084939] nukeos kernel: Command line: BOOT_IMAGE=/boot/vmlinuz nuke.live nuke.label=NUKEOS_01 console=ttyS0,115200 console=tty0 nuke.session=labwc splash plymouth.ignore-serial-consoles nomodeset\n[    9.108894] nukeos kernel: Kernel command line: BOOT_IMAGE=/boot/vmlinuz nuke.live nuke.label=NUKEOS_01 console=ttyS0,115200 console=tty0 nuke.session=labwc splash plymouth.ignore-serial-consoles nomodeset\n[    9.109044] nukeos kernel: Unknown kernel command line parameters \"splash\", will be passed to user space.\n[    9.353415] nukeos kernel:     splash\n[   13.704440] nukeos systemd[1]: Starting Show Plymouth Boot Screen...\n[   13.957880] nukeos systemd[1]: Received SIGRTMIN+20 from PID 248 (plymouthd).\n[   14.595723] nukeos systemd[1]: Received SIGRTMIN+20 from PID 248 (plymouthd).\n[   17.183946] nukeos systemd[1]: Starting Tell Plymouth To Write Out Runtime Data...\n[   17.404774] nukeos systemd[1]: Started Show Plymouth Boot Screen.\n[   17.409941] nukeos systemd[1]: Dispatch Password Requests to Console Directory Watch skipped, unmet condition check ConditionPathExists=!/run/plymouth/pid\n[   17.412644] nukeos systemd[1]: Started Forward Password Requests to Plymouth Directory Watch.\n[   17.609139] nukeos systemd[1]: Received SIGRTMIN+20 from PID 248 (plymouthd).\n[   17.667053] nukeos systemd[1]: Finished Tell Plymouth To Write Out Runtime Data.\n[   19.650990] nukeos systemd[1]: Starting Terminate Plymouth Boot Screen...\n[   19.738138] nukeos systemd[1]: Received SIGRTMIN+21 from PID 248 (plymouthd).\nBOOT_IMAGE=/boot/vmlinuz nuke.live nuke.label=NUKEOS_01 console=ttyS0,115200 console=tty0 nuke.session=labwc splash plymouth.ignore-serial-consoles nomodeset",
     "theme": "theme=nuke\nicon_theme=Papirus-Dark\nstyle=kvantum\ntheme=KvNuke\nInter-Regular.ttf: \"Inter\" \"Regular\"\nJetBrainsMono-Regular.ttf: \"JetBrains Mono\" \"Regular\"\ncursor_theme=Adwaita\n<name>Nuke</name>",
-    "memory_safety": "/dev/zram0 1.9G\nactive\nactive",
+    "memory_safety": "/dev/zram0 1.9G\nactive\nactive\nzram-log: Starting Compressed swap in RAM (zram)...\nzram-log: zram swap on /dev/zram0: 1956 MiB\nzram-log: Finished Compressed swap in RAM (zram).",
     "hardware_support": "6352\n00:00.0 Host bridge: Intel Corporation 82G33/G31/P35/P31 Express DRAM Controller\n00:01.0 VGA compatible controller: Device 1234:1111 (rev 02)\n00:02.0 Ethernet controller: Intel Corporation 82540EM Gigabit Ethernet Controller (rev 03)\n00:03.0 USB controller: Red Hat, Inc. QEMU XHCI Host Controller (rev 01)\nBus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub\nBus 001 Device 002: ID 0627:0001 Adomax Technology Co., Ltd QEMU Tablet\ni965_drv_video.so iHD_drv_video.so nouveau_drv_video.so r600_drv_video.so radeonsi_drv_video.so virtio_gpu_drv_video.so",
     "journal_errors": "",
     "failed_units": "",
-    "mem_used_mib": "541",
-    "terminal": "[1] 889\n[1]+  Done                       setsid env $(tr \"\\0\" \"\\n\" < /proc/$(pgrep -u nuke -x lxqt-panel | head -1)/environ | grep -E \"^(WAYLAND_DISPLAY|DISPLAY|XDG_[A-Z_]+|DBUS_SESSION_BUS_ADDRESS|QT_[A-Z_]+|XCURSOR_[A-Z]+)=\" | tr \"\\n\" \" \") qterminal > /tmp/qterminal.log 2>&1\nRUNNING",
+    "mem_used_mib": "525",
+    "terminal": "[1] 942\n[1]+  Done                       setsid env $(tr \"\\0\" \"\\n\" < /proc/$(pgrep -u nuke -x lxqt-panel | head -1)/environ | grep -E \"^(WAYLAND_DISPLAY|DISPLAY|XDG_[A-Z_]+|DBUS_SESSION_BUS_ADDRESS|QT_[A-Z_]+|XCURSOR_[A-Z]+)=\" | tr \"\\n\" \" \") qterminal > /tmp/qterminal.log 2>&1\nRUNNING",
     "lock_without_password": "NOT-LOCKED",
     "lock": "IDLE-WATCHER\nLOCKED",
     "lock_wrong": "LOCKED",
     "lock_right": "UNLOCKED",
+    "store_installed": "YES",
+    "dns": "2a04:4e42:d000::347 dualstack.n.sni.global.fastly.net",
+    "apps": "Name\nflathub\nnuke \u2014 applications on Nuke OS (Flatpaks from Flathub, installed for you)\nSTORE-RUNNING\nuser-remote: flathub\n2",
+    "nuke_search": "Firefox\torg.mozilla.firefox\t161.0\tFast, Private & Safe Web Browser\nAdd Water\tdev.qwery.AddWater\t1.3\tKeep Firefox in fashion\nGlate\tcom.ktechpit.glate\t4.6.0\tOffline translator, text to speech",
+    "store_close": "closed",
+    "gvfs_installed": "YES",
+    "files": "1\n1\nQEMU DVD-ROM              2.5+      QM00001              sr0     \nQEMU DVD-ROM              2.5+      QM00005              sr1     \nQEMU QEMU HARDDISK        2.5+      1-0000:00:03.0-3     sda     \nactive",
+    "usb_stick": "disk=/dev/sda\ndev=/dev/sda1\nMounted /dev/sda1 at /run/media/nuke/NUKEUSB\nmounted=/run/media/nuke/NUKEUSB\nWRITE-OK\nUnmounted /dev/sda1.\nUNMOUNTED",
     "splash_start": "shown",
     "splash_quit": "quit",
-    "greeter": "/usr/lib/systemd/systemd --user\n(sd-pam)\n/usr/libexec/sddm-helper-start-wayland labwc -C /usr/share/nukeos/sddm-labwc /usr/bin/sddm-greeter-qt6 --socket /tmp/sddm--xvSwWg --theme /usr/share/sddm/themes/nuke\n/usr/bin/labwc -C /usr/share/nukeos/sddm-labwc\n/usr/bin/sddm-greeter-qt6 --socket /tmp/sddm--xvSwWg --theme /usr/share/sddm/themes/nuke\n/usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only"
+    "greeter": "/usr/lib/systemd/systemd --user\n(sd-pam)\n/usr/libexec/sddm-helper-start-wayland labwc -C /usr/share/nukeos/sddm-labwc /usr/bin/sddm-greeter-qt6 --socket /tmp/sddm--iccSDE --theme /usr/share/sddm/themes/nuke\n/usr/bin/labwc -C /usr/share/nukeos/sddm-labwc\n/usr/bin/sddm-greeter-qt6 --socket /tmp/sddm--iccSDE --theme /usr/share/sddm/themes/nuke\n/usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only"
   },
-  "started": "2026-11-28T23:54:49-0500",
+  "started": "2026-11-29T07:09:37-0500",
   "host": "arm64",
   "accel": "tcg (software emulation)",
-  "qemu": "qemu-system-x86_64 -machine q35 -cpu max -smp 4 -m 4096 -display none -monitor none -serial stdio -no-reboot -nic user,model=e1000 -qmp unix:/var/folders/yd/g1jy92cd61zg0ry2yjlvrd780000gn/T/tmpmo13tpno/qmp.sock,server=on,wait=off -device qemu-xhci -device usb-tablet -device usb-kbd -drive file=/Users/albert/Desktop/build/build/output/NukeOS-x86_64.iso,media=cdrom,readonly=on -boot d -vga std",
-  "t_shell": 29.5,
+  "qemu": "qemu-system-x86_64 -machine q35 -cpu max -smp 4 -m 4096 -display none -monitor none -serial stdio -no-reboot -nic user,model=e1000 -qmp unix:/var/folders/yd/g1jy92cd61zg0ry2yjlvrd780000gn/T/tmp_ly6pzbf/qmp.sock,server=on,wait=off -device qemu-xhci -device usb-tablet -device usb-kbd -drive file=/Users/albert/Desktop/build/build/output/NukeOS-x86_64.iso,media=cdrom,readonly=on -boot d -vga std -drive file=/var/folders/yd/g1jy92cd61zg0ry2yjlvrd780000gn/T/tmp_ly6pzbf/usb.img,if=none,id=usbstick,format=raw -device usb-storage,drive=usbstick",
+  "t_shell": 29.7,
   "splash": {
     "navy_fraction": 0.894,
     "cyan_fraction": 0.0081
@@ -109,24 +129,24 @@
       0.0
     ],
     [
-      9.8,
+      9.9,
       0.0,
       0.0
     ],
     [
-      10.8,
+      10.9,
       0.0,
       0.0
     ],
     [
-      11.8,
+      11.9,
       0.0,
       0.0
     ],
     [
-      12.8,
+      12.9,
       0.0,
-      0.0
+      0.001
     ],
     [
       13.9,
@@ -159,12 +179,12 @@
       0.0
     ],
     [
-      19.9,
+      20.0,
       0.0,
       0.0
     ],
     [
-      20.9,
+      21.0,
       0.0,
       0.0
     ],
@@ -186,48 +206,56 @@
     [
       25.0,
       0.894,
-      0.008
+      0.0078
     ],
     [
       26.0,
       0.894,
-      0.008
+      0.0078
     ],
     [
-      26.6,
+      26.8,
       0.0,
       0.0
     ],
     [
-      27.3,
+      27.5,
       0.0,
       0.0
     ],
     [
-      28.7,
+      28.9,
       0.0,
       0.0
     ],
     [
-      29.3,
+      29.6,
       0.0,
       0.0
     ]
   ],
   "splash_seen_during_boot": true,
-  "t_compositor": 32.0,
+  "t_compositor": 32.1,
   "login_manager": "sddm",
-  "t_wayland_socket": 36.5,
+  "t_wayland_socket": 36.6,
   "lxqt": true,
-  "t_panel": 39.3,
+  "t_panel": 39.4,
   "brand": {
-    "idle_navy_fraction": 0.943,
-    "terminal_navy_fraction": 0.974,
-    "terminal_light_fraction": 0.0009,
-    "lock_navy_fraction": 0.958,
-    "lock_cyan_fraction": 0.0029,
+    "idle_navy_fraction": 0.942,
+    "terminal_navy_fraction": 0.966,
+    "terminal_light_fraction": 0.0025,
+    "lock_navy_fraction": 0.959,
+    "lock_cyan_fraction": 0.003,
+    "store_navy_fraction": 0.939,
+    "store_cyan_fraction": 0.0131,
     "greeter_navy_fraction": 0.928,
     "greeter_cyan_fraction": 0.004
+  },
+  "test_dns": "8.8.8.8",
+  "apps": {
+    "user_remote": true,
+    "catalogue_downloaded": true,
+    "search_finds_firefox": true
   },
   "screenshots": {
     "grub": {
@@ -248,46 +276,53 @@
       "file": "tests/results/desktop-bios-std-safe-1-idle.png",
       "size": "1280x800",
       "pixels": 1024000,
-      "sampled_colours": 647,
+      "sampled_colours": 658,
       "nonblack_fraction": 0.9998
     },
     "menu": {
       "file": "tests/results/desktop-bios-std-safe-2-menu.png",
       "size": "1280x800",
       "pixels": 1024000,
-      "sampled_colours": 673,
+      "sampled_colours": 686,
       "nonblack_fraction": 0.9999
     },
     "terminal": {
       "file": "tests/results/desktop-bios-std-safe-3-terminal.png",
       "size": "1280x800",
       "pixels": 1024000,
-      "sampled_colours": 562,
+      "sampled_colours": 626,
       "nonblack_fraction": 1.0
     },
     "lock": {
       "file": "tests/results/desktop-bios-std-safe-5-lock.png",
       "size": "1280x800",
       "pixels": 1024000,
-      "sampled_colours": 398,
+      "sampled_colours": 392,
       "nonblack_fraction": 1.0
     },
     "unlocked": {
       "file": "tests/results/desktop-bios-std-safe-6-unlocked.png",
       "size": "1280x800",
       "pixels": 1024000,
-      "sampled_colours": 562,
+      "sampled_colours": 586,
+      "nonblack_fraction": 1.0
+    },
+    "store": {
+      "file": "tests/results/desktop-bios-std-safe-7-store.png",
+      "size": "1280x800",
+      "pixels": 1024000,
+      "sampled_colours": 564,
       "nonblack_fraction": 1.0
     },
     "greeter": {
       "file": "tests/results/desktop-bios-std-safe-4-greeter.png",
       "size": "1280x800",
       "pixels": 1024000,
-      "sampled_colours": 397,
+      "sampled_colours": 402,
       "nonblack_fraction": 0.9998
     }
   },
-  "seconds": 156.3,
+  "seconds": 262.6,
   "host_slept_s": 0.0,
   "passed": true
 }

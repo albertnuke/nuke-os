@@ -1,0 +1,27 @@
+# Static checks that run without building Nuke OS (a full build needs an
+# isolated VM and several hours; see docs/BUILDING.md).
+name: checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  static:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell syntax
+        run: |
+          set -e
+          files=$(git ls-files '*.sh' 'branding/lock/nuke-*' 'branding/installer/nuke-install*' \
+                  'configuration/rootfs/usr/sbin/*' 'configuration/rootfs/usr/lib/nukeos/*' | grep -v '\.desktop$')
+          for f in $files; do bash -n "$f"; done
+          echo "checked $(echo "$files" | wc -w) shell scripts"
+      - name: Python syntax
+        run: python3 -m py_compile $(git ls-files '*.py')
+      - name: Every source has a declared license
+        run: python3 -I tools/check-licenses.py
+      - name: No private keys committed
+        run: |
+          ! git grep -lE -- '-----BEGIN [A-Z ]*PRIVATE KEY-----' -- . ':!*.md'

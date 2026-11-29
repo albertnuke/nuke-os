@@ -1,0 +1,35 @@
+Nuke OS: draw the partition legend in the theme's text colours instead of
+hard-coded black and grey, which are unreadable on a dark theme.
+
+
+diff -ru a/src/modules/partition/gui/PartitionLabelsView.cpp b/src/modules/partition/gui/PartitionLabelsView.cpp
+--- a/src/modules/partition/gui/PartitionLabelsView.cpp	2026-11-29 00:32:41
++++ b/src/modules/partition/gui/PartitionLabelsView.cpp	2026-11-29 00:32:41
+@@ -373,7 +373,8 @@
+                                 const QPoint& pos,
+                                 bool selected )
+ {
+-    painter->setPen( Qt::black );
++    // Theme colours (the hard-coded black was unreadable on dark themes).
++    painter->setPen( palette().color( QPalette::WindowText ) );
+     int vertOffset = 0;
+     int width = 0;
+     for ( const QString& textLine : text )
+@@ -382,7 +383,7 @@
+         painter->drawText(
+             pos.x() + LABEL_PARTITION_SQUARE_MARGIN, pos.y() + vertOffset + textSize.height() / 2, textLine );
+         vertOffset += textSize.height();
+-        painter->setPen( Qt::gray );
++        painter->setPen( palette().color( QPalette::PlaceholderText ) );
+         width = qMax( width, textSize.width() );
+     }
+ 
+@@ -395,7 +396,7 @@
+         drawSelectionSquare( painter, partitionSquareRect.adjusted( 2, 2, -2, -2 ), color );
+     }
+ 
+-    painter->setPen( Qt::black );
++    painter->setPen( palette().color( QPalette::WindowText ) );
+ }
+ 
+ QModelIndex

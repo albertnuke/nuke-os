@@ -355,3 +355,80 @@ https://github.com/tsujan/Kvantum/releases/download/V1.1.9/Kvantum-1.1.9.tar.xz 
 https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip  tofu  blfs
 https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip  tofu  blfs
 https://github.com/PapirusDevelopmentTeam/papirus-icon-theme/archive/20260801/papirus-icon-theme-20260801.tar.gz  tofu  blfs
+
+# --- Milestone 0.3, installer (Calamares "Nuke Installer") and the disk tools it
+# drives. KF6 parts and disk tools: BLFS 13.1.
+https://download.kde.org/stable/frameworks/6.29/kcoreaddons-6.29.0.tar.xz  md5:9513021c1335227ec38b7cc7b92152f2  blfs
+https://download.kde.org/stable/frameworks/6.29/ki18n-6.29.0.tar.xz  md5:e15d397fe3e5d6a17f16c04d0a013e04  blfs
+https://download.kde.org/stable/frameworks/6.29/kwidgetsaddons-6.29.0.tar.xz  md5:ced1d43c0ca814defbca2a91ed700fcc  blfs
+https://github.com/dosfstools/dosfstools/releases/download/v4.2/dosfstools-4.2.tar.gz  md5:49c8e457327dc61efab5b115a27b087a  blfs
+https://github.com/rhboot/efivar/archive/39/efivar-39.tar.gz  md5:a8fc3e79336cd6e738ab44f9bc96a5aa  blfs
+https://www.linuxfromscratch.org/patches/blfs/13.1/efivar-39-upstream_fixes-1.patch  tofu  blfs
+https://github.com/rhboot/efibootmgr/archive/18/efibootmgr-18.tar.gz  md5:e170147da25e1d5f72721ffc46fe4e06  blfs
+https://ftp.osuosl.org/pub/rpm/popt/releases/popt-1.x/popt-1.19.tar.gz  md5:eaa2135fddb6eb03f2c87ee1823e5a78  blfs
+https://www.samba.org/ftp/rsync/src/rsync-3.5.0.tar.gz  md5:418db7651d1acf55364b0834234dbbfb  blfs
+https://github.com/tuxera/ntfs-3g/archive/2026.7.7/ntfs-3g-2026.7.7.tar.gz  md5:254f0eae638ae2f1f0e24f0b76dd1dfc  blfs
+# Not in BLFS 13.1. Signatures verified 2026-11-29 before pinning:
+#   Calamares: Adriaan de Groot, signing subkey 6D0837841C068A233F24127B14B6CC381BC256D6
+#     (as in the release notes) of key 00ACD15E25A79FEE028B0EE57FEA3DA6169C77D6
+#     (codeberg.org/adridg.gpg); the sha256 below is the one in the release notes.
+#   kpmcore: Heiko Becker, key D81C0CB38EB725EF6691C385BB463350D6EF31EF (KDE
+#     release keyring, invent.kde.org/sysadmin/release-keyring).
+https://codeberg.org/Calamares/calamares/releases/download/v3.4.3/calamares-3.4.3.tar.gz  sha256:144cbbf6bdcebfb21685950db4f0777218519df095f62f4aa392f28348110d18  blfs
+https://download.kde.org/stable/release-service/26.08.3/src/kpmcore-26.08.3.tar.xz  tofu  blfs
+https://github.com/jbeder/yaml-cpp/releases/download/yaml-cpp-0.9.0/yaml-cpp-yaml-cpp-0.9.0.tar.gz  tofu  blfs
+https://deb.debian.org/debian/pool/main/o/os-prober/os-prober_1.85.tar.xz  tofu  blfs
+# Laptop brightness keys without setuid helpers (uses logind).
+https://github.com/Hummer12007/brightnessctl/archive/0.5.1/brightnessctl-0.5.1.tar.gz  tofu  blfs
+
+# --- Milestone 0.4 (early), applications: Flatpak with Flathub, desktop portals.
+# BLFS 13.1:
+https://www.gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-1.61.tar.bz2  md5:c89a8c6825cb64c527d5c1c0fb36f245  blfs
+https://www.gnupg.org/ftp/gcrypt/libassuan/libassuan-3.0.2.tar.bz2  md5:c6f1bf4bd2aaa79cd1635dcc070ba51a  blfs
+https://www.gnupg.org/ftp/gcrypt/gpgme/gpgme-2.1.2.tar.bz2  md5:58448073da13a22e878adfb22a988d4d  blfs
+https://www.gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-1.12.2.tar.bz2  md5:4e98430cfc16d842a7231026c32418da  blfs
+https://www.gnupg.org/ftp/gcrypt/libksba/libksba-1.8.0.tar.bz2  md5:182951961170c12f6569454717a1383a  blfs
+https://www.gnupg.org/ftp/gcrypt/npth/npth-1.8.tar.bz2  md5:cb4fc0402be5ba67544e499cb2c1a74d  blfs
+https://www.gnupg.org/ftp/gcrypt/gnupg/gnupg-2.5.21.tar.bz2  md5:39311d55044c9548b5eb8f53466a86b5  blfs
+https://github.com/seccomp/libseccomp/releases/download/v2.6.1/libseccomp-2.6.1.tar.gz  md5:33a3a5d4c526a739515ff4dc53cdc192  blfs
+https://github.com/libfuse/libfuse/releases/download/fuse-3.18.2/fuse-3.18.2.tar.gz  md5:43c6f6cd2c1368d916f6fb080eb39cbb  blfs
+https://github.com/containers/bubblewrap/releases/download/v0.11.2/bubblewrap-0.11.2.tar.xz  md5:6376255e2e505100e01b20c2dafa7faf  blfs
+https://github.com/flatpak/xdg-dbus-proxy/releases/download/0.1.8/xdg-dbus-proxy-0.1.8.tar.xz  md5:1a7b7a5f82653163495e82f7c9da7a36  blfs
+https://download.gnome.org/sources/json-glib/1.10/json-glib-1.10.8.tar.xz  md5:95c3d5dd56d4ada808480739889b75bc  blfs
+https://github.com/libarchive/libarchive/releases/download/v3.8.9/libarchive-3.8.9.tar.xz  md5:535e3afec5f61d493f0b1b9e8bcf7539  blfs
+https://github.com/hughsie/libxmlb/releases/download/0.3.29/libxmlb-0.3.29.tar.xz  md5:83f87e2ce1fd6b34b25e7f5e1443293c  blfs
+https://github.com/pantoniou/libfyaml/releases/download/v0.9.6/libfyaml-0.9.6.tar.gz  md5:f6d3756a80cb1ff99714e510cf4ce13d  blfs
+https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.45.tar.xz  md5:84bb3f6ba7f5ee98af5dcd72e828c73e  blfs
+https://files.pythonhosted.org/packages/source/l/lxml/lxml-6.1.1.tar.gz  md5:6bbd3674ecba1340b08c9180afef1829  blfs
+https://github.com/itstool/itstool/archive/2.0.7/itstool-2.0.7.tar.gz  md5:e759b258617a912acce630de3fa43957  blfs
+https://www.linuxfromscratch.org/patches/blfs/13.1/itstool-2.0.7-lxml-1.patch  tofu  blfs
+https://www.freedesktop.org/software/appstream/releases/AppStream-1.1.6.tar.xz  md5:cc07d222289ec963be208c3757bde6a9  blfs
+https://download.gnome.org/sources/gdk-pixbuf/2.44/gdk-pixbuf-2.44.7.tar.xz  md5:2a12da2133476b7b36fbfcadd7133315  blfs
+https://gstreamer.freedesktop.org/src/gstreamer/gstreamer-1.28.6.tar.xz  md5:3d16d7912727ea85ab90b9e5f3bc6e8a  blfs
+https://gstreamer.freedesktop.org/src/gst-plugins-base/gst-plugins-base-1.28.6.tar.xz  md5:cd0b2bd13e8196d5bfb20459c12a5d9b  blfs
+https://github.com/flatpak/xdg-desktop-portal/releases/download/1.22.1/xdg-desktop-portal-1.22.1.tar.xz  md5:edfbfffe55a35920a303404b6c5d49a0  blfs
+https://github.com/lxqt/xdg-desktop-portal-lxqt/releases/download/1.4.0/xdg-desktop-portal-lxqt-1.4.0.tar.xz  md5:e624e0c130c2210a7e3a08ab6d9b6e04  blfs
+# Not in BLFS 13.1: Flatpak (sha256 published with the release) and OSTree.
+https://files.pythonhosted.org/packages/source/p/pyparsing/pyparsing-3.3.2.tar.gz  md5:ca3bea68cd1a84584b68cd7bed679464  blfs
+https://github.com/flatpak/flatpak/releases/download/1.18.6/flatpak-1.18.6.tar.xz  sha256:a822afacfc3a36196dbf7fa567f8d366114779564146903fceef0805b5147a14  blfs
+https://github.com/ostreedev/ostree/releases/download/v2026.7/libostree-2026.7.tar.xz  tofu  blfs
+# Flathub's repository description (its URL and signing key), shipped in the
+# image so that adding Flathub needs no extra download.
+https://dl.flathub.org/repo/flathub.flatpakrepo  tofu  blfs
+
+# --- Milestone 0.4 (early), storage and file manager services: mounting USB
+# drives and other disks (udisks2), trash, trusted desktop launchers and
+# metadata for the file manager (gvfs, local backends only). BLFS 13.1.
+https://0pointer.de/public/libatasmart-0.19.tar.xz  md5:53afe2b155c36f658e121fe6def33e77  blfs
+https://github.com/storaged-project/libbytesize/releases/download/2.12/libbytesize-2.12.tar.gz  md5:5314b773b20d1f3acdf3b2bf0c92549f  blfs
+https://github.com/storaged-project/libblockdev/releases/download/3.5.0/libblockdev-3.5.0.tar.gz  md5:68448042ea0a2073098fc4ae37b01cbf  blfs
+https://github.com/storaged-project/udisks/releases/download/udisks-2.11.2/udisks-2.11.2.tar.bz2  md5:9e8e8c7f43257bc501b4896f43db9eb8  blfs
+https://download.gnome.org/sources/gsettings-desktop-schemas/50/gsettings-desktop-schemas-50.1.tar.xz  md5:b3851a1d2dd684f7ea1a1d032e2a7dfb  blfs
+https://download.gnome.org/sources/gvfs/1.60/gvfs-1.60.2.tar.xz  md5:467f7d017234e5aab24d8e0a4e09deff  blfs
+https://s3.amazonaws.com/json-c_releases/releases/json-c-0.19.tar.gz  md5:5678f1373ba51e0041b574c0411c696b  blfs
+# libaio: the BLFS location (releases.pagure.org) is gone; Debian ships the identical tarball (same MD5).
+https://deb.debian.org/debian/pool/main/liba/libaio/libaio_0.3.113.orig.tar.gz  md5:7d5be185f20eeaae15e267419950aaf7  blfs
+https://sourceware.org/ftp/lvm2/LVM2.2.03.42.tgz  md5:1cfc17fcbdc5103492b4504c5ddaa274  blfs
+https://www.kernel.org/pub/linux/utils/cryptsetup/v2.8/cryptsetup-2.8.7.tar.xz  md5:a9a19068e4db32f77c0ab95c378ab290  blfs
+https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/keyutils-1.6.3.tar.gz  md5:6b70b2b381c1b6d9adfaf66d5d3e7c00  blfs
+https://github.com/linux-nvme/libnvme/archive/v1.16.2/libnvme-1.16.2.tar.gz  md5:a6554fb50022d762021fc1e949e01520  blfs

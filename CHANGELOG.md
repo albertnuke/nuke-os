@@ -66,6 +66,25 @@
     wallpaper, boot splash and terminal colours.
 - Stability: compressed swap in RAM (zram) and systemd-oomd, which stops a
   runaway application before memory pressure stalls the whole system.
+- Installer: Nuke Installer (Calamares 3.4.3) in the Nuke OS theme. Erase a
+  disk, install alongside another system, or partition by hand; ext4 on GPT;
+  UEFI (with the removable-media fallback loader) and BIOS; GRUB with the
+  Nuke theme, early microcode and other systems (os-prober) in its menu. The
+  user made in the installer administers with sudo; root stays locked. No
+  telemetry module and no location lookup. Started from the live desktop or
+  the boot menu's "Install Nuke OS".
+- Applications: Flatpak 1.18 with Flathub preconfigured, desktop portals
+  (LXQt), and two front ends: **Nuke Software**, a store in the Nuke OS theme
+  (featured apps, search, installed, updates), and the `nuke` command
+  (`nuke install firefox`, `nuke update`, ...). Apps install for the user,
+  without a password. Nothing contacts Flathub until you use them.
+- File manager services: USB drives and other disks mount for the logged-in
+  user (udisks2), the Trash and trusted desktop launchers work (gvfs, local
+  backends only). cryptsetup and device-mapper are installed.
+- Laptops: the brightness keys work without setuid helpers (brightnessctl
+  through logind); tap-to-click; volume keys through the panel.
+- `make test-install`: installs the ISO with the real installer onto a blank
+  virtual disk, boots the installed system and logs in.
 - `tools/blfs-check-deps.py`: checks BLFS required dependencies of a batch
   before it is built.
 - SDDM 0.21 graphical login on Wayland (greeter inside a locked-down labwc);
@@ -98,6 +117,9 @@
   picture fails (it used to pass).
 - A Plymouth rebuild replaced the splash selection; it now lives in the
   configuration overlay, which is applied last.
+- A fresh install's login screen preselected the bare labwc session (black
+  screen after login); LXQt on Wayland is now the only session offered (the
+  X11 session needed an X server that is not shipped).
 - The SBOM listed lm-sensors without a license (its dashed version
   `3-6-2` was misread as part of the name).
 - libdrm silently built without Intel support when built before libpciaccess,

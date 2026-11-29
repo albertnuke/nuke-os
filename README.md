@@ -1,27 +1,82 @@
 # Nuke OS
 
-An independent x86_64 Linux distribution built from source on
+**An independent Linux distribution for x86_64 PCs, built entirely from
+source.** Every program in the image is compiled by this project's own
+toolchain from pinned, checksum-verified upstream sources, following
 [Linux From Scratch](https://www.linuxfromscratch.org/) 13.1 (systemd) and
-BLFS 13.1. Every program in the image is compiled by this project's own
-toolchain from pinned, checksum-verified upstream sources. It is not a
-rebrand of another distribution.
+BLFS 13.1. It is not a rebrand of another distribution.
 
-Design principles: beautiful, lightweight, stable, secure, private, accessible.
+Dark, fast and quiet: a Wayland desktop (LXQt on labwc), no telemetry, a
+hardened base, and an installer.
 
-> **Status: 0.1 Alpha (in development).** A bootable, hardened base system
-> on a hybrid live ISO with a console session. In QEMU it boots under BIOS and
-> UEFI, from CD and USB, and Recovery Mode works. All boot tests and the static
-> security checks pass. Real hardware is untested.
-> There is no graphical desktop, installer or package manager yet. See
-> [BUILD_STATUS.md](BUILD_STATUS.md) for what is actually built and tested,
-> [ROADMAP.md](ROADMAP.md) for what comes next, and
-> [KNOWN_ISSUES.md](KNOWN_ISSUES.md) for every known limitation.
+![Nuke OS desktop](docs/screenshots/desktop.png)
 
-## Quick start (build)
+| Login | Lock screen |
+|---|---|
+| ![Login screen](docs/screenshots/login.png) | ![Lock screen](docs/screenshots/lock.png) |
+| **Installer** | **Nuke Software** |
+| ![Installer](docs/screenshots/installer.png) | ![Nuke Software](docs/screenshots/software.png) |
 
-Requirements: an Apple Silicon Mac with Homebrew, ~60 GB free disk space,
-16 GB+ RAM recommended. (Native x86_64 Linux hosts are planned; see
-[docs/BUILDING.md](docs/BUILDING.md).)
+> **Status: alpha.** Nuke OS boots, installs and runs in virtual machines
+> (QEMU: BIOS and UEFI, standard and virtio graphics), where it is tested
+> automatically: live desktop, installation onto a blank disk, the installed
+> system, security checks. **It has not yet been tested on real hardware.**
+> Applications install and update from Flathub, but the base system itself
+> has no update channel yet. Try it in a VM or on a spare machine; keep
+> backups. See [KNOWN_ISSUES.md](KNOWN_ISSUES.md) before installing.
+
+## What you get
+
+- **Desktop:** LXQt 2.4 on the labwc Wayland compositor, XWayland for X11
+  apps, SDDM login, Qt 6.11. A dark theme throughout: Kvantum widget style,
+  Papirus icons, Inter and JetBrains Mono fonts, rounded window frames.
+- **Installer:** Calamares 3.4 ("Nuke Installer") in the Nuke OS theme:
+  erase a disk or partition by hand (tested), or install alongside another
+  system (offered, not yet tested); ext4; UEFI and BIOS; GRUB with other
+  systems (Windows) in its menu. No disk encryption yet.
+- **Applications:** Flatpak with Flathub: **Nuke Software**, the store
+  (search, install, update, remove), or the `nuke` command
+  (`nuke install firefox`). Apps install for your account without a
+  password.
+- **Hardware:** Linux 6.18 LTS configured from a mainstream distribution
+  kernel (about 6,350 driver modules), linux-firmware, Intel laptop audio
+  firmware (SOF), early CPU microcode (Intel and AMD), Mesa 26.1 (AMD, Intel,
+  NVIDIA nouveau, virtual GPUs; Vulkan), hardware video decoding (VA-API),
+  NetworkManager with Wi-Fi, BlueZ, PipeWire sound.
+- **Security:** default-deny firewall, hardened kernel and sysctls, AppArmor
+  and Landlock enabled, root account locked (sudo for the first user),
+  minimal setuid programs, a lock screen on idle and suspend. See
+  [SECURITY.md](SECURITY.md).
+- **Privacy:** no telemetry or tracking, no connectivity checks, the hostname
+  is not sent over DHCP, randomised Wi-Fi MAC addresses, no location lookups
+  in the installer. See [docs/PRIVACY.md](docs/PRIVACY.md).
+- **Desktop services:** USB drives mount from the file manager or the panel
+  (udisks2), Trash, Bluetooth (`bluetoothctl`), sound, Wi-Fi, a lock screen.
+- **Stability:** compressed swap in RAM (zram) and systemd-oomd; every build
+  is boot-, desktop- and install-tested in QEMU.
+
+## Try or install it
+
+1. Download `NukeOS-x86_64.iso` and `SHA256SUMS` from the release page and
+   check the download: `sha256sum -c SHA256SUMS`.
+2. Write the ISO to a USB stick (all data on the stick is erased), or start
+   it in a virtual machine.
+3. Boot from it. **Secure Boot must be off**: Nuke OS is not signed for
+   Secure Boot yet.
+4. Choose **Try Nuke OS** for the live desktop, or **Install Nuke OS**.
+
+Step-by-step instructions, requirements and troubleshooting:
+[docs/INSTALL.md](docs/INSTALL.md).
+
+**Requirements:** a 64-bit Intel or AMD PC (UEFI or BIOS), 2 GB RAM (4 GB
+recommended), 10 GB disk. Apple Silicon Macs (M1 and later) and other ARM
+machines are not supported.
+
+## Build it yourself
+
+The build runs in an isolated virtual machine (Lima) on an Apple Silicon Mac
+and never touches the host's disks. A complete build from a clean checkout is
+one command:
 
 ```bash
 brew install lima qemu
@@ -31,83 +86,27 @@ brew install lima qemu
 make all
 ```
 
-`make all` creates the isolated build VM, checks it, downloads and verifies
-the sources, builds the toolchain, base system, kernel and ISO, then boot-tests
-the ISO in QEMU. Every stage can be run on its own and is resumable:
-
-```bash
-make status
-```
-
-| Target | What it does |
-|---|---|
-| `make vm` / `make check` | create/provision the Lima build VM, verify LFS host requirements |
-| `make download` / `make verify` | fetch and checksum-verify all sources |
-| `make toolchain` | LFS ch. 5–6: x86_64 cross toolchain and temporary tools |
-| `make base` | LFS ch. 7–8 + Nuke extras (PAM, sudo, nftables, ISO tools) |
-| `make xcc` / `make xcc-check` | native-speed compiler for the chroot; prove its output is identical |
-| `make desktop` | 0.2 desktop stage: BLFS batches in `build/scripts/blfs/` (`BATCH="10 20"` for some) |
-| `make kernel` | Linux 6.18 LTS, hardened config, signed modules |
-| `make configure` | strip, clean up, system configuration, security baseline |
-| `make iso` | `build/output/NukeOS-x86_64.iso` + SBOM, manifests, checksums |
-| `make test` | QEMU boot tests: BIOS/UEFI × CD/USB, plus Recovery Mode |
-| `make test-desktop` | QEMU graphical session tests with screenshots (VGA/virtio, Safe Graphics) |
-| `make security` | static security checks of the built system |
-
-## Try the ISO in a virtual machine
-
-UEFI (recommended), with QEMU on macOS:
-
-```bash
-cp "$(brew --prefix qemu)/share/qemu/edk2-i386-vars.fd" /tmp/nukeos-vars.fd
-```
-
-```bash
-qemu-system-x86_64 -machine q35 -cpu max -smp 2 -m 2048 -drive if=pflash,format=raw,readonly=on,file="$(brew --prefix qemu)/share/qemu/edk2-x86_64-code.fd" -drive if=pflash,format=raw,file=/tmp/nukeos-vars.fd -cdrom build/output/NukeOS-x86_64.iso -nic user,model=e1000
-```
-
-Legacy BIOS:
-
-```bash
-qemu-system-x86_64 -machine pc -cpu max -smp 2 -m 2048 -cdrom build/output/NukeOS-x86_64.iso -nic user,model=e1000
-```
-
-On an x86_64 Linux host, add `-enable-kvm -cpu host` for full speed. The ISO
-also works in VirtualBox, VMware or GNOME Boxes (UEFI or BIOS, Secure Boot
-off). Choose **Try Nuke OS**. The live user `nuke` is logged in
-automatically, and `sudo` works without a password in the live session. See
-[docs/LIVE.md](docs/LIVE.md).
-
-To write a USB stick, use any raw image writer (the ISO is hybrid). **Check
-the target device carefully: this erases it.** Physical hardware is not yet
-tested (KNOWN_ISSUES NUKE-010).
-
-## Layout
-
-```
-build/scripts/   stage scripts (host/ = build VM, lfs/ = LFS chapters, nuke/ = Nuke stages)
-build/{cache,logs,checkpoints,output}/   generated (not in git)
-configuration/rootfs/   files installed verbatim into the system (overlay)
-security/        firewall rules, sysctl hardening, (later) AppArmor profiles
-kernel/config/   kernel fragment, required-option list, resolved configs
-packages/        source manifest, checksum pins, licenses, per-package file manifests
-branding/        boot menu, console banner (logos/wallpapers from 0.2)
-tests/           QEMU boot tests, security checks, diagnostics, results
-tools/           Lima VM config, status/report generators, book extractors
-docs/            building, live usage, privacy
-desktop/, applications/, repository/   reserved for 0.2+ (empty, see ROADMAP.md)
-```
+See [docs/BUILDING.md](docs/BUILDING.md) for requirements, the stages, and
+how each one is checkpointed and verified.
 
 ## Documentation
 
-[ARCHITECTURE.md](ARCHITECTURE.md) · [SECURITY.md](SECURITY.md) ·
-[BUILD_STATUS.md](BUILD_STATUS.md) · [ROADMAP.md](ROADMAP.md) ·
-[KNOWN_ISSUES.md](KNOWN_ISSUES.md) · [CHANGELOG.md](CHANGELOG.md) ·
-[docs/BUILDING.md](docs/BUILDING.md) · [docs/LIVE.md](docs/LIVE.md) ·
-[docs/PRIVACY.md](docs/PRIVACY.md) · [LICENSES/](LICENSES/README.md)
+| | |
+|---|---|
+| [docs/INSTALL.md](docs/INSTALL.md) | installing on a PC or in a VM |
+| [docs/LIVE.md](docs/LIVE.md) | the live system |
+| [KNOWN_ISSUES.md](KNOWN_ISSUES.md) | every known limitation |
+| [BUILD_STATUS.md](BUILD_STATUS.md) | what is built and tested, with evidence |
+| [ROADMAP.md](ROADMAP.md) | milestones and what comes next |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | how the build and the system fit together |
+| [SECURITY.md](SECURITY.md) | security baseline and reporting vulnerabilities |
+| [docs/PRIVACY.md](docs/PRIVACY.md) | what the system does and does not send |
+| [CHANGELOG.md](CHANGELOG.md) | changes per release |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | reporting bugs and contributing |
 
 ## License
 
-Nuke OS build scripts, configuration and documentation: MIT (see
-[LICENSES/README.md](LICENSES/README.md)). Each packaged program keeps its
-own upstream license, listed in `build/output/SBOM.json`.
+The Nuke OS build system, configuration, artwork and documentation are MIT
+licensed ([LICENSE](LICENSE)). Each program in the image keeps its upstream
+license; see [LICENSES/README.md](LICENSES/README.md) and the SBOM published
+with each release.

@@ -1,0 +1,23 @@
+#!/bin/bash
+# nuke-install-verify — run by the installer inside the new system after the
+# boot loader step (Calamares shellprocess@nukeverify). The boot loader step
+# runs grub-install with --force, which can "succeed" without leaving a
+# bootable disk; this check turns that into a failed installation with a
+# message instead of an "All done" on a disk that cannot start.
+set -u
+fail() { echo "nuke-install-verify: $*"; exit 1; }
+[[ -s /boot/grub/grub.cfg ]] || fail "the GRUB menu (/boot/grub/grub.cfg) was not written"
+grep -q 'vmlinuz-' /boot/grub/grub.cfg || fail "the GRUB menu has no Nuke OS entry"
+if [[ -d /sys/firmware/efi ]]; then
+  [[ -f /boot/efi/EFI/nukeos/grubx64.efi ]] || fail "GRUB is missing from the EFI system partition"
+else
+  root=$(findmnt -no SOURCE /)
+  disk=/dev/$(lsblk -no PKNAME "$root" | head -1)
+  [[ -b $disk ]] || fail "cannot find the disk that holds $root"
+  head -c 440 "$disk" | grep -qa GRUB || fail "GRUB is not in the boot sector of $disk"
+  if [[ $(blkid -p -s PTTYPE -o value "$disk") == gpt ]]; then
+    lsblk -lno PARTTYPE "$disk" | grep -qi 21686148-6449-6e6f-744e-656564454649 ||
+      fail "$disk uses GPT on a BIOS computer but has no BIOS-boot partition; GRUB cannot start from it"
+  fi
+fi
+echo "nuke-install-verify: boot loader in place"

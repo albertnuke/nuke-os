@@ -28,3 +28,13 @@ User=nuke
 Session=lxqt-wayland.desktop
 SDDM
 fi
+
+# "Install Nuke OS" on the live user's desktop: a link to the system's menu
+# entry. pcmanfm-qt treats desktop launchers as untrusted until marked; the
+# installer's autostart entry marks this one (gvfs metadata) when the session
+# starts.
+if [ -f /usr/share/applications/nuke-installer.desktop ]; then
+  install -d -o nuke -g nuke -m 0700 /home/nuke/Desktop
+  ln -sfn /usr/share/applications/nuke-installer.desktop /home/nuke/Desktop/nuke-installer.desktop
+  chown -h nuke:nuke /home/nuke/Desktop/nuke-installer.desktop
+fi

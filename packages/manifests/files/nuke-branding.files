@@ -8,6 +8,7 @@
 /etc/xdg/pcmanfm-qt/lxqt/settings.conf
 /etc/xdg/qterminal.org/qterminal.ini
 /usr/bin/neofetch
+/usr/lib/nukeos/nuke-svg2png
 /usr/share/Kvantum/KvNuke/KvNuke.kvconfig
 /usr/share/Kvantum/KvNuke/KvNuke.svg
 /usr/share/backgrounds/nukeos/nukeos-wallpaper-1920x1080.png

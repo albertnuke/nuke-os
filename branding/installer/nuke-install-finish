@@ -1,0 +1,38 @@
+#!/bin/bash
+# nuke-install-finish — run by the installer inside the newly installed system,
+# before GRUB is installed and configured (Calamares shellprocess@nukepost).
+set -euo pipefail
+kver=$(ls /usr/lib/modules | sort -V | tail -1)
+
+# Initramfs and early CPU microcode. GRUB's grub-mkconfig finds both by name
+# (initrd.img-<version>; microcode.cpio is loaded first automatically).
+nuke-mkinitramfs "$kver" "/boot/initrd.img-$kver"
+nuke-mkmicrocode /boot/microcode.cpio
+
+# GRUB menu theme (the same as on the install medium).
+if [[ -d /usr/share/nukeos/grub-theme ]]; then
+  rm -rf /boot/grub/themes/nuke
+  install -d /boot/grub/themes
+  cp -a /usr/share/nukeos/grub-theme /boot/grub/themes/nuke
+  ver=$(. /etc/os-release && echo "$VERSION")
+  sed -i "s/@VERSION@/$ver/g" /boot/grub/themes/nuke/theme.txt
+fi
+
+# Keyboard layout chosen in the installer -> the Wayland session and the login
+# screen (labwc reads XKB_DEFAULT_* from its environment file).
+kbd=/etc/X11/xorg.conf.d/00-keyboard.conf
+if [[ -f $kbd ]]; then
+  layout=$(sed -n 's/.*"XkbLayout"[[:space:]]*"\([^"]*\)".*/\1/p' "$kbd")
+  variant=$(sed -n 's/.*"XkbVariant"[[:space:]]*"\([^"]*\)".*/\1/p' "$kbd")
+  if [[ -n $layout ]]; then
+    for env in /usr/share/lxqt/wayland/labwc/environment /usr/share/nukeos/sddm-labwc/environment; do
+      [[ -d $(dirname "$env") ]] || continue
+      sed -i '/^XKB_DEFAULT_LAYOUT=/d; /^XKB_DEFAULT_VARIANT=/d' "$env" 2>/dev/null || true
+      { echo "XKB_DEFAULT_LAYOUT=$layout"; [[ -n $variant ]] && echo "XKB_DEFAULT_VARIANT=$variant"; } >> "$env"
+    done
+  fi
+fi
+
+# The installer is not needed on the installed system.
+rm -f /usr/share/applications/nuke-installer.desktop /etc/xdg/autostart/nuke-installer-autostart.desktop
+echo "nuke-install-finish: kernel $kver, initramfs and microcode written"

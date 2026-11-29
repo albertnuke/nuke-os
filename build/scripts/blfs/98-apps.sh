@@ -1,0 +1,220 @@
+#!/bin/bash
+# Desktop stage, batch 98 — applications: Flatpak with Flathub, and the
+# desktop portals Flatpak apps use (file dialogs, opening links). Runs in the
+# chroot.
+#   * BLFS 13.1: GnuPG libraries (gpgme), libseccomp, FUSE 3, bubblewrap,
+#     xdg-dbus-proxy, json-glib, libarchive, libxmlb, libfyaml, AppStream
+#     (with its Qt 6 library, used by Nuke Software), gdk-pixbuf, GStreamer
+#     and its base plugins, xdg-desktop-portal and its LXQt backend;
+#   * upstream releases: OSTree, Flatpak (sha256 published with the release);
+#   * nuke-apps: Flathub preconfigured from a pinned copy of its repository
+#     file (no download), the Nuke Software store and the `nuke` command.
+source "$(dirname "$0")/../lib/common.sh"
+source "$NUKE_SCRIPTS/lib/blfs.sh"
+
+b_libgpg-error() {
+  unpack libgpg-error-1.61.tar.bz2
+  ./configure --prefix=/usr --sysconfdir=/etc --disable-static --disable-doc
+  make
+  make install
+}
+
+b_libassuan() {
+  unpack libassuan-3.0.2.tar.bz2
+  ./configure --prefix=/usr --disable-static --disable-doc
+  make
+  make install
+}
+
+b_gnupg() {
+  # GnuPG itself: gpgme (Flatpak, OSTree) verifies repository signatures, such
+  # as Flathub's, by running gpg.
+  unpack gnupg-2.5.21.tar.bz2
+  mkdir -v nuke-build; cd nuke-build
+  ../configure --prefix=/usr --localstatedir=/var --sysconfdir=/etc --disable-doc
+  make
+  make install
+}
+
+b_gpgme() {
+  unpack gpgme-2.1.2.tar.bz2
+  # (No gpg binary is shipped: Flatpak and OSTree use gpgme's verification
+  # through their own keyrings.)
+  mkdir -v nuke-build; cd nuke-build
+  ../configure --prefix=/usr --disable-static --disable-gpg-test --disable-gpgsm-test
+  make
+  make install
+}
+
+b_libseccomp() {
+  unpack libseccomp-2.6.1.tar.gz
+  autobuild
+  make install
+}
+
+b_fuse3() {
+  unpack fuse-3.18.2.tar.gz
+  # (BLFS: no udev rules or init script from FUSE itself.)
+  sed -i '/^udev/,$ s/^/#/' util/meson.build
+  meson_build -D examples=false -D tests=false
+  ninja install
+  # fusermount3 is setuid root by design (unprivileged FUSE mounts; it is on
+  # the setuid allowlist, SECURITY.md).
+  chmod -v u+s /usr/bin/fusermount3
+}
+
+b_bubblewrap() {
+  unpack bubblewrap-0.11.2.tar.xz
+  # Not setuid: it uses unprivileged user namespaces.
+  meson_build -D man=disabled -D tests=false
+  ninja install
+  [[ ! -u /usr/bin/bwrap ]]
+}
+
+b_libarchive() {
+  unpack libarchive-3.8.9.tar.xz
+  autobuild
+  make install
+  ln -sfv bsdunzip /usr/bin/unzip
+}
+
+b_libfyaml() {
+  unpack libfyaml-0.9.6.tar.gz
+  autobuild --without-libclang
+  make install
+}
+
+b_libxslt() {
+  unpack libxslt-1.1.45.tar.xz
+  autobuild --without-python
+  make install
+}
+
+b_lxml() {
+  unpack lxml-6.1.1.tar.gz
+  pip_install
+}
+
+b_itstool() {
+  # (AppStream translates its metadata with it at build time.)
+  unpack itstool-2.0.7.tar.gz
+  patch -Np1 -i "$(src itstool-2.0.7-lxml-1.patch)"
+  PYTHON=/usr/bin/python3 ./autogen.sh --prefix=/usr
+  make
+  make install
+}
+
+b_appstream() {
+  unpack AppStream-1.1.6.tar.xz
+  # AppStreamQt (Qt 6) is built: Nuke Software reads the Flathub catalogue
+  # through it. No API docs, stemming, GObject introspection or Vala.
+  meson_build -D apidocs=false -D docs=false -D bash-completion=false -D stemming=false \
+    -D gir=false -D vapi=false -D qt=true -D compose=false -D systemd=true -D man=false
+  ninja install
+}
+
+b_gdk-pixbuf() {
+  unpack gdk-pixbuf-2.44.7.tar.xz
+  # PNG and JPEG with gdk-pixbuf's own loaders (the newer glycin loaders need
+  # Rust, which is not built). Flatpak validates application icons with it.
+  meson_build -D png=enabled -D jpeg=enabled -D gif=disabled -D tiff=disabled \
+    -D glycin=disabled -D thumbnailer=disabled -D introspection=disabled -D man=false \
+    -D tests=false -D installed_tests=false -D documentation=false
+  ninja install
+}
+
+b_gstreamer() {
+  unpack gstreamer-1.28.6.tar.xz
+  meson_build -D gst_debug=false -D examples=disabled -D tests=disabled -D doc=disabled \
+    -D introspection=disabled -D benchmarks=disabled -D package-origin="Nuke OS"
+  ninja install
+}
+
+b_gst-plugins-base() {
+  unpack gst-plugins-base-1.28.6.tar.xz
+  meson_build -D examples=disabled -D tests=disabled -D doc=disabled -D introspection=disabled \
+    -D package-origin="Nuke OS" -D gl=disabled
+  ninja install
+}
+
+b_libostree() {
+  unpack libostree-2026.7.tar.xz
+  autobuild --with-curl --without-soup --without-soup3 --with-gpgme --with-libarchive \
+    --with-openssl --without-selinux --without-smack --without-avahi --with-libsystemd \
+    --without-dracut --without-mkinitcpio --disable-man --disable-gtk-doc
+  make install
+}
+
+b_pyparsing() {
+  # (Flatpak's build generates code with it.)
+  unpack pyparsing-3.3.2.tar.gz
+  pip_install
+}
+
+b_flatpak() {
+  unpack flatpak-1.18.6.tar.xz
+  # The sandbox tools are the system's own (bubblewrap, xdg-dbus-proxy).
+  meson_build -D system_bubblewrap=bwrap -D system_dbus_proxy=xdg-dbus-proxy \
+    -D dconf=disabled -D docbook_docs=disabled -D man=disabled -D gtkdoc=disabled -D gir=disabled \
+    -D tests=false -D malcontent=disabled -D selinux_module=disabled -D systemd=enabled \
+    -D wayland_security_context=enabled -D libzstd=enabled -D xauth=enabled
+  ninja install
+  flatpak --version
+}
+
+b_xdg-desktop-portal() {
+  unpack xdg-desktop-portal-1.22.1.tar.xz
+  # No location portal (geoclue): Nuke OS does not look up locations.
+  meson_build -D tests=disabled -D documentation=disabled -D man-pages=disabled -D geoclue=disabled
+  ninja install
+}
+
+b_nuke-apps() {
+  local A=$NUKE_ROOT/applications/software
+  # Flathub, from the pinned repository file (its URL and signing key): the
+  # system-wide remote here; Nuke Software and `nuke` add the same remote to
+  # each user's own installation, where apps install without a password.
+  install -v -Dm644 "$(src flathub.flatpakrepo)" /usr/share/nukeos/flathub.flatpakrepo
+  flatpak remote-add --system --if-not-exists --from flathub /usr/share/nukeos/flathub.flatpakrepo
+  flatpak remotes --system --columns=name,url
+  # Portal choice for the LXQt session (file dialogs etc. from LXQt).
+  [[ -f /usr/share/xdg-desktop-portal/lxqt-portals.conf ]] ||
+    install -v -Dm644 "$A/portals/lxqt-portals.conf" /usr/share/xdg-desktop-portal/lxqt-portals.conf
+  # The `nuke` command and the Nuke Software store.
+  install -v -m755 "$A/nuke" /usr/bin/nuke
+  mkdir -p "$NUKE_STEP_SRC/nuke-software"; cd "$NUKE_STEP_SRC/nuke-software"
+  cmake "$A" -G Ninja -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=None
+  ninja
+  ninja install
+  [[ -x /usr/bin/nuke-software ]]
+}
+
+step blfs.libgpg-error          b_libgpg-error          /usr/lib/libgpg-error.so
+step blfs.libassuan             b_libassuan             /usr/lib/libassuan.so
+step blfs.libgcrypt             "eval unpack libgcrypt-1.12.2.tar.bz2 && autobuild && make install" /usr/lib/libgcrypt.so
+step blfs.libksba               "eval unpack libksba-1.8.0.tar.bz2 && autobuild && make install" /usr/lib/libksba.so
+step blfs.npth                  "eval unpack npth-1.8.tar.bz2 && autobuild && make install" /usr/lib/libnpth.so
+step blfs.gnupg                 b_gnupg                 /usr/bin/gpg
+step blfs.gpgme                 b_gpgme                 /usr/lib/libgpgme.so
+step blfs.libseccomp            b_libseccomp            /usr/lib/libseccomp.so
+step blfs.fuse3                 b_fuse3                 /usr/lib/libfuse3.so /usr/bin/fusermount3
+step blfs.bubblewrap            b_bubblewrap            /usr/bin/bwrap
+step blfs.xdg-dbus-proxy        "mb xdg-dbus-proxy-0.1.8.tar.xz -D man=disabled" /usr/bin/xdg-dbus-proxy
+step blfs.json-glib             "mb json-glib-1.10.8.tar.xz -D introspection=disabled -D documentation=disabled -D man=false -D tests=false" /usr/lib/libjson-glib-1.0.so
+step blfs.libarchive            b_libarchive            /usr/lib/libarchive.so
+step blfs.libxmlb               "mb libxmlb-0.3.29.tar.xz -D gtkdoc=false -D introspection=false -D tests=false" /usr/lib/libxmlb.so
+step blfs.libfyaml              b_libfyaml              /usr/lib/libfyaml.so
+step blfs.libxslt               b_libxslt               /usr/lib/libxslt.so
+step blfs.lxml                  b_lxml
+step blfs.itstool               b_itstool               /usr/bin/itstool
+step blfs.appstream             b_appstream             /usr/lib/libappstream.so /usr/lib/libAppStreamQt.so
+step blfs.gdk-pixbuf            b_gdk-pixbuf            /usr/lib/libgdk_pixbuf-2.0.so
+step blfs.gstreamer             b_gstreamer             /usr/lib/libgstreamer-1.0.so
+step blfs.gst-plugins-base      b_gst-plugins-base      /usr/lib/libgstpbutils-1.0.so
+step blfs.libostree             b_libostree             /usr/lib/libostree-1.so
+step blfs.pyparsing             b_pyparsing
+step blfs.flatpak               b_flatpak               /usr/bin/flatpak
+step blfs.xdg-desktop-portal    b_xdg-desktop-portal    /usr/libexec/xdg-desktop-portal
+step blfs.xdg-desktop-portal-lxqt "cm xdg-desktop-portal-lxqt-1.4.0.tar.xz" /usr/libexec/xdg-desktop-portal-lxqt
+step blfs.nuke-apps             b_nuke-apps             /usr/bin/nuke /usr/bin/nuke-software
+log "batch 98 (applications) complete"

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Install Nuke OS
+GenericName=System installer
+Comment=Install Nuke OS on this computer's disk
+Exec=nuke-installer
+Icon=nukeos
+Terminal=false
+Categories=System;

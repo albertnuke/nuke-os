@@ -82,6 +82,30 @@ def light_fraction(rgb):
     return light / n
 
 
+def host_dns():
+    """A DNS server of the build machine that answers, or None. QEMU's user
+    network forwards the guest's DNS only to the host's *first* resolver; when
+    that one is dead (as on the Mac this project is built on), the test points
+    the VM at a working one instead (test VM only; the OS is unchanged)."""
+    import socket
+    q = bytes.fromhex('4e4b01000001000000000000') + b'\x07flathub\x03org\x00\x00\x01\x00\x01'
+    try:
+        servers = [l.split()[1] for l in open('/etc/resolv.conf') if l.startswith('nameserver')]
+    except OSError:
+        servers = []
+    for ip in servers + ['1.1.1.1', '8.8.8.8']:
+        if ':' in ip:
+            continue
+        try:
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.settimeout(2)
+            s.sendto(q, (ip, 53))
+            if s.recv(512)[:2] == q[:2]:
+                return ip
+        except OSError:
+            pass
+    return None
+
+
 def read_ppm(path):
     data = open(path, 'rb').read()
     m = re.match(rb'P6\s+(\d+)\s+(\d+)\s+(\d+)\s', data)
@@ -139,6 +163,10 @@ def main():
                '-device', 'qemu-xhci', '-device', 'usb-tablet', '-device', 'usb-kbd',
                '-drive', f'file={iso},media=cdrom,readonly=on', '-boot', 'd']
         cmd += ['-vga', 'std'] if gpu == 'std' else ['-vga', 'none', '-device', 'virtio-vga']
+        # A blank 64 MiB USB stick (a file in the temporary directory).
+        usb = os.path.join(tmp, 'usb.img')
+        subprocess.run(['qemu-img', 'create', '-q', '-f', 'raw', usb, '64M'], check=True)
+        cmd += ['-drive', f'file={usb},if=none,id=usbstick,format=raw', '-device', 'usb-storage,drive=usbstick']
         if uefi:
             share = bt.qemu_share(); vars_fd = os.path.join(tmp, 'vars.fd')
             shutil.copy(os.path.join(share, 'edk2-i386-vars.fd'), vars_fd)
@@ -275,7 +303,8 @@ def main():
                    and 'theme=KvNuke' in out and 'Adwaita' in out and '<name>Nuke</name>' in out)
                 ok('nuke_fonts', re.search(r'^Inter', out, re.M) and re.search(r'^JetBrainsMono', out, re.M))
             # Stability: compressed swap in RAM, the userspace OOM killer.
-            out = probe('memory_safety', 'swapon --show=NAME,SIZE --noheadings; systemctl is-active systemd-oomd nuke-zram')
+            out = probe('memory_safety', 'swapon --show=NAME,SIZE --noheadings; systemctl is-active systemd-oomd nuke-zram; '
+                        'sudo journalctl -b -u nuke-zram -o cat --no-pager | tail -6 | sed "s/^/zram-log: /"')
             ok('zram_swap', re.search(r'^/dev/zram\d', out, re.M))
             ok('oomd_active', len(re.findall(r'^active$', out, re.M)) == 2)
             # Hardware support: the broad kernel, PCI/USB tools, VA-API drivers,
@@ -352,6 +381,66 @@ def main():
                 time.sleep(3)
                 shot(6, 'unlocked')
                 ok('desktop_after_unlock', brand_stats(shots['unlocked']['_rgb'])[0] > 0.6)
+
+                # Applications: Flathub preconfigured, the nuke command, the
+                # Nuke Software store. (QEMU's user network reaches the internet:
+                # the catalogue download and search are recorded, not required.)
+                if 'YES' in probe('store_installed', 'command -v nuke-software >/dev/null && echo YES'):
+                    dns = host_dns()
+                    res['test_dns'] = dns
+                    if dns:
+                        out = probe('dns', f'sudo resolvectl dns $(ip route | awk "/^default/{{print \\$5; exit}}") {dns}; '
+                                    'getent hosts dl.flathub.org | head -1', 60)
+                        ok('dns_lookup', re.search(r'^[0-9a-f:.]+\s', out, re.M))
+                    out = probe('apps', 'flatpak remotes --system --columns=name; nuke help | head -1; '
+                                f'(setsid {SESSION_ENV} nuke-software >/tmp/nuke-software.log 2>&1 &); '
+                                'for i in $(seq 30); do pgrep -u nuke -x nuke-software >/dev/null && break; sleep 2; done; sleep 90; '
+                                'pgrep -u nuke -x nuke-software >/dev/null && echo STORE-RUNNING || tail -5 /tmp/nuke-software.log; '
+                                'flatpak remotes --user --columns=name | sed "s/^/user-remote: /"; '
+                                'ls ~/.local/share/flatpak/appstream/flathub/x86_64/active/ 2>/dev/null | grep -c appstream', 240)
+                    ok('flathub_configured', re.search(r'^flathub$', out, re.M))
+                    ok('nuke_command', 'applications on Nuke OS' in out)
+                    ok('store_running', 'STORE-RUNNING' in out)
+                    res['apps'] = {'user_remote': 'user-remote: flathub' in out,
+                                   'catalogue_downloaded': bool(re.search(r'^[1-9]$', out, re.M))}
+                    if dns:      # internet reachable: the catalogue must download
+                        ok('store_catalogue', res['apps']['catalogue_downloaded'])
+                    shot(7, 'store')
+                    navy, cyan = brand_stats(shots['store']['_rgb'])
+                    res['brand'].update(store_navy_fraction=round(navy, 3), store_cyan_fraction=round(cyan, 4))
+                    ok('store_drawn', navy > 0.5 and shots['store']['_rgb'] != shots['unlocked']['_rgb'])
+                    out = probe('nuke_search', 'timeout 120 nuke search firefox 2>&1 | head -3', 180)
+                    res['apps']['search_finds_firefox'] = 'org.mozilla.firefox' in out
+                    if dns:
+                        ok('nuke_search', res['apps']['search_finds_firefox'])
+                    probe('store_close', 'pkill -u nuke -x nuke-software; echo closed', 30)
+
+                # File manager services: trusted installer icon (gvfs metadata),
+                # the Trash (gvfs), disks seen by udisks2 (USB drives mount
+                # through it).
+                if 'YES' in probe('gvfs_installed', 'test -x /usr/libexec/gvfsd && echo YES'):
+                    out = probe('files', f'{SESSION_ENV} gio info -a metadata::trust ~/Desktop/nuke-installer.desktop 2>&1 | grep -c "metadata::trust: true"; '
+                                f'echo test > ~/trash-test.txt; {SESSION_ENV} gio trash ~/trash-test.txt && ls ~/.local/share/Trash/files/ | grep -c trash-test; '
+                                'udisksctl status 2>&1 | tail -n +3 | head -4; systemctl is-active udisks2', 120)
+                    lines = out.splitlines()
+                    ok('installer_icon_trusted', lines[:1] == ['1'])
+                    ok('trash_works', len(lines) > 1 and lines[1] == '1')
+                    ok('udisks2_sees_disks', 'QEMU' in out and re.search(r'^active$', out, re.M))
+                    # The USB stick: partitioned and formatted (FAT32, like a stick
+                    # from a shop) here as root, then mounted, written
+                    # and unmounted as the desktop user through udisks2, as the file
+                    # manager does (from the user's session manager, so polkit sees
+                    # the active graphical session).
+                    out = probe('usb_stick', 'd=$(lsblk -dnpo NAME,TRAN | awk \'$2=="usb"{print $1; exit}\'); echo "disk=$d"; '
+                                'echo ",,c" | sudo sfdisk -q "$d" && sudo udevadm settle && d=${d}1 && echo "dev=$d" && '
+                                'sudo mkfs.fat -F 32 -n NUKEUSB "$d" >/dev/null && sudo udevadm trigger --action=change "$d" && sudo udevadm settle; '
+                                'for i in $(seq 40); do udisksctl info -b "$d" | grep -q "IdUsage: *filesystem" && break; sleep 0.5; done; '
+                                f'{SESSION_ENV} systemd-run --user --wait --pipe --quiet udisksctl mount -b "$d" 2>&1; '
+                                'm=$(findmnt -no TARGET "$d"); echo "mounted=$m"; echo hello > "$m/nuke.txt" && echo WRITE-OK; '
+                                f'{SESSION_ENV} systemd-run --user --wait --pipe --quiet udisksctl unmount -b "$d" 2>&1; '
+                                'findmnt -no TARGET "$d" >/dev/null || echo UNMOUNTED', 120)
+                    ok('usb_stick_mounts_as_user', re.search(r'mounted=/run/media/nuke/NUKEUSB', out) and 'WRITE-OK' in out)
+                    ok('usb_stick_unmounts', 'UNMOUNTED' in out)
             if 'plymouthd' in have and sddm:
                 # The boot splash, on demand: free the display, run Plymouth with the
                 # Nuke theme exactly as at boot, take a screenshot, quit.

@@ -8,20 +8,21 @@ Status words: **planned** · **in progress** · **implemented** (code/config wri
 **failed** · **blocked** · **deferred**. Something is never marked complete just
 because its source files exist.
 
-_Last updated: 2026-11-29 (session 2: native compiler, desktop stage, LXQt desktop with SDDM, audio, networking, Bluetooth, firmware, Nuke branding, broad hardware support, lock screen, darker modern theme, memory safety)._
+_Last updated: 2026-11-29 (session 2: native compiler, desktop stage, LXQt desktop with SDDM, audio, networking, Bluetooth, firmware, Nuke branding, broad hardware support, lock screen, darker modern theme, memory safety, installer, applications, storage services)._
 
 ## Milestone 0.2 Alpha — in progress
 
 **Current artifact:** `build/output/NukeOS-x86_64.iso`, "0.2 Alpha (development)",
-1,515 MiB (1,588,320,256 bytes), SHA-256
-`997623345e7a77a62e03bb50fff1dfccf80c9e4e17b69c191e382ba4f21994ae`.
+1,555 MiB (1,630,928,896 bytes), checksum in `build/output/SHA256SUMS`.
 It boots through the Nuke GRUB menu and Plymouth splash to SDDM (live
-autologin) and into an LXQt 2.4 desktop on labwc/Wayland with the Nuke theme
-(Kvantum KvNuke, Papirus-Dark, Inter), PipeWire sound, NetworkManager, a lock
-screen, zram swap and systemd-oomd, on a kernel with 6,352 driver modules.
-Exit criteria 2–5 are met in QEMU; a clean-checkout `make all` for 0.2 and any
-real-hardware testing are still open (see [ROADMAP.md](ROADMAP.md) and
-KNOWN_ISSUES NUKE-020).
+autologin) and into an LXQt 2.4 desktop on labwc/Wayland with the Nuke theme,
+PipeWire sound, NetworkManager, a lock screen, zram swap and systemd-oomd, on a
+kernel with 6,352 driver modules. It **installs**: the Nuke Installer
+(Calamares) puts it on a disk (UEFI/GPT and BIOS/MBR), and the installed system
+boots to a graphical login. Applications come from Flathub through Nuke
+Software or `nuke`. Exit criteria 2–5 of 0.2 are met in QEMU; the clean-checkout
+`make all` for this state and any real-hardware testing are open (see
+[ROADMAP.md](ROADMAP.md) and KNOWN_ISSUES NUKE-020/022/023/024).
 
 | Component | Status | Evidence |
 |---|---|---|
@@ -40,14 +41,19 @@ KNOWN_ISSUES NUKE-020).
 | Desktop batch 93, firmware: linux-firmware 20261124 (zstd, pruned), Intel CPU microcode 20261110, Intel Sound Open Firmware 2026.09.2 | compiled | linux-firmware signature verified; early microcode image built (Intel + AMD, 19 MB) and loaded by GRUB in all boot tests; applying an update needs a real CPU |
 | Desktop batch 94, hardware support (lspci/lsusb, Intel VA-API media driver and legacy driver, gmmlib, libwacom; Mesa rebuilt with VA-API) | **tested** (installed) | `lspci`/`lsusb` list the VM's devices; VA-API drivers present for Intel, AMD, nouveau, virtio; video decoding itself needs real hardware |
 | Desktop batch 96, lock screen (swaylock 1.8.6 + Nuke clock patch, swayidle 1.9.1, nuke-lock) | **tested** | without a password: refuses to lock; with one: logind lock engages it, a wrong password keeps it locked, the right one unlocks |
+| Desktop batch 97, installer (Calamares 3.4.3 + a Nuke patch, kpmcore 26.08, KF6 parts, disk tools, os-prober, brightnessctl) | **tested** | `make test-install`, below |
+| Desktop batch 98, applications (Flatpak 1.18.6, OSTree, GnuPG, AppStream+Qt, portals, Nuke Software, `nuke`) | **tested** | Flathub configured; the store opens in the theme; the Flathub catalogue downloads and its signature verifies; `nuke search firefox` finds Firefox |
+| Desktop batch 99, storage (udisks2, libblockdev, cryptsetup, device-mapper, gvfs local backends) | **tested** | a virtual USB stick (FAT32) mounts as the desktop user, takes a file and unmounts; the Trash works; the installer icon is trusted |
+| Installation, UEFI (NVMe disk, GPT) | **tested — PASS** | 29/29: installer runs from the live desktop; GPT with a 512 MiB EFI partition and ext4; GRUB in `EFI/nukeos` and the fallback `EFI/BOOT`; boot entry registered; installed system boots to a login prompt in 24 s; the installer-made user logs in (serial and graphical), is in wheel, sudo asks for the password, root locked, firewall, zram, no failed units, LXQt session with the idle lock |
+| Installation, BIOS (SATA disk, MBR) | **tested — PASS** | 27/27, as above without the EFI checks |
 | Kernel: Arch `linux-lts` 6.18.65 configuration as the base + Nuke fragment, 2 amdgpu fixes | **tested** (boots) | 6,352 modules (was 321); all boot and desktop tests pass; built in 11 min |
 | Desktop batch 95, look (Plymouth, fastfetch, Kvantum, Inter, JetBrains Mono, Papirus, Nuke artwork and themes) | **tested** | GRUB theme, boot splash, wallpaper, login and lock screens checked on screen; a QTerminal window started as from the desktop is dark (97 % brand navy, 0.1 % light pixels); `fc-match` gives Inter / JetBrains Mono; `fastfetch` reports "Nuke OS" |
-| LXQt session, standard VGA (BIOS) | **tested — PASS** | 41/41: GRUB theme; SDDM active; LXQt session, panel, pcmanfm-qt desktop with the Nuke wallpaper; QTerminal window in the dark theme; X11 client via XWayland; context menu; PipeWire; NetworkManager; Bluetooth enabled; fastfetch; theme, icons, style, fonts; zram swap and systemd-oomd active; >5,000 kernel modules, lspci/lsusb, VA-API drivers; lock screen (5 checks); boot splash; login screen; no failed units; **no error-level messages in the boot log**; 533 MiB in use |
-| LXQt session, virtio-gpu (UEFI) | **tested — PASS** | 41/41; 583 MiB |
-| Safe Graphics Mode, BIOS and UEFI (`nomodeset`, firmware framebuffer) | **tested — PASS** | 41/41 each; 541 / 538 MiB |
+| LXQt session, standard VGA (BIOS) | **tested — PASS** | 53/53: GRUB theme; SDDM active; LXQt session, panel, pcmanfm-qt desktop with the Nuke wallpaper; QTerminal window in the dark theme; X11 client via XWayland; context menu; PipeWire; NetworkManager; Bluetooth enabled; fastfetch; theme, icons, style, fonts; zram swap and systemd-oomd active; >5,000 kernel modules, lspci/lsusb, VA-API drivers; lock screen (5 checks); app store, Flathub catalogue and search; trash, trusted launcher, USB stick mount/unmount; boot splash; login screen; no failed units; **no error-level messages in the boot log**; 533 MiB in use |
+| LXQt session, virtio-gpu (UEFI) | **tested — PASS** | 53/53 |
+| Safe Graphics Mode, BIOS and UEFI (`nomodeset`, firmware framebuffer) | **tested — PASS** | 53/53 each |
 | 0.1 boot matrix on the 0.2 ISO (BIOS/UEFI × CD/USB, Recovery) | **tested — PASS** | 5/5 |
 | `make security` on the 0.2 system | **tested — PASS** | 23/23 (polkit's setuid helper allowlisted, `pkexec` without setuid) |
-| SBOM / package manifests | compiled | 304 components, all with a declared license; 293 packages, 230,431 files (Papirus alone is ~88,000) |
+| SBOM / package manifests | compiled | 360 components, all with a declared license; 347 packages, 235,589 files (Papirus alone is ~88,000) |
 
 Screenshots: `tests/results/desktop-*-{0a-grub,1-idle,2-menu,3-terminal,4-greeter,8-splash}.png`.
 The desktop and login-screen checks require the wallpaper's brand navy over
@@ -217,5 +223,32 @@ dependency closure is in `packages/manifests/desktop-0.2-required.tsv`.
   test's empty-output probe waited out its timeout; the test launched apps
   without the session environment (so screenshots showed unthemed apps).
 - Result: 4 desktop runs × 41/41, boot matrix 5/5, `make security` 23/23.
-- Next: a clean-checkout `make all` for 0.2; real-hardware testing; then 0.3
-  (installer).
+- Round 4 (user request: installable on an Intel/AMD laptop, a package
+  installer, ready to publish on GitHub, ISO under 2 GB):
+  - the Nuke Installer (Calamares 3.4.3, signature checked) with the Nuke
+    theme, a patch for its partition legend on dark themes, and Nuke OS
+    finishing steps (initramfs, microcode, GRUB theme, keyboard layout, and
+    the boot-loader check below);
+  - Flatpak + Flathub (preconfigured from a pinned repository file), portals,
+    Nuke Software (a Qt store written for Nuke OS) and the `nuke` command;
+  - udisks2 and gvfs (local backends) for USB drives, trash and trusted
+    launchers; brightness keys through brightnessctl/logind;
+  - `make test-install`: the real installer, driven by keyboard over QMP,
+    onto a blank virtual disk; then the installed system is booted and used.
+  Found and fixed by the new tests:
+  - the installer had no `mount.conf`, so its finishing steps ran without
+    /proc and /dev and the installation failed;
+  - a fresh install's login screen preselected the bare labwc session (black
+    screen after login); only LXQt on Wayland is offered now;
+  - BIOS installs used GPT without a BIOS-boot partition: GRUB could not
+    embed, yet Calamares (grub-install --force) reported success. BIOS
+    installs now use MBR, and a final check (`nuke-install-verify`) fails
+    the installation if the disk cannot start;
+  - the zram service could lose a race with udev at boot (retries now);
+  - test infrastructure: sudo's OSC session markers broke the serial probe
+    parser; the build Mac's first DNS server does not answer, which QEMU's
+    DNS forwarder relies on (the tests now point the VM at a working one).
+- Result: 4 desktop runs × 53/53, install UEFI 29/29 and BIOS 27/27, boot
+  matrix 5/5, `make security` 23/23. ISO 1.56 GB.
+- Next: the clean-checkout `make all` for this state; real-hardware testing;
+  disk encryption in the installer; the native package manager (0.4).

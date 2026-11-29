@@ -1,0 +1,134 @@
+#!/bin/bash
+# nuke — install and manage applications on Nuke OS.
+#
+# Applications come from Flathub as Flatpaks and are installed for the current
+# user (no administrator password needed). Run `nuke help` for the commands.
+# Nuke Software is the graphical front end for the same thing.
+set -uo pipefail
+FLATHUB_FILE=/usr/share/nukeos/flathub.flatpakrepo
+SCOPE=--user
+
+c_bold=$'\e[1m' c_cyan=$'\e[36m' c_dim=$'\e[2m' c_red=$'\e[31m' c_off=$'\e[0m'
+[[ -t 1 ]] || { c_bold='' c_cyan='' c_dim='' c_red='' c_off=''; }
+
+die() { echo "${c_red}nuke:${c_off} $*" >&2; exit 1; }
+note() { echo "${c_cyan}::${c_off} $*"; }
+
+usage() {
+  cat <<EOF
+${c_bold}nuke${c_off} — applications on Nuke OS (Flatpaks from Flathub, installed for you)
+
+  nuke search TERM          find applications
+  nuke install APP...       install (an app ID such as org.mozilla.firefox, or a name)
+  nuke remove APP...        uninstall
+  nuke update               update all installed applications
+  nuke list                 installed applications
+  nuke info APP             details about an application
+  nuke run APP              start an application
+  nuke clean                remove runtimes no application needs any more
+  nuke version              the Nuke OS version
+
+Options: --system  install for all users of this computer (asks for an
+administrator password); the default is your own account.
+
+Examples:  nuke install firefox     nuke search "photo editor"     nuke update
+EOF
+}
+
+# Flathub for this scope, from the copy shipped with Nuke OS (no download).
+ensure_flathub() {
+  if ! flatpak remotes $SCOPE --columns=name 2>/dev/null | grep -qx flathub; then
+    note "Adding Flathub (${SCOPE#--} installation)"
+    flatpak remote-add $SCOPE --if-not-exists --from flathub "$FLATHUB_FILE" || die "could not add Flathub"
+  fi
+}
+
+# Refresh the application catalogue when it is older than a day.
+refresh_catalogue() {
+  local dir
+  if [[ $SCOPE == --user ]]; then dir=${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/appstream/flathub
+  else dir=/var/lib/flatpak/appstream/flathub; fi
+  if [[ ! -d $dir ]] || [[ -n $(find "$dir" -maxdepth 0 -mmin +1440 2>/dev/null) ]]; then
+    note "Updating the application catalogue"
+    flatpak update $SCOPE --appstream flathub >/dev/null 2>&1 || true
+  fi
+}
+
+# resolve NAME -> application ID (exact ID, or a unique/exact name match).
+resolve() {
+  local q=$1 rows exact
+  if [[ $q =~ ^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+){2,}$ ]]; then echo "$q"; return 0; fi
+  rows=$(flatpak search $SCOPE --columns=application,name "$q" 2>/dev/null | grep -v '^No matches')
+  [[ -n $rows ]] || { echo "${c_red}nuke:${c_off} no application matches \"$q\"" >&2; return 1; }
+  exact=$(awk -F'\t' -v q="${q,,}" 'tolower($2) == q {print $1; exit}' <<< "$rows")
+  if [[ -n $exact ]]; then echo "$exact"; return 0; fi
+  if [[ $(wc -l <<< "$rows") -eq 1 ]]; then cut -f1 <<< "$rows"; return 0; fi
+  echo "${c_red}nuke:${c_off} \"$q\" matches several applications; use one of these IDs:" >&2
+  awk -F'\t' '{printf "  %-45s %s\n", $1, $2}' <<< "$rows" | head -15 >&2
+  return 1
+}
+
+args=()
+for a in "$@"; do
+  case $a in
+    --system) SCOPE=--system ;;
+    --user) SCOPE=--user ;;
+    *) args+=("$a") ;;
+  esac
+done
+set -- "${args[@]+"${args[@]}"}"
+cmd=${1:-help}; shift || true
+
+command -v flatpak >/dev/null || die "Flatpak is not installed"
+case $cmd in
+  search|s)
+    [[ $# -gt 0 ]] || die "search what? (nuke search TERM)"
+    ensure_flathub; refresh_catalogue
+    flatpak search $SCOPE --columns=name,application,version,description "$*"
+    ;;
+  install|i|add)
+    [[ $# -gt 0 ]] || die "install what? (nuke install APP)"
+    ensure_flathub; refresh_catalogue
+    ids=()
+    for a in "$@"; do id=$(resolve "$a") || exit 1; ids+=("$id"); done
+    note "Installing ${ids[*]}"
+    flatpak install $SCOPE -y --noninteractive flathub "${ids[@]}"
+    ;;
+  remove|uninstall|rm)
+    [[ $# -gt 0 ]] || die "remove what? (nuke remove APP)"
+    ids=()
+    for a in "$@"; do
+      id=$(flatpak list $SCOPE --app --columns=application,name | awk -F'\t' -v q="${a,,}" 'tolower($1)==q || tolower($2)==q {print $1; exit}')
+      [[ -n $id ]] || die "\"$a\" is not installed"
+      ids+=("$id")
+    done
+    flatpak uninstall $SCOPE -y --noninteractive "${ids[@]}"
+    ;;
+  update|up|upgrade)
+    ensure_flathub
+    flatpak update $SCOPE -y --noninteractive
+    ;;
+  list|ls)
+    flatpak list $SCOPE --app --columns=name,application,version
+    ;;
+  info)
+    [[ $# -gt 0 ]] || die "info about what? (nuke info APP)"
+    ensure_flathub; refresh_catalogue
+    id=$(resolve "$1") || exit 1
+    flatpak info $SCOPE "$id" 2>/dev/null || flatpak remote-info $SCOPE flathub "$id"
+    ;;
+  run)
+    [[ $# -gt 0 ]] || die "run what? (nuke run APP)"
+    id=$(flatpak list --app --columns=application,name | awk -F'\t' -v q="${1,,}" 'tolower($1)==q || tolower($2)==q {print $1; exit}')
+    [[ -n $id ]] || die "\"$1\" is not installed"
+    shift; exec flatpak run "$id" "$@"
+    ;;
+  clean)
+    flatpak uninstall $SCOPE --unused -y --noninteractive
+    ;;
+  version|--version|-V)
+    . /etc/os-release && echo "$PRETTY_NAME"
+    ;;
+  help|-h|--help) usage ;;
+  *) usage >&2; exit 2 ;;
+esac

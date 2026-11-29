@@ -147,13 +147,15 @@ b_fastfetch() {
 
 # ---------------------------------------------------------------------------
 # Nuke OS branding. Artwork sources: branding/artwork/*.svg (original, MIT),
-# rendered with nuke-svg2png (Qt SVG, built here, not installed).
+# rendered with nuke-svg2png (Qt SVG, built here; kept in /usr/lib/nukeos).
 b_nuke-branding() {
   local B=$NUKE_ROOT/branding A=$NUKE_ROOT/branding/artwork W=$NUKE_STEP_SRC R s
   mkdir -p "$W"; cd "$W"
   g++ $CXXFLAGS -fPIC "$B/tools/nuke-svg2png.cpp" -o nuke-svg2png \
     $(pkg-config --cflags --libs Qt6Svg Qt6Gui) $LDFLAGS
   R=$W/nuke-svg2png
+  # (Kept as a tool: the installer step renders its slides with it.)
+  install -v -Dm755 "$R" /usr/lib/nukeos/nuke-svg2png
 
   # Logo, icons, pixmap.
   install -vd /usr/share/nukeos/artwork
@@ -280,7 +282,11 @@ b_nuke-branding() {
   local X=/usr/share/lxqt/wayland/labwc/rc.xml
   sed -i -e 's|<name>Vent</name>|<name>Nuke</name>|' \
          -e 's|<icon>breeze\(-dark\)\{0,1\}</icon>|<icon>Papirus-Dark</icon>|' \
-         -e 's|<size>1[23]</size>|<size>11</size>|' $X
+         -e 's|<size>1[23]</size>|<size>11</size>|' \
+         -e 's|command="lxqt-config-brightness -i"|command="brightnessctl -q set +5%"|' \
+         -e 's|command="lxqt-config-brightness -d"|command="brightnessctl -q set 5%-"|' $X
+  # (Brightness keys: brightnessctl sets the backlight through logind; LXQt's
+  # own tool needs the setuid pkexec, which Nuke OS ships without.)
   grep -q 'key="C-A-l"' $X || sed -i 's|^\(\s*\)<keybind key="W-l">|\1<keybind key="C-A-l">\n\1  <action name="Execute" command="lxqt-leave --lockscreen" />\n\1</keybind>\n\1<keybind key="W-l">|' $X
   grep -q 'key="C-A-l"' $X
   grep -q 'XCURSOR_THEME=Adwaita' /usr/share/lxqt/wayland/labwc/environment ||

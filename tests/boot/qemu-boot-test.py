@@ -58,9 +58,15 @@ class Console:
             self.buf += data
         return True
 
+    # Terminal control strings (OSC, e.g. systemd's "\e]3008;...\e\\" session
+    # markers that sudo emits) can sit between a command's output and the next
+    # text on the same line; they carry no text, so they are dropped.
+    OSC = re.compile(r'\x1b\][^\x1b\x07]*(?:\x1b\\|\x07)')
+
     def expect(self, pattern, timeout, flags=0):
         rx, end = re.compile(pattern, flags), time.time() + timeout
         while time.time() < end:
+            self.buf = self.OSC.sub('', self.buf)
             m = rx.search(self.buf)
             if m:
                 self.buf = self.buf[m.end():]

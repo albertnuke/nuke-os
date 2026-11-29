@@ -1,0 +1,7 @@
+/usr/bin/nuke
+/usr/bin/nuke-software
+/usr/share/applications/nuke-software.desktop
+/usr/share/nukeos/flathub.flatpakrepo
+/var/lib/flatpak/.changed
+/var/lib/flatpak/repo/config
+/var/lib/flatpak/repo/flathub.trustedkeys.gpg

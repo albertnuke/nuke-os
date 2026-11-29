@@ -19,7 +19,7 @@ NUKE_TESTS ?= critical
 export NUKE_TESTS
 
 .PHONY: all vm check download verify toolchain base configure kernel iso test test-bios test-uefi \
-        test-usb test-bios-usb test-uefi-usb test-recovery test-desktop status shell chroot release-files clean-output xcc xcc-check \
+        test-usb test-bios-usb test-uefi-usb test-recovery test-desktop test-install status shell chroot release-files clean-output xcc xcc-check \
         firmware graphics network desktop packages flatpak applications installer security release
 
 all: vm check download toolchain base desktop kernel configure iso test
@@ -96,6 +96,14 @@ test-recovery:
 # Graphical session (0.2): standard VGA (BIOS) and virtio-gpu (UEFI), plus Safe
 # Graphics Mode under both firmware types.
 DESKTOP_TEST := caffeinate -i python3 -I tests/boot/qemu-desktop-test.py $(ISO)
+# Installs the ISO with the real installer onto a blank virtual disk (a file
+# in a temporary directory), then boots and checks the installed system.
+INSTALL_TEST := caffeinate -i python3 -I tests/install/qemu-install-test.py $(ISO)
+test-install:
+	-@$(INSTALL_TEST)
+	-@$(INSTALL_TEST) --bios
+	@python3 -I tools/test-report.py
+
 test-desktop:
 	-@$(DESKTOP_TEST) --gpu std
 	-@$(DESKTOP_TEST) --gpu virtio --uefi

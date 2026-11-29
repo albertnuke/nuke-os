@@ -106,6 +106,12 @@ EOF
   # Nuke OS needs it, administration uses sudo. polkit authentication dialogs
   # use polkit-agent-helper-1, which keeps its setuid bit.
   [[ -f /usr/bin/pkexec ]] && chmod u-s /usr/bin/pkexec
+  # Login sessions: LXQt on Wayland only. Plain labwc is a bare compositor (no
+  # panel, desktop or menus) and sorted first, so a fresh install's login
+  # screen preselected it; LXQt's X11 session needs an X server Nuke OS does
+  # not ship.
+  rm -f /usr/share/wayland-sessions/labwc.desktop /usr/share/xsessions/lxqt.desktop
+  rmdir /usr/share/xsessions 2>/dev/null || true
   # Graphical login when the desktop stage installed SDDM, text console otherwise.
   if [[ -f /usr/lib/systemd/system/sddm.service ]]; then
     systemctl enable sddm

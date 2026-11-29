@@ -4,7 +4,7 @@ Documentation=file:///usr/share/doc/nukeos/SECURITY.md
 DefaultDependencies=no
 Before=swap.target shutdown.target
 Conflicts=shutdown.target
-After=systemd-udevd.service
+After=systemd-udevd.service systemd-modules-load.service
 
 [Service]
 Type=oneshot

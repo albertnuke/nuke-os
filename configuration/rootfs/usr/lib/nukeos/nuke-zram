@@ -5,19 +5,34 @@
 # out-of-memory kills when memory runs short, live sessions included (their
 # files already live in RAM). zswap is switched off while zram is in use: it
 # would compress the same pages a second time.
-set -eu
+set -u
 case ${1:-} in
 start)
   grep -q '^/dev/zram' /proc/swaps && exit 0
   modprobe zram
+  udevadm settle --timeout=10 2>/dev/null || true
   mem_kib=$(awk '/^MemTotal:/{print $2}' /proc/meminfo)
   size=$(( mem_kib / 2 )); max=$(( 8 * 1024 * 1024 ))
   (( size > max )) && size=$max
-  dev=$(zramctl --find --size "${size}KiB" --algorithm zstd)
-  mkswap -L zram-swap "$dev" >/dev/null
-  swapon --priority 100 "$dev"
-  [[ -w /sys/module/zswap/parameters/enabled ]] && echo N > /sys/module/zswap/parameters/enabled
-  echo "zram swap on $dev: $(( size / 1024 )) MiB"
+  # Early in boot udev may still be setting the new device up: try the whole
+  # setup a few times, logging why an attempt failed.
+  for attempt in 1 2 3 4 5; do
+    if dev=$(zramctl --find --size "${size}KiB" --algorithm zstd 2>&1); then
+      for _ in $(seq 100); do [[ -b $dev ]] && break; sleep 0.1; done
+      udevadm settle --timeout=10 2>/dev/null || true
+      if err=$(mkswap -L zram-swap "$dev" 2>&1 >/dev/null) && err=$(swapon --priority 100 "$dev" 2>&1); then
+        [[ -w /sys/module/zswap/parameters/enabled ]] && echo N > /sys/module/zswap/parameters/enabled
+        echo "zram swap on $dev: $(( size / 1024 )) MiB"
+        exit 0
+      fi
+      echo "nuke-zram: attempt $attempt: $dev: $err" >&2
+      zramctl --reset "$dev" 2>/dev/null || true
+    else
+      echo "nuke-zram: attempt $attempt: $dev" >&2
+    fi
+    sleep 1
+  done
+  exit 1
   ;;
 stop)
   for d in $(awk '/^\/dev\/zram/{print $1}' /proc/swaps); do

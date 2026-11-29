@@ -1,0 +1,8 @@
+/* Nuke Installer: dark navy, cyan accent (the widgets themselves use the
+   system's Kvantum theme KvNuke). */
+#mainApp { background-color: #0B111D; }
+#sidebarApp { background-color: #070B14; }
+#sidebarMenuApp { background-color: #070B14; }
+#logoApp { padding: 12px; }
+QPushButton { padding: 6px 18px; }
+#aboutButton, #donateButton, #supportButton, #knownIssuesButton, #releaseNotesButton { color: #94A3B8; }

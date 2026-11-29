@@ -24,6 +24,22 @@ default and need explicit consent.
 
 Nothing else contacts the network unless you start a program that does.
 
+## Network requests made only when you use them
+
+| What | When | What is sent |
+|---|---|---|
+| Flathub (`dl.flathub.org`), from **Nuke Software** | each time you open it: the application catalogue is refreshed | an ordinary HTTPS download; Flatpak sends no account or identifier. Flathub counts downloads per application from its server logs. |
+| Flathub, from Nuke Software or `nuke install/update` | when you install or update an application | as above |
+| Applications you install | when you run them | depends on the application (a browser, for example) |
+
+There is no background update check and no automatic installation: Nuke
+Software and `nuke` run only when you start them. Flathub is set up from a
+copy of its repository file shipped in the image, so adding it sends nothing.
+
+The installer (Calamares) is configured without its location lookup (GeoIP)
+and without its usage-statistics module ("tracking"), so installing sends
+nothing either.
+
 ## Local data
 
 - `/etc/machine-id` is empty in the image, so every live boot gets a new random

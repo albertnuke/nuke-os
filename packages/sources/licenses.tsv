@@ -285,3 +285,57 @@ Kvantum	GPL-3.0-or-later
 Inter	OFL-1.1
 JetBrainsMono	OFL-1.1
 papirus-icon-theme	GPL-3.0-only
+kcoreaddons	LGPL-2.0-or-later
+ki18n	LGPL-2.0-or-later
+kwidgetsaddons	LGPL-2.1-or-later
+dosfstools	GPL-3.0-or-later
+efivar	LGPL-2.1-or-later
+efibootmgr	GPL-2.0-or-later
+popt	MIT
+rsync	GPL-3.0-or-later
+ntfs-3g	GPL-2.0-or-later AND LGPL-2.0-or-later
+calamares	GPL-3.0-or-later
+kpmcore	GPL-3.0-or-later
+yaml-cpp	MIT
+os-prober	GPL-2.0-or-later
+brightnessctl	MIT
+libgpg-error	LGPL-2.1-or-later
+libassuan	LGPL-2.1-or-later
+gpgme	LGPL-2.1-or-later
+libseccomp	LGPL-2.1-only
+fuse	LGPL-2.1-only AND GPL-2.0-only
+bubblewrap	LGPL-2.0-or-later
+xdg-dbus-proxy	LGPL-2.1-or-later
+json-glib	LGPL-2.1-or-later
+libarchive	BSD-2-Clause
+libxmlb	LGPL-2.1-or-later
+libfyaml	MIT
+AppStream	LGPL-2.1-or-later
+gdk-pixbuf	LGPL-2.1-or-later
+xdg-desktop-portal	LGPL-2.1-or-later
+xdg-desktop-portal-lxqt	LGPL-2.1-or-later
+flatpak	LGPL-2.1-or-later
+libostree	LGPL-2.0-or-later
+flathub.flatpakrepo	LicenseRef-data-file
+gstreamer	LGPL-2.1-or-later
+gst-plugins-base	LGPL-2.1-or-later
+libxslt	MIT
+lxml	BSD-3-Clause
+itstool	GPL-3.0-or-later
+pyparsing	MIT
+libgcrypt	LGPL-2.1-or-later
+libksba	LGPL-3.0-or-later OR GPL-2.0-or-later
+npth	LGPL-2.1-or-later
+gnupg	GPL-3.0-or-later
+libatasmart	LGPL-2.1-or-later
+libbytesize	LGPL-2.1-or-later
+libblockdev	LGPL-2.1-or-later
+udisks	GPL-2.0-or-later AND LGPL-2.0-or-later
+gvfs	LGPL-2.0-or-later
+json-c	MIT
+LVM	GPL-2.0-only AND LGPL-2.1-only
+cryptsetup	GPL-2.0-or-later AND LGPL-2.1-or-later
+keyutils	GPL-2.0-or-later AND LGPL-2.1-or-later
+libnvme	LGPL-2.1-or-later
+libaio	LGPL-2.1-or-later
+gsettings-desktop-schemas	LGPL-2.1-or-later

@@ -13,9 +13,11 @@ image), *tested* (checked by an automated test against a booted image),
 
 ## Reporting a vulnerability
 
-There is no public infrastructure yet (no website, mailing list or bug
-tracker exists). Until one does, report issues privately to the project
-maintainer. No security advisory channel should be assumed to exist.
+Please do not report security vulnerabilities in public issues. Once the
+project's GitHub repository is public, use GitHub's private vulnerability
+reporting: the repository's **Security** tab, **Report a vulnerability**.
+Include the Nuke OS version, what is affected and how to reproduce it.
+There is no other advisory channel yet (no website or mailing list).
 
 ## 1. Kernel (Linux 6.18 LTS) — `kernel/config/nukeos.fragment`
 

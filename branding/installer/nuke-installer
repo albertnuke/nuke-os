@@ -1,0 +1,16 @@
+#!/bin/bash
+# nuke-installer — start the Nuke OS installer (Calamares) as root on the
+# current Wayland session. Live system only: there the live user may use sudo
+# without a password; an installed system has nothing to install.
+set -u
+if [[ ! -e /run/nukeos/live ]]; then
+  echo "nuke-installer: only available in the live system" >&2
+  exit 1
+fi
+pgrep -x calamares >/dev/null && exit 0
+wd=${WAYLAND_DISPLAY:-wayland-0}
+[[ $wd == /* ]] || wd=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$wd
+# Root gets its own runtime directory; the display is reached by its full path.
+exec sudo -n env WAYLAND_DISPLAY="$wd" QT_QPA_PLATFORM=wayland QT_QPA_PLATFORMTHEME=lxqt \
+  XCURSOR_THEME="${XCURSOR_THEME:-Adwaita}" LANG="${LANG:-en_US.UTF-8}" \
+  sh -c 'export XDG_RUNTIME_DIR=$(mktemp -d /tmp/nuke-installer.XXXXXX); exec calamares "$@"' calamares "$@"

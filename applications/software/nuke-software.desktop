@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Nuke Software
+GenericName=Application store
+Comment=Find, install and update applications
+Exec=nuke-software
+Icon=system-software-install
+Terminal=false
+Categories=System;PackageManager;
+Keywords=apps;install;flatpak;flathub;store;software;

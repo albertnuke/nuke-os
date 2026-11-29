@@ -1,0 +1,6 @@
+/usr/lib/systemd/user/xdg-desktop-portal-lxqt.service
+/usr/libexec/xdg-desktop-portal-lxqt
+/usr/share/applications/org.freedesktop.impl.portal.desktop.lxqt.desktop
+/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.lxqt.service
+/usr/share/xdg-desktop-portal/lxqt-portals.conf
+/usr/share/xdg-desktop-portal/portals/lxqt.portal
