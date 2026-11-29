@@ -2,7 +2,8 @@
 # Desktop stage, batch 95 — Nuke OS look and feel. Runs in the chroot.
 #   * icon and cursor themes (hicolor, Adwaita), the panel's monitor plugins
 #     (libstatgrab, libsysstat, lm-sensors) and volume plugin: BLFS 13.1;
-#   * Plymouth (boot splash) and fastfetch (system summary): upstream releases;
+#   * Plymouth (boot splash), fastfetch (system summary), Kvantum (Qt widget
+#     style), Inter and JetBrains Mono (fonts), Papirus (icons): upstream releases;
 #   * nuke-branding: renders the artwork in branding/ and installs the Nuke OS
 #     logo, icons, wallpaper, boot splash, GRUB/SDDM/LXQt/labwc themes and the
 #     distribution defaults that select them.
@@ -75,13 +76,68 @@ b_plymouth() {
   # once the root filesystem is up; the live initramfs does not run it.
   unpack plymouth-26.134.222.tar.xz
   meson_build -D logo=/usr/share/icons/hicolor/128x128/apps/nukeos.png \
-    -D background-color=0x0B1220 -D background-start-color-stop=0x050912 \
-    -D background-end-color-stop=0x0B1220 -D release-file=/etc/os-release \
+    -D background-color=0x070C17 -D background-start-color-stop=0x03060C \
+    -D background-end-color-stop=0x070C17 -D release-file=/etc/os-release \
     -D runstatedir=/run -D systemd-integration=true -D udev=enabled -D pango=enabled \
     -D freetype=enabled -D gtk=disabled -D drm=true -D docs=false -D tracing=true \
     -D upstart-monitoring=false
   ninja install
   ls /usr/lib/plymouth/
+}
+
+b_kvantum() {
+  # Not in BLFS 13.1: the SVG-based Qt widget style that draws the Nuke OS
+  # look (theme KvNuke, made in nuke-branding below).
+  unpack Kvantum-1.1.9.tar.xz
+  cd Kvantum
+  cmake_build -D ENABLE_QT5=OFF
+  ninja install
+  ls /usr/lib/qt6/plugins/styles/
+}
+
+# unzip_to ZIP DIR — extract a zip archive (no unzip in the system; Python's
+# zipfile module does it).
+unzip_to() { rm -rf "$2"; mkdir -p "$2"; python3 -I -m zipfile -e "$(src "$1")" "$2"; }
+
+b_inter() {
+  # Interface font. Static instances (cairo/pango/Qt all handle them alike).
+  local w=$NUKE_STEP_SRC/inter
+  unzip_to Inter-4.1.zip "$w"
+  install -v -dm755 /usr/share/fonts/inter
+  install -v -m644 "$w"/extras/ttf/Inter-*.ttf /usr/share/fonts/inter/
+  install -v -Dm644 "$w/LICENSE.txt" /usr/share/licenses/inter/LICENSE.txt
+  fc-cache -f /usr/share/fonts/inter
+  fc-list | grep -c 'Inter'
+}
+
+b_jetbrains-mono() {
+  local w=$NUKE_STEP_SRC/jbm f
+  unzip_to JetBrainsMono-2.304.zip "$w"
+  install -v -dm755 /usr/share/fonts/jetbrains-mono
+  for f in Regular Italic Medium MediumItalic Bold BoldItalic; do
+    install -v -m644 "$w/fonts/ttf/JetBrainsMono-$f.ttf" /usr/share/fonts/jetbrains-mono/
+  done
+  install -v -Dm644 "$w/OFL.txt" /usr/share/licenses/jetbrains-mono/OFL.txt
+  fc-cache -f /usr/share/fonts/jetbrains-mono
+}
+
+b_papirus() {
+  # Icon theme (Papirus-Dark; Papirus holds the shared icons). Folders in the
+  # Nuke cyan: point the folder links at the -cyan variants, as the upstream
+  # papirus-folders tool does.
+  unpack papirus-icon-theme-20260801.tar.gz
+  rm -rf /usr/share/icons/{Papirus,Papirus-Dark}
+  cp -a Papirus Papirus-Dark /usr/share/icons/
+  install -v -Dm644 LICENSE /usr/share/licenses/papirus-icon-theme/LICENSE
+  local l t n=0
+  while IFS= read -r -d '' l; do
+    t=$(readlink "$l"); [[ $t == *-blue* ]] || continue
+    [[ -e $(dirname "$l")/${t/-blue/-cyan} ]] || continue
+    ln -sfn "${t/-blue/-cyan}" "$l"; n=$((n + 1))
+  done < <(find /usr/share/icons/Papirus /usr/share/icons/Papirus-Dark -path '*/places/*' -type l -print0)
+  echo "folder links recoloured: $n"
+  (( n > 100 ))
+  gtk-update-icon-cache -q -f /usr/share/icons/Papirus 2>/dev/null || true
 }
 
 b_fastfetch() {
@@ -145,17 +201,41 @@ b_nuke-branding() {
   printf '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16" fill="#0B1220" fill-opacity="0.55"/></svg>' > menu.svg
   $R menu.svg $G/menu_c.png 16 16
 
-  # Login screen (SDDM "nuke" theme).
+  # Login screen (SDDM "nuke" theme): the wallpaper without its wordmark,
+  # darkened by the theme itself.
   local S=/usr/share/sddm/themes/nuke
   install -vd $S
   install -vm644 "$B"/sddm/nuke/{Main.qml,metadata.desktop,theme.conf} $S/
   install -vm644 "$A/nukeos-mark.svg" $S/logo.svg
-  $R "$A/nukeos-wallpaper.svg" $S/background.png 1920 1080
+  $R "$A/grub-background.svg" $S/background.png 1920 1080
 
-  # LXQt theme "nuke" (derived from LXQt's "dark") and palette.
+  # Lock screen look (swaylock, batch 96): darkened wallpaper with the mark.
+  install -vd /usr/share/nukeos/lock /etc/swaylock
+  $R "$A/lock-background.svg" /usr/share/nukeos/lock/background.png 1920 1080
+  install -vm644 "$B/lock/swaylock.config" /etc/swaylock/config
+
+  # Qt widget style: Kvantum theme "KvNuke", KvAdaptaDark (Kvantum's own,
+  # GPL-3.0-or-later) recoloured to the Nuke palette and made a little rounder.
+  local K=/usr/share/Kvantum/KvNuke
+  rm -rf $K; install -vd $K
+  sed -f "$B/kvantum/kvnuke-colors.sed" /usr/share/Kvantum/KvAdaptaDark/KvAdaptaDark.svg > $K/KvNuke.svg
+  sed -f "$B/kvantum/kvnuke-colors.sed" \
+      -e 's/^comment=.*/comment=Nuke OS: KvAdaptaDark recoloured (dark navy, cyan accent)/' \
+      -e 's/^menu_shadow_depth=.*/menu_shadow_depth=7/' -e 's/^tooltip_shadow_depth=.*/tooltip_shadow_depth=6/' \
+      -e 's/^highlight.color=.*/highlight.color=#0e7490/' -e 's/^inactive.highlight.color=.*/inactive.highlight.color=#164e63/' \
+      -e 's/^text.color=.*/text.color=#e6edf7/' -e 's/^window.text.color=.*/window.text.color=#dbe3ef/' \
+      -e 's/^button.text.color=.*/button.text.color=#e6edf7/' -e 's/^disabled.text.color=.*/disabled.text.color=#64748b/' \
+      -e 's/^link.color=.*/link.color=#22d3ee/' -e 's/^link.visited.color=.*/link.visited.color=#7dd3fc/' \
+      /usr/share/Kvantum/KvAdaptaDark/KvAdaptaDark.kvconfig > $K/KvNuke.kvconfig
+  install -vDm644 /dev/stdin /etc/xdg/Kvantum/kvantum.kvconfig <<< $'[General]\ntheme=KvNuke'
+
+  # LXQt theme "nuke" (derived from LXQt's "dark", then the Nuke overrides
+  # appended) and palette (the same colours as KvNuke).
   local L=/usr/share/lxqt/themes/nuke
   rm -rf $L; cp -a /usr/share/lxqt/themes/dark $L
   find $L -name '*.qss' -exec sed -i -f "$B/lxqt/theme-colors.sed" {} +
+  cat "$B/lxqt/nuke-panel.qss" >> $L/lxqt-panel.qss
+  cat "$B/lxqt/nuke-notificationd.qss" >> $L/lxqt-notificationd.qss
   install -vm644 "$A/nukeos-mark-small.svg" $L/mainmenu.svg
   printf 'wallpapers/size=1\nwallpapers/1/file=../../../backgrounds/nukeos/nukeos-wallpaper.png\n' > $L/wallpaper.cfg
   $R "$A/nukeos-wallpaper.svg" $L/preview.png 400 225
@@ -164,19 +244,45 @@ b_nuke-branding() {
   # labwc window theme "Nuke".
   install -vDm644 "$B/labwc/Nuke/openbox-3/themerc" /usr/share/themes/Nuke/openbox-3/themerc
 
+  # Fonts: Inter (interface) and JetBrains Mono (terminal, code) by default.
+  install -vm644 "$B/fonts/56-nukeos-fonts.conf" /usr/share/fontconfig/conf.avail/
+  # (56: after 50-user.conf, so a user's own choice wins, and before
+  # 60-latin.conf, whose DejaVu-first list would otherwise come first.)
+  rm -f /usr/share/fontconfig/conf.avail/60-nukeos-fonts.conf /etc/fonts/conf.d/60-nukeos-fonts.conf
+  ln -sfv /usr/share/fontconfig/conf.avail/56-nukeos-fonts.conf /etc/fonts/conf.d/56-nukeos-fonts.conf
+  fc-cache -f
+  [[ $(fc-match sans-serif) == Inter* && $(fc-match monospace) == JetBrainsMono* ]]
+
+  # Terminal: Nuke colour scheme, JetBrains Mono, no tab bar for one tab.
+  install -vm644 "$B/qterminal/Nuke.colorscheme" /usr/share/qtermwidget6/color-schemes/
+  install -vDm644 "$B/qterminal/qterminal.ini" /etc/xdg/qterminal.org/qterminal.ini
+
   # Distribution defaults (/etc/xdg overrides the upstream files in /usr/share;
   # LXQt uses the first file it finds along /etc:/etc/xdg:/usr/share).
   install -vd /etc/xdg/lxqt /etc/xdg/pcmanfm-qt/lxqt /etc/xdg/fastfetch
-  sed -e 's/^theme=.*/theme=nuke/' -e 's/^icon_theme=.*/icon_theme=breeze-dark/' \
+  sed -e 's/^theme=.*/theme=nuke/' -e 's/^icon_theme=.*/icon_theme=Papirus-Dark/' \
+      -e 's/^style=.*/style=kvantum/' -e 's/^font=.*/font="Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"/' \
       /usr/share/lxqt/lxqt.conf > /etc/xdg/lxqt/lxqt.conf
   printf '\n' >> /etc/xdg/lxqt/lxqt.conf; cat "$B/lxqt/Nuke.palette" >> /etc/xdg/lxqt/lxqt.conf
+  # Lock screen command (lxqt-leave --lockscreen, Super+L, the menu's Lock).
+  printf '\n[Screensaver]\nlock_command_wayland=nuke-lock\n' >> /etc/xdg/lxqt/lxqt.conf
   sed -e 's/^cursor_theme=.*/cursor_theme=Adwaita/' /usr/share/lxqt/session.conf > /etc/xdg/lxqt/session.conf
+  install -vm644 "$B/lxqt/panel.conf" /etc/xdg/lxqt/panel.conf
+  for s in pcmanfm-qt qterminal lxqt-config; do
+    [[ -f /usr/share/applications/$s.desktop ]] || die "panel launcher $s.desktop missing"
+  done
   sed -e 's|^Wallpaper=.*|Wallpaper=/usr/share/backgrounds/nukeos/nukeos-wallpaper.png|' \
-      -e 's/^WallpaperMode=.*/WallpaperMode=zoom/' -e 's/^BgColor=.*/BgColor=#0B1220/' \
+      -e 's/^WallpaperMode=.*/WallpaperMode=zoom/' -e 's/^BgColor=.*/BgColor=#03060C/' \
+      -e 's/^DesktopShortcuts=.*/DesktopShortcuts=Home, Trash/' \
       /usr/share/pcmanfm-qt/lxqt/settings.conf > /etc/xdg/pcmanfm-qt/lxqt/settings.conf
-  # LXQt's labwc defaults (copied to each user's ~/.config/labwc on first login).
-  sed -i -e 's|<name>Vent</name>|<name>Nuke</name>|' -e 's|<icon>breeze</icon>|<icon>breeze-dark</icon>|' \
-      /usr/share/lxqt/wayland/labwc/rc.xml
+  # LXQt's labwc defaults (copied to each user's ~/.config/labwc on first
+  # login): Nuke theme, Papirus icons, smaller titles, Ctrl+Alt+L also locks.
+  local X=/usr/share/lxqt/wayland/labwc/rc.xml
+  sed -i -e 's|<name>Vent</name>|<name>Nuke</name>|' \
+         -e 's|<icon>breeze\(-dark\)\{0,1\}</icon>|<icon>Papirus-Dark</icon>|' \
+         -e 's|<size>1[23]</size>|<size>11</size>|' $X
+  grep -q 'key="C-A-l"' $X || sed -i 's|^\(\s*\)<keybind key="W-l">|\1<keybind key="C-A-l">\n\1  <action name="Execute" command="lxqt-leave --lockscreen" />\n\1</keybind>\n\1<keybind key="W-l">|' $X
+  grep -q 'key="C-A-l"' $X
   grep -q 'XCURSOR_THEME=Adwaita' /usr/share/lxqt/wayland/labwc/environment ||
     printf '\n# Nuke OS default cursor\nXCURSOR_THEME=Adwaita\n' >> /usr/share/lxqt/wayland/labwc/environment
 
@@ -197,5 +303,9 @@ step blfs.lm_sensors          b_lm_sensors          /usr/lib/libsensors.so
 step blfs.lxqt-panel-plugins  b_lxqt-panel-plugins  /usr/bin/lxqt-panel
 step blfs.plymouth            b_plymouth            /usr/sbin/plymouthd /usr/bin/plymouth
 step blfs.fastfetch           b_fastfetch           /usr/bin/fastfetch
-step blfs.nuke-branding       b_nuke-branding       /usr/share/plymouth/themes/nuke/mark.png /usr/share/sddm/themes/nuke/background.png /usr/share/nukeos/grub-theme/background.png
+step blfs.kvantum             b_kvantum             /usr/lib/qt6/plugins/styles/libkvantum.so /usr/share/Kvantum/KvAdaptaDark/KvAdaptaDark.svg
+step blfs.inter               b_inter               /usr/share/fonts/inter/Inter-Regular.ttf
+step blfs.jetbrains-mono      b_jetbrains-mono      /usr/share/fonts/jetbrains-mono/JetBrainsMono-Regular.ttf
+step blfs.papirus             b_papirus             /usr/share/icons/Papirus-Dark/index.theme
+step blfs.nuke-branding       b_nuke-branding       /usr/share/plymouth/themes/nuke/mark.png /usr/share/sddm/themes/nuke/background.png /usr/share/nukeos/grub-theme/background.png /usr/share/Kvantum/KvNuke/KvNuke.svg /usr/share/nukeos/lock/background.png
 log "batch 95 (branding) complete"

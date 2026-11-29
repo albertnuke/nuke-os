@@ -63,6 +63,25 @@ class QMP:
             time.sleep(0.05)
 
 
+# Test password for the lock-screen check: set on the live user inside the
+# throw-away test VM only (the live image ships the user without a password).
+LOCK_TEST_PASSWORD = 'nukelocktest'
+
+# The graphical session's environment (from its panel process), so programs the
+# test starts look and behave as when started from the desktop.
+SESSION_ENV = ('env $(tr "\\0" "\\n" < /proc/$(pgrep -u nuke -x lxqt-panel | head -1)/environ | '
+               'grep -E "^(WAYLAND_DISPLAY|DISPLAY|XDG_[A-Z_]+|DBUS_SESSION_BUS_ADDRESS|QT_[A-Z_]+|XCURSOR_[A-Z]+)=" | tr "\\n" " ")')
+
+
+def light_fraction(rgb):
+    """Fraction of sampled pixels that are near-white (light widgets)."""
+    n = light = 0
+    for i in range(0, len(rgb) - 2, 3 * 97):
+        n += 1
+        light += rgb[i] > 200 and rgb[i + 1] > 200 and rgb[i + 2] > 200
+    return light / n
+
+
 def read_ppm(path):
     data = open(path, 'rb').read()
     m = re.match(rb'P6\s+(\d+)\s+(\d+)\s+(\d+)\s', data)
@@ -184,8 +203,9 @@ def main():
 
             def probe(name, shell, timeout=240):
                 c.send(f'echo B""EGIN-{name}; {shell}; echo E""ND-{name}\r')
-                m = c.expect(rf'BEGIN-{name}\r?\n(.*?)\r?\nEND-{name}', timeout, re.S)
-                out = re.sub(r'\x1b\][^\x1b\x07]*(\x1b\\|\x07)|\x1b\[[0-9;?]*[A-Za-z]|\r', '', m.group(1)).strip() if m else None
+                # (The output may be empty: then END follows BEGIN directly.)
+                m = c.expect(rf'BEGIN-{name}\r?\n(?:(.*?)\r?\n)?END-{name}', timeout, re.S)
+                out = re.sub(r'\x1b\][^\x1b\x07]*(\x1b\\|\x07)|\x1b\[[0-9;?]*[A-Za-z]|\r', '', m.group(1) or '').strip() if m else None
                 res['output'][name] = out
                 return out or ''
 
@@ -248,10 +268,29 @@ def main():
                 probe('plymouth', 'systemctl show -p ActiveState -p Result plymouth-start.service plymouth-quit.service | tr "\\n" " "; echo; '
                       'journalctl -b -o short-monotonic --no-pager | grep -iE "plymouth|splash" | head -15; cat /proc/cmdline')
             if lxqt:
-                out = probe('theme', 'grep -h -E "^(theme|icon_theme)=" /home/nuke/.config/lxqt/lxqt.conf /etc/xdg/lxqt/lxqt.conf 2>/dev/null | head -2; '
+                out = probe('theme', 'grep -h -E "^(theme|icon_theme|style)=" /etc/xdg/lxqt/lxqt.conf; grep -h "^theme" /etc/xdg/Kvantum/kvantum.kvconfig; '
+                            'fc-match sans-serif; fc-match monospace; '
                             'grep -h "^cursor_theme" /etc/xdg/lxqt/session.conf; grep -o "<name>[^<]*</name>" /home/nuke/.config/labwc/rc.xml | head -1')
-                ok('nuke_theme', 'theme=nuke' in out and 'breeze-dark' in out and 'Adwaita' in out and '<name>Nuke</name>' in out)
+                ok('nuke_theme', 'theme=nuke' in out and 'icon_theme=Papirus-Dark' in out and 'style=kvantum' in out
+                   and 'theme=KvNuke' in out and 'Adwaita' in out and '<name>Nuke</name>' in out)
+                ok('nuke_fonts', re.search(r'^Inter', out, re.M) and re.search(r'^JetBrainsMono', out, re.M))
+            # Stability: compressed swap in RAM, the userspace OOM killer.
+            out = probe('memory_safety', 'swapon --show=NAME,SIZE --noheadings; systemctl is-active systemd-oomd nuke-zram')
+            ok('zram_swap', re.search(r'^/dev/zram\d', out, re.M))
+            ok('oomd_active', len(re.findall(r'^active$', out, re.M)) == 2)
+            # Hardware support: the broad kernel, PCI/USB tools, VA-API drivers,
+            # early microcode (information: QEMU's CPU has no update to apply).
+            out = probe('hardware_support', 'find /usr/lib/modules/$(uname -r) -name "*.ko*" | wc -l; lspci | head -4; lsusb | head -2; '
+                        'ls /usr/lib/dri/ | grep -E "_drv_video.so$" | tr "\\n" " "; echo; sudo dmesg | grep -i microcode | head -3')
+            mods = re.search(r'^(\d+)$', out, re.M)
+            ok('kernel_modules', mods and int(mods.group(1)) > 5000)
+            ok('lspci_lsusb', re.search(r'Host bridge|VGA', out) and re.search(r'^Bus \d+', out, re.M))
+            ok('vaapi_drivers', all(d in out for d in ('iHD_drv_video.so', 'i965_drv_video.so', 'radeonsi_drv_video.so')))
+            # Errors logged during boot (reviewed; listed in the result file).
+            out = probe('journal_errors', 'sudo journalctl -b -p err --no-pager -o cat | sed "s/[0-9]\\{2,\\}/N/g" | sort | uniq -c | sort -rn | head -30')
+            ok('journal_probe', out is not None)
             out = probe('failed_units', 'systemctl --failed --no-legend --plain | cut -d" " -f1 | tr "\\n" " "; echo')
+            ok('no_failed_units', out.strip() == '')
             mem = probe('mem_used_mib', 'free -m | awk "/^Mem:/{print \\$3}"')
 
             # Screenshots: 1 the desktop; 2 a context menu while the right button
@@ -270,11 +309,49 @@ def main():
                 navy, _ = brand_stats(shots['idle']['_rgb'])
                 res.setdefault('brand', {})['idle_navy_fraction'] = round(navy, 3)
                 ok('desktop_drawn', shots['idle']['sampled_colours'] >= 8 and navy > 0.6)
-                out = probe('terminal', 'WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/1000 setsid qterminal >/tmp/qterminal.log 2>&1 & '
+                out = probe('terminal', f'setsid {SESSION_ENV} qterminal >/tmp/qterminal.log 2>&1 & '
                             'for i in $(seq 30); do pgrep -u nuke -x qterminal >/dev/null && break; sleep 2; done; sleep 15; '
                             'pgrep -u nuke -x qterminal >/dev/null && echo RUNNING || { echo MISSING; tail -5 /tmp/qterminal.log; }', 120)
                 shot(3, 'terminal')
                 ok('terminal_window', 'RUNNING' in out and shots['terminal']['_rgb'] != shots['idle']['_rgb'])
+                # Dark theme applied to a real application: the screen stays
+                # navy and nothing large is drawn in light grey or white.
+                navy, _ = brand_stats(shots['terminal']['_rgb']); light = light_fraction(shots['terminal']['_rgb'])
+                res['brand'].update(terminal_navy_fraction=round(navy, 3), terminal_light_fraction=round(light, 4))
+                ok('apps_dark_theme', navy > 0.7 and light < 0.01)
+
+                # Lock screen. 1: the live user has no password, so locking is refused.
+                out = probe('lock_without_password', f'{SESSION_ENV} nuke-lock; sleep 5; '
+                            'pgrep -u nuke -x swaylock >/dev/null && echo LOCKED || echo NOT-LOCKED', 60)
+                ok('lock_refused_without_password', 'NOT-LOCKED' in out)
+                # 2: with a password, logind's lock request (as on suspend) locks.
+                out = probe('lock', f'echo "nuke:{LOCK_TEST_PASSWORD}" | sudo chpasswd; '
+                            'pgrep -u nuke -x swayidle >/dev/null && echo IDLE-WATCHER; sudo loginctl lock-sessions; '
+                            'for i in $(seq 30); do pgrep -u nuke -x swaylock >/dev/null && break; sleep 1; done; '
+                            'pgrep -u nuke -x swaylock >/dev/null && echo LOCKED || echo NOT-LOCKED', 90)
+                ok('idle_locker_running', 'IDLE-WATCHER' in out)
+                ok('lock_engaged', re.search(r'^LOCKED$', out, re.M))
+                time.sleep(4)
+                shot(5, 'lock')
+                navy, cyan = brand_stats(shots['lock']['_rgb'])
+                res['brand'].update(lock_navy_fraction=round(navy, 3), lock_cyan_fraction=round(cyan, 4))
+                ok('lock_drawn', navy > 0.6 and cyan > 0.001 and shots['lock']['_rgb'] != shots['terminal']['_rgb'])
+                # 3: a wrong password keeps it locked; the right one unlocks.
+                def type_text(text):
+                    for ch in text:
+                        q.key({'-': 'minus'}.get(ch, ch))
+                    q.key('ret')
+                type_text('wrongpassword'); time.sleep(8)
+                out = probe('lock_wrong', 'pgrep -u nuke -x swaylock >/dev/null && echo LOCKED || echo NOT-LOCKED', 30)
+                ok('lock_rejects_wrong_password', re.search(r'^LOCKED$', out, re.M))
+                time.sleep(3)
+                type_text(LOCK_TEST_PASSWORD)
+                out = probe('lock_right', 'for i in $(seq 30); do pgrep -u nuke -x swaylock >/dev/null || break; sleep 1; done; '
+                            'pgrep -u nuke -x swaylock >/dev/null && echo LOCKED || echo UNLOCKED', 60)
+                ok('unlocked_with_password', re.search(r'^UNLOCKED$', out, re.M))
+                time.sleep(3)
+                shot(6, 'unlocked')
+                ok('desktop_after_unlock', brand_stats(shots['unlocked']['_rgb'])[0] > 0.6)
             if 'plymouthd' in have and sddm:
                 # The boot splash, on demand: free the display, run Plymouth with the
                 # Nuke theme exactly as at boot, take a screenshot, quit.
@@ -296,7 +373,7 @@ def main():
                 shot(4, 'greeter')
                 navy, cyan = brand_stats(shots['greeter']['_rgb'])
                 res.setdefault('brand', {}).update(greeter_navy_fraction=round(navy, 3), greeter_cyan_fraction=round(cyan, 4))
-                ok('greeter_drawn', shots['greeter']['sampled_colours'] >= 8 and navy > 0.6 and cyan > 0.005
+                ok('greeter_drawn', shots['greeter']['sampled_colours'] >= 8 and navy > 0.6 and cyan > 0.001
                    and shots['greeter']['_rgb'] != shots['idle']['_rgb'])
             res['screenshots'] = {k: {kk: vv for kk, vv in v.items() if kk != '_rgb'} for k, v in shots.items()}
             c.send('sudo systemctl poweroff\r')

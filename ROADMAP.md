@@ -61,9 +61,11 @@ Progress, by desktop-stage batch (`build/scripts/blfs/`):
 | 91 network | libnl, GnuTLS, wpa_supplicant, iw, regulatory database, NetworkManager, nm-tray (11) | **tested**: NetworkManager running and connected (wired, in QEMU) |
 | 93 firmware | linux-firmware 20261124, zstd-compressed, pruned (1) | **compiled**: installed; loading untested (QEMU needs none) |
 | 95 branding | cursors, panel-plugin libraries, Plymouth, fastfetch, Nuke artwork and themes (9) | **tested**: GRUB theme, boot splash, desktop, login screen, fastfetch |
-| later | screen locker | planned |
+| 94 drivers | lspci/lsusb, Intel VA-API drivers (media driver, gmmlib, legacy driver), libwacom (7) | **compiled**: installed; video decoding needs real hardware |
+| 96 lock screen | swaylock (clock patch), swayidle, nuke-lock (3) | **tested**: refuses without a password; locks via logind; wrong password rejected; right one unlocks |
+| kernel | Arch `linux-lts` 6.18.65 configuration as the base (6,352 modules), amdgpu fixes, early microcode | **tested**: boots all modes; hardware itself untested |
 
-Status of the exit criteria, in QEMU (`make test-desktop`, 25 checks per run;
+Status of the exit criteria, in QEMU (`make test-desktop`, 41 checks per run;
 the 0.1 boot matrix; `make security`):
 
 1. Clean-checkout `make all`: **open** (last verified for 0.1).
@@ -74,9 +76,9 @@ the 0.1 boot matrix; `make security`):
 3. **Met in QEMU:** PipeWire, WirePlumber and NetworkManager run in the
    session; BlueZ is installed and enabled; firmware is installed. Wi-Fi, Bluetooth radios and
    firmware loading need real hardware (NUKE-020).
-4. **Met:** wallpaper, icons, cursor, LXQt and labwc themes, SDDM theme,
-   GRUB theme and boot splash; each is checked on screen. A screen locker,
-   listed in the 0.2 scope above, is still missing (NUKE-020).
+4. **Met:** wallpaper, icons, cursor, Qt widget style, fonts, LXQt and labwc
+   themes, SDDM theme, lock screen, GRUB theme and boot splash; each is
+   checked on screen.
 5. **Met:** boot matrix 5/5, `make security` 23/23.
 
 `packages/manifests/desktop-0.2-required.tsv` (from `tools/blfs-deps.py`) is the

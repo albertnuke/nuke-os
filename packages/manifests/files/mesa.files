@@ -54,11 +54,14 @@
 /usr/lib/dri/mi0283qt_dri.so
 /usr/lib/dri/mxsfb-drm_dri.so
 /usr/lib/dri/nouveau_dri.so
+/usr/lib/dri/nouveau_drv_video.so
 /usr/lib/dri/panel-mipi-dbi_dri.so
 /usr/lib/dri/pl111_dri.so
 /usr/lib/dri/r300_dri.so
 /usr/lib/dri/r600_dri.so
+/usr/lib/dri/r600_drv_video.so
 /usr/lib/dri/radeonsi_dri.so
+/usr/lib/dri/radeonsi_drv_video.so
 /usr/lib/dri/rcar-du_dri.so
 /usr/lib/dri/repaper_dri.so
 /usr/lib/dri/rockchip_dri.so
@@ -72,6 +75,7 @@
 /usr/lib/dri/swrast_dri.so
 /usr/lib/dri/udl_dri.so
 /usr/lib/dri/virtio_gpu_dri.so
+/usr/lib/dri/virtio_gpu_drv_video.so
 /usr/lib/dri/vkms_dri.so
 /usr/lib/dri/vmwgfx_dri.so
 /usr/lib/dri/zink_dri.so

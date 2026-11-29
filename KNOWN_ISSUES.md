@@ -85,9 +85,19 @@ does differently from a mature distribution:
   about 2 s. On hardware it covers most of the boot. The test renders it on
   demand.
 - **No `nmtui`.** It needs newt; `nmcli` and the nm-tray applet are installed.
-- **No screen locker yet.** LXQt on Wayland locks through an external locker
-  (such as swaylock), which is not built, so the session cannot be locked.
-  Planned before 0.2 is complete.
+- **Live session is not locked.** The live user has no password, so the lock
+  screen would have no way back in: `nuke-lock` refuses and says so. Set a
+  password with `passwd` to use it. Installed systems (0.3) have passwords.
+- **Hardware not covered yet:**
+  - NVIDIA: the open nouveau driver only (no Vulkan: Mesa's NVK needs Rust, not
+    built; the proprietary driver cannot be redistributed in the image);
+  - printers and scanners (CUPS, SANE), fingerprint readers (fprintd), and the
+    Intel IPU6 webcams of some recent laptops (libcamera): not built;
+  - Mesa's video decoders are the royalty-free ones (VP9, AV1); H.264/H.265
+    hardware decoding is provided on Intel GPUs by intel-media-driver only.
+    None of the VA-API drivers is tested yet (QEMU has no video engine);
+  - no firmware updates from the vendor service (fwupd/LVFS): left out, it
+    contacts a server.
 - **Window icons and SVG buttons:** labwc is built without libsfdo and librsvg
   (Rust), so window titlebars show a menu button instead of the application icon.
 - **Software rendering in VMs:** in QEMU without 3D acceleration the compositor

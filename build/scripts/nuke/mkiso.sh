@@ -2,6 +2,7 @@
 # Stage "iso" — assemble build/output/NukeOS-x86_64.iso inside the chroot.
 #   rootfs.sfs : SquashFS (zstd) of the configured system, read-only lower layer
 #   initrd.img : nuke-mkinitramfs output (live boot logic)
+#   microcode.img : early CPU microcode (nuke-mkmicrocode), loaded before it
 #   GRUB 2.14  : hybrid image — BIOS (El Torito + MBR), UEFI x86_64 and IA32
 source "$(dirname "$0")/../lib/common.sh"
 [[ -f /.nukeos-chroot ]] || die "must run inside the chroot"
@@ -38,6 +39,11 @@ b_iso() {
   printf 'Nuke OS %s\nkernel %s\nbuilt %s\n' "$VERSION" "$KVER" "$(date -u +%FT%TZ)" > "$STAGE/nukeos/VERSION"
   install -m644 /boot/vmlinuz-$KVER "$STAGE/boot/vmlinuz"
   nuke-mkinitramfs "$KVER" "$STAGE/boot/initrd.img"
+  # Early CPU microcode (desktop stage: Intel's from batch 93, AMD's from
+  # linux-firmware). GRUB loads it in front of the initramfs.
+  if [[ -d /usr/lib/firmware/intel-ucode || -d /usr/lib/firmware/amd-ucode ]]; then
+    nuke-mkmicrocode "$STAGE/boot/microcode.img"
+  fi
   sed -e "s/@VERSION@/$VERSION/g" -e "s/@LABEL@/$LABEL/g" \
     "$NUKE_ROOT/branding/boot/grub.cfg" > "$STAGE/boot/grub/grub.cfg"
   # Graphical menu theme (desktop stage: 95-branding.sh renders it, grub-font.sh

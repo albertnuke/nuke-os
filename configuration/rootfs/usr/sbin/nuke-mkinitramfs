@@ -41,15 +41,26 @@ ln -sf bash "$work/usr/bin/sh"
 for t in modprobe depmod insmod rmmod lsmod modinfo; do ln -sf ../bin/kmod "$work/usr/sbin/$t"; done
 [[ -e $work/lib64/ld-linux-x86-64.so.2 ]] || ln -s ../usr/lib/ld-linux-x86-64.so.2 "$work/lib64/ld-linux-x86-64.so.2"
 
-# Modules for storage controllers, USB, input (emergency shell) and filesystems.
+# Modules for storage controllers (including VMware's LSI and Hyper-V's virtual
+# disks, and Thunderbolt-attached drives), USB, keyboards (emergency shell) and
+# filesystems. Left out, as no live boot can need them: network and cluster
+# filesystems, Fibre Channel/iSCSI offload adapters, USB gadget and serial
+# drivers, touchscreens and game controllers. They load later from the system.
 dst=$work/usr/lib/modules/$kver
 mkdir -p "$dst"
 cp "$moddir"/modules.{order,builtin,builtin.modinfo} "$dst/"
-for d in kernel/drivers/{ata,scsi,nvme,usb,mmc,block,md,cdrom,hid,input,virtio,firmware} kernel/fs kernel/lib kernel/crypto; do
-  [[ -d $moddir/$d ]] || continue
-  mkdir -p "$dst/$(dirname "$d")"
-  cp -a "$moddir/$d" "$dst/$d"
+dirs=()
+for d in kernel/drivers/{ata,scsi,nvme,usb,mmc,block,md,cdrom,hid,input,virtio,firmware,message,hv,thunderbolt} \
+         kernel/fs kernel/lib kernel/crypto; do
+  [[ -d $moddir/$d ]] && dirs+=("$d")
 done
+excl=()
+for d in fs/{smb,nfs,nfsd,nfs_common,lockd,ceph,afs,coda,ocfs2,gfs2,dlm,orangefs,ubifs,9p,netfs,cachefiles,fscache} \
+         drivers/scsi/{lpfc,qla2xxx,qla4xxx,bfa,fnic,elx,csiostor,qedf,qedi,bnx2fc,bnx2i,cxgbi,fcoe,libfc} \
+         drivers/usb/{gadget,serial,usbip} drivers/input/{touchscreen,joystick,tablet}; do
+  excl+=(--exclude="kernel/$d")
+done
+tar -C "$moddir" -cf - "${excl[@]}" "${dirs[@]}" | tar -C "$dst" -xf -
 if command -v depmod >/dev/null; then depmod -b "$work" "$kver"; else echo "warning: depmod not available; modules.dep not generated" >&2; fi
 
 install -m755 "$init_src" "$work/init"

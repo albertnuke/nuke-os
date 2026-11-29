@@ -1,0 +1,11 @@
+
+/* Nuke OS: notification cards (appended; later rules win). */
+Notification {
+    color: #E6EDF7;
+    background: rgba(11, 17, 29, 96%);
+    border: 1px solid #22304A;
+    border-radius: 12px;
+    margin: 2px;
+}
+#appLabel { color: #22D3EE; font-weight: bold; }
+#closeButton:hover { border: none; border-radius: 6px; background: rgba(148, 163, 184, 40); }

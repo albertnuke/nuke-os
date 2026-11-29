@@ -89,15 +89,23 @@ b_vulkan-loader() {
   ninja install
 }
 
+b_libva() {
+  unpack libva-2.24.1.tar.gz
+  meson_build
+  ninja install
+}
+
 b_mesa() {
   unpack mesa-26.1.7.tar.xz
   patch -Np1 -i "$(src mesa-add_xdemos-5.patch)"      # glxinfo, eglinfo, glxgears
   # Deviations: Vulkan drivers listed explicitly, without NVK (nouveau Vulkan
   # needs network access at build time); video codecs left at Mesa's default
-  # (royalty-free only, as Fedora and openSUSE ship).
+  # (royalty-free only, as Fedora and openSUSE ship). VA-API (hardware video
+  # decoding/encoding for AMD, NVIDIA nouveau and virtio GPUs) is required, so
+  # a missing libva fails the build instead of silently dropping it.
   meson_build -D platforms=x11,wayland -D gallium-drivers=auto \
     -D vulkan-drivers=amd,intel,intel_hasvk,swrast,virtio -D valgrind=disabled \
-    -D libunwind=disabled
+    -D libunwind=disabled -D gallium-va=enabled
   ninja install
 }
 
@@ -119,6 +127,7 @@ step blfs.spirv-llvm-translator b_spirv-llvm-translator /usr/bin/llvm-spirv
 step blfs.libclc                b_libclc                /usr/share/pkgconfig/libclc.pc
 step blfs.vulkan-headers        b_vulkan-headers        /usr/include/vulkan/vulkan.h
 step blfs.vulkan-loader         b_vulkan-loader         /usr/lib/libvulkan.so
+step blfs.libva                 b_libva                 /usr/lib/libva.so
 step blfs.mesa                  b_mesa                  /usr/lib/libEGL.so /usr/lib/libgbm.so /usr/lib/libGL.so
 step blfs.libepoxy              b_libepoxy              /usr/lib/libepoxy.so
 log "batch 40 (graphics) complete"

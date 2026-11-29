@@ -37,6 +37,35 @@
   - fastfetch with the Nuke logo (`neofetch` runs it).
 - CPU, network, sensor and system-statistics panel plugins (libstatgrab,
   libsysstat, lm-sensors).
+- Hardware support:
+  - the kernel is configured from a mainstream distribution kernel's
+    configuration (Arch Linux `linux-lts` for the same release) plus Nuke OS's
+    hardening: about 6,350 driver modules instead of 320 (GPUs, Wi-Fi,
+    Ethernet, laptop platforms, touchpads and touchscreens, Thunderbolt/USB4,
+    sound, cameras, storage controllers, virtual machine guests);
+  - two upstream amdgpu fixes for GPU job submissions failing under memory
+    pressure;
+  - Intel VMD built in (NVMe drives behind Intel RST);
+  - early CPU microcode for Intel and AMD (`/boot/microcode.img`);
+  - Intel Sound Open Firmware (laptop audio DSPs);
+  - hardware video decoding (VA-API): Intel media driver (Broadwell and
+    newer), the older Intel VA-API driver, and Mesa's for AMD and NVIDIA
+    (nouveau);
+  - drawing tablets (libwacom), `lspci` and `lsusb`.
+- Lock screen: swaylock with a clock, matching the login screen; locks from
+  the menu, Super+L, Ctrl+Alt+L, after 10 minutes idle and before suspend.
+  An account without a password (the live user) is not locked, with a notice.
+- A darker, more modern desktop:
+  - the Kvantum widget style with the KvNuke theme (Qt applications);
+  - Inter as the interface font, JetBrains Mono in the terminal;
+  - Papirus-Dark icons with cyan folders;
+  - a restyled panel (application menu with search, launchers, grouped
+    windows) and notifications;
+  - window frames with rounded corners, shadows and a flat dark title bar;
+  - a redesigned login screen (clock, avatar, password field) and darker
+    wallpaper, boot splash and terminal colours.
+- Stability: compressed swap in RAM (zram) and systemd-oomd, which stops a
+  runaway application before memory pressure stalls the whole system.
 - `tools/blfs-check-deps.py`: checks BLFS required dependencies of a batch
   before it is built.
 - SDDM 0.21 graphical login on Wayland (greeter inside a locked-down labwc);

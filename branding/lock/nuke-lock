@@ -1,0 +1,27 @@
+#!/bin/bash
+# nuke-lock — lock the Wayland session (Nuke OS).
+# Used by "Lock screen" in the LXQt menu, Super+L and Ctrl+Alt+L (all through
+# lxqt-leave --lockscreen), and by nuke-idle (idle time-out, suspend).
+#   nuke-lock          lock now; if the account has no password, explain why not
+#   nuke-lock --idle   lock now; without a password, quietly do nothing
+# The lock is swaylock on the ext-session-lock protocol: if swaylock ever
+# crashed, the compositor keeps the screen locked rather than revealing it.
+idle=0
+[[ ${1:-} == --idle ]] && idle=1
+
+# Already locked.
+pgrep -u "$(id -u)" -x swaylock >/dev/null && exit 0
+
+# An account without a password could never unlock again (the live session's
+# user, until "passwd" sets one).
+if [[ $(passwd -S "$(id -un)" 2>/dev/null | awk '{print $2}') == NP ]]; then
+  (( idle )) && exit 0
+  busctl --user call org.freedesktop.Notifications /org/freedesktop/Notifications \
+    org.freedesktop.Notifications Notify 'susssasa{sv}i' "Nuke OS" 0 system-lock-screen \
+    "Screen not locked" "This account has no password, so the lock screen could not be unlocked again. Set one with the passwd command to use it." \
+    0 0 10000 >/dev/null 2>&1
+  exit 0
+fi
+
+# -f: return once the screen is locked (swayidle waits for that before sleep).
+exec swaylock -f

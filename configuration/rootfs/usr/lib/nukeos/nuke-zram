@@ -1,0 +1,28 @@
+#!/bin/bash
+# nuke-zram start|stop — compressed swap in RAM (Nuke OS, nuke-zram.service).
+# Half of the RAM, at most 8 GiB, compressed with zstd (typically 3-4x), at a
+# higher priority than any disk swap. Keeps the desktop responsive and avoids
+# out-of-memory kills when memory runs short, live sessions included (their
+# files already live in RAM). zswap is switched off while zram is in use: it
+# would compress the same pages a second time.
+set -eu
+case ${1:-} in
+start)
+  grep -q '^/dev/zram' /proc/swaps && exit 0
+  modprobe zram
+  mem_kib=$(awk '/^MemTotal:/{print $2}' /proc/meminfo)
+  size=$(( mem_kib / 2 )); max=$(( 8 * 1024 * 1024 ))
+  (( size > max )) && size=$max
+  dev=$(zramctl --find --size "${size}KiB" --algorithm zstd)
+  mkswap -L zram-swap "$dev" >/dev/null
+  swapon --priority 100 "$dev"
+  [[ -w /sys/module/zswap/parameters/enabled ]] && echo N > /sys/module/zswap/parameters/enabled
+  echo "zram swap on $dev: $(( size / 1024 )) MiB"
+  ;;
+stop)
+  for d in $(awk '/^\/dev\/zram/{print $1}' /proc/swaps); do
+    swapoff "$d" && zramctl --reset "$d"
+  done
+  ;;
+*) echo "usage: nuke-zram start|stop" >&2; exit 2 ;;
+esac

@@ -1,0 +1,107 @@
+
+/* ===========================================================================
+ * Nuke OS: dark, flat, rounded. Appended to the panel stylesheet of the theme
+ * derived from LXQt's "dark" (later rules win). Original work, MIT.
+ * =========================================================================== */
+LXQtPanel #BackgroundWidget {
+    background: rgba(5, 9, 16, 94%);
+    border-top: 1px solid rgba(148, 163, 184, 26);
+}
+
+LXQtPanelPlugin > QToolButton,
+#QuickLaunch QToolButton,
+#TaskBar QToolButton,
+#FancyMenu,
+#ShowDesktop QToolButton {
+    border: none;
+    border-radius: 8px;
+    margin: 4px 2px;
+    padding: 2px 6px;
+    background: transparent;
+}
+
+LXQtPanelPlugin > QToolButton:hover,
+#QuickLaunch QToolButton:hover,
+#TaskBar QToolButton:hover,
+#FancyMenu:hover {
+    background: rgba(148, 163, 184, 28);
+}
+
+LXQtPanelPlugin > QToolButton:pressed,
+#QuickLaunch QToolButton:pressed,
+#TaskBar QToolButton:pressed {
+    background: rgba(34, 211, 238, 50);
+}
+
+#TaskBar QToolButton {
+    color: #CBD5E1;
+}
+#TaskBar QToolButton:on {
+    color: #FFFFFF;
+    background: rgba(34, 211, 238, 30);
+    border-bottom: 2px solid #22D3EE;
+}
+#TaskBar QToolButton[urgent="true"] {
+    background: rgba(251, 146, 60, 70);
+}
+
+#Clock #TimeLabel { color: #E6EDF7; font-weight: 600; }
+#Clock #DateLabel { color: #94A3B8; }
+
+/* Application menu (fancy menu): search field, categories, applications. */
+LXQtFancyMenuWindow {
+    background: #0B111D;
+    border: 1px solid #22304A;
+}
+#FancyMenu QLineEdit {
+    background: #090E19;
+    border: 1px solid #22304A;
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin: 4px 4px 6px 4px;
+    color: #E6EDF7;
+    selection-background-color: #0E7490;
+}
+#FancyMenu QLineEdit:focus { border: 1px solid #22D3EE; }
+#FancyMenu #AppView {
+    border: none;
+    background: transparent;
+    color: #E6EDF7;
+}
+#FancyMenu QListView::item {
+    color: #E6EDF7;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 4px 6px 10px;
+}
+#FancyMenu QListView::item:hover { background: rgba(148, 163, 184, 30); }
+#FancyMenu QListView::item:selected { background: rgba(34, 211, 238, 45); color: #FFFFFF; }
+#FancyMenu QToolButton {
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+}
+#FancyMenu QToolButton:hover, #FancyMenu QToolButton:focus { background: rgba(148, 163, 184, 30); border: none; }
+#FancyMenu QToolButton:pressed { background: rgba(34, 211, 238, 50); }
+#FancyMenu QScrollBar::handle:vertical, #FancyMenu QScrollBar::handle:horizontal {
+    background-color: #283752;
+    border: none;
+    border-radius: 3px;
+}
+
+/* Menus and tooltips opened from the panel. */
+QMenu {
+    background: #0B111D;
+    border: 1px solid #22304A;
+    padding: 5px;
+    color: #E6EDF7;
+}
+QMenu::item { padding: 6px 26px 6px 10px; border-radius: 6px; }
+QMenu::item:selected { background: rgba(34, 211, 238, 45); color: #FFFFFF; }
+QMenu::separator { height: 1px; background: #1E293B; margin: 4px 8px; }
+QToolTip {
+    background: #0E1524;
+    color: #E6EDF7;
+    border: 1px solid #22304A;
+    padding: 4px 8px;
+}

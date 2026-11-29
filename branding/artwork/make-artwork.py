@@ -72,31 +72,31 @@ def wallpaper():
     # each side, 21:9 crops 12% of the height at top and bottom).
     WX, WY = 700, 1800
     stars = '\n'.join(f'    <circle cx="{r.uniform(0, W):.0f}" cy="{r.uniform(0, H):.0f}" '
-                      f'r="{r.choice([1.6, 2.2, 2.8, 3.6])}" fill-opacity="{round(r.uniform(0.12, 0.45), 2)}"/>'
+                      f'r="{r.choice([1.6, 2.2, 2.8, 3.6])}" fill-opacity="{round(r.uniform(0.08, 0.32), 2)}"/>'
                       for _ in range(90))
     hexes = '\n'.join(f'    <polygon points="{hexpts(CX, CY, rad, rot)}" stroke-width="{w}" stroke-opacity="{op}"/>'
-                      for rad, rot, w, op in ((300, 0, 6, 0.30), (620, 0, 6, 0.16), (980, 0, 5, 0.09), (1380, 0, 5, 0.05)))
+                      for rad, rot, w, op in ((300, 0, 6, 0.24), (620, 0, 6, 0.12), (980, 0, 5, 0.07), (1380, 0, 5, 0.04)))
     # Electron at parameter 150 degrees of the tilted orbit (on screen, lower middle).
     t, a = math.radians(150), math.radians(-28)
     ox, oy = 1500 * math.cos(t), 450 * math.sin(t)
     ex, ey = CX + ox * math.cos(a) - oy * math.sin(a), CY + ox * math.sin(a) + oy * math.cos(a)
     return f'''  <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#050912"/><stop offset="0.55" stop-color="#0B1220"/><stop offset="1" stop-color="#0B2236"/>
+      <stop offset="0" stop-color="#03060C"/><stop offset="0.55" stop-color="#070C17"/><stop offset="1" stop-color="#081A2A"/>
     </linearGradient>
     <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="{CX}" cy="{CY}" r="1500">
-      <stop offset="0" stop-color="#22D3EE" stop-opacity="0.30"/>
-      <stop offset="0.35" stop-color="#0EA5E9" stop-opacity="0.12"/>
+      <stop offset="0" stop-color="#22D3EE" stop-opacity="0.18"/>
+      <stop offset="0.35" stop-color="#0EA5E9" stop-opacity="0.07"/>
       <stop offset="1" stop-color="#0EA5E9" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="glow2" gradientUnits="userSpaceOnUse" cx="520" cy="2050" r="1300">
-      <stop offset="0" stop-color="#0EA5E9" stop-opacity="0.14"/><stop offset="1" stop-color="#0EA5E9" stop-opacity="0"/>
+      <stop offset="0" stop-color="#0EA5E9" stop-opacity="0.08"/><stop offset="1" stop-color="#0EA5E9" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="core" gradientUnits="userSpaceOnUse" cx="{CX - 30}" cy="{CY - 34}" r="150">
       <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.4" stop-color="#A5F3FC"/><stop offset="1" stop-color="#06B6D4"/>
     </radialGradient>
     <radialGradient id="halo" gradientUnits="userSpaceOnUse" cx="{CX}" cy="{CY}" r="420">
-      <stop offset="0" stop-color="#22D3EE" stop-opacity="0.55"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
+      <stop offset="0" stop-color="#22D3EE" stop-opacity="0.36"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <rect width="{W}" height="{H}" fill="url(#sky)"/>
@@ -107,13 +107,13 @@ def wallpaper():
   </g>
   <g fill="none" stroke="#22D3EE" stroke-linejoin="round">
 {hexes}
-    <ellipse cx="{CX}" cy="{CY}" rx="1500" ry="450" transform="rotate(-28 {CX} {CY})" stroke-width="7" stroke-opacity="0.18"/>
+    <ellipse cx="{CX}" cy="{CY}" rx="1500" ry="450" transform="rotate(-28 {CX} {CY})" stroke-width="7" stroke-opacity="0.14"/>
   </g>
   <circle cx="{CX}" cy="{CY}" r="420" fill="url(#halo)"/>
-  <circle cx="{CX}" cy="{CY}" r="112" fill="url(#core)"/>
-  <circle cx="{ex:.0f}" cy="{ey:.0f}" r="22" fill="#E0FCFF" fill-opacity="0.85"/>
-  <text x="{WX}" y="{WY}" font-family="DejaVu Sans" font-weight="bold" font-size="76" fill="#E6EDF7" fill-opacity="0.32">NUKE</text>
-  <text x="{WX + 278}" y="{WY}" font-family="DejaVu Sans" font-size="76" fill="#22D3EE" fill-opacity="0.5">OS</text>'''
+  <circle cx="{CX}" cy="{CY}" r="100" fill="url(#core)" fill-opacity="0.92"/>
+  <circle cx="{ex:.0f}" cy="{ey:.0f}" r="22" fill="#E0FCFF" fill-opacity="0.7"/>
+  <text x="{WX}" y="{WY}" font-family="DejaVu Sans" font-weight="bold" font-size="76" fill="#E6EDF7" fill-opacity="0.22">NUKE</text>
+  <text x="{WX + 278}" y="{WY}" font-family="DejaVu Sans" font-size="76" fill="#22D3EE" fill-opacity="0.38">OS</text>'''
 
 
 if __name__ == '__main__':
@@ -130,6 +130,17 @@ if __name__ == '__main__':
     # would cover it, and the menu shows the logo and name itself).
     write('grub-background.svg', 'GRUB menu background: the wallpaper without its wordmark.', 3840, 2160,
           '\n'.join(l for l in wallpaper().splitlines() if '<text' not in l))
+    # Lock screen and login screen background: the wallpaper darkened further,
+    # with the mark above the centre, where the lock screen's clock ring sits.
+    plain = '\n'.join(l for l in wallpaper().splitlines() if '<text' not in l)
+    m = '\n'.join('  ' + l for l in mark(cx=1920, cy=520).splitlines())
+    lock_defs = DEFS.replace('id="edge"', 'id="edge2"').replace('id="face"', 'id="face2"').replace(
+        'id="letter"', 'id="letter2"').replace('id="core"', 'id="core2"').replace('id="glow"', 'id="glow3"')
+    m = m.replace('url(#edge)', 'url(#edge2)').replace('url(#face)', 'url(#face2)').replace(
+        'url(#letter)', 'url(#letter2)').replace('url(#core)', 'url(#core2)').replace('url(#glow)', 'url(#glow3)')
+    write('lock-background.svg', 'Lock and login screen background: darkened wallpaper with the mark.', 3840, 2160,
+          plain + '\n  <rect width="3840" height="2160" fill="#02040A" fill-opacity="0.5"/>\n' + lock_defs +
+          '\n  <g transform="translate(1920 520) scale(1.5) translate(-1920 -520)">\n' + m + '\n  </g>')
     write('nukeos-wordmark.svg', 'Nuke OS wordmark.', 760, 160,
           '  <text x="0" y="124" font-family="DejaVu Sans" font-weight="bold" font-size="132" fill="#E6EDF7">NUKE</text>\n'
           '  <text x="456" y="124" font-family="DejaVu Sans" font-size="132" fill="#22D3EE">OS</text>')

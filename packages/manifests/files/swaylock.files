@@ -1,0 +1,3 @@
+/etc/pam.d/swaylock
+/usr/bin/swaylock
+/usr/share/bash-completion/completions/swaylock

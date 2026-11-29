@@ -15,16 +15,20 @@ strokes) at 16–48 px.
 
 | Colour | Hex | Use |
 |---|---|---|
-| Navy | `#0B1220` | backgrounds |
-| Deep navy | `#050912` | gradients, splash |
-| Surface | `#111A2E` | panels, cards, title bars |
+| Night | `#03060C` | deepest background: wallpaper corner, splash, login |
+| Navy | `#0B111D` | windows (Qt palette, KvNuke) |
+| Base | `#090E19` | text fields, lists |
+| Surface | `#0C1322` | title bars, cards, menus |
+| Line | `#22304A` | borders, separators |
 | Cyan | `#22D3EE` | accent, focus, highlights |
 | Sky | `#0EA5E9` | gradients |
 | Ice | `#A5F3FC` | nucleus, light accents |
 | Text | `#E6EDF7` | text on dark |
 | Highlight | `#0E7490` | selection behind white text |
 
-Typeface: DejaVu Sans (bold for "NUKE", regular cyan for "OS").
+Typefaces: Inter for the interface, JetBrains Mono for terminals and code
+(fontconfig defaults, `fonts/56-nukeos-fonts.conf`); DejaVu Sans in the
+artwork's wordmark (bold "NUKE", regular cyan "OS") and the GRUB menu.
 
 ## Files and where they end up
 
@@ -33,18 +37,26 @@ Typeface: DejaVu Sans (bold for "NUKE", regular cyan for "OS").
 | `artwork/nukeos-mark*.svg` | icon theme `hicolor` (`nukeos`, 16–512 px + scalable), `/usr/share/pixmaps/nukeos.png`, os-release `LOGO=nukeos` |
 | `artwork/nukeos-logo.svg`, `nukeos-wordmark.svg` | `/usr/share/nukeos/artwork/` |
 | `artwork/nukeos-wallpaper.svg` | `/usr/share/backgrounds/nukeos/` (SVG, 3840×2160 and 1920×1080 PNG); default desktop and login background |
-| `artwork/grub-background.svg` | GRUB menu background (the wallpaper without its wordmark) |
+| `artwork/grub-background.svg` | GRUB menu and login screen background (the wallpaper without its wordmark) |
+| `artwork/lock-background.svg` | lock screen background (darkened wallpaper with the mark) |
 | `plymouth/nuke/`, `artwork/splash-*.svg` | boot splash, `/usr/share/plymouth/themes/nuke` |
 | `grub/nuke/theme.txt` | boot menu theme on the ISO (`/boot/grub/themes/nuke`) |
 | `sddm/nuke/` | login screen theme, `/usr/share/sddm/themes/nuke` |
-| `lxqt/` | LXQt theme `nuke` (derived from LXQt's "dark") and palette `Nuke` |
+| `lock/` | lock screen: swaylock look (`/etc/swaylock/config`), `nuke-lock`, `nuke-idle` and its autostart entry |
+| `kvantum/kvnuke-colors.sed` | Qt widget style: Kvantum theme `KvNuke`, Kvantum's KvAdaptaDark recoloured (GPL-3.0-or-later, like its source) |
+| `fonts/` | default fonts (fontconfig) |
+| `qterminal/` | terminal colour scheme `Nuke` and defaults |
+| `lxqt/` | LXQt theme `nuke` (derived from LXQt's "dark", with `nuke-*.qss` appended), palette `Nuke`, panel layout |
 | `labwc/Nuke/` | window decorations (labwc/openbox theme `Nuke`) |
 | `fastfetch/` | `fastfetch` logo and default config; `neofetch` runs fastfetch |
 | `boot/grub.cfg`, `boot/issue` | boot menu entries, console banner |
 
-The system-wide defaults that select these (LXQt, pcmanfm-qt wallpaper,
-cursor, labwc theme) are generated in `/etc/xdg` by `95-branding.sh` from the
-upstream defaults; SDDM and Plymouth are selected in
+Icons are Papirus-Dark (upstream, GPL-3.0) with its folders switched to the
+cyan variant; cursors are Adwaita's.
+
+The system-wide defaults that select these (LXQt, Kvantum, panel, pcmanfm-qt
+wallpaper, cursor, labwc theme, terminal, lock command) are generated in
+`/etc/xdg` by `95-branding.sh` from the upstream defaults; SDDM and Plymouth are selected in
 `configuration/rootfs/etc/{sddm.conf.d,plymouth}`.
 
 ## Changing the artwork

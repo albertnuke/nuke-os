@@ -1,0 +1,200 @@
+Nuke OS: show the time and date in swaylock's idle indicator (--clock).
+Adds one option; the ring, colours and authentication are unchanged. A timer
+redraws the indicator just after each minute boundary. Author: Nuke OS.
+
+
+diff -ru a/include/swaylock.h b/include/swaylock.h
+--- a/include/swaylock.h	2026-07-09 11:58:38
++++ b/include/swaylock.h	2026-11-28 23:09:21
+@@ -69,6 +69,7 @@
+ 	bool daemonize;
+ 	int ready_fd;
+ 	bool indicator_idle_visible;
++	bool show_clock;
+ };
+ 
+ struct swaylock_password {
+diff -ru a/main.c b/main.c
+--- a/main.c	2026-07-09 11:58:38
++++ b/main.c	2026-11-28 23:09:21
+@@ -173,6 +173,25 @@
+ 	.configure = ext_session_lock_surface_v1_handle_configure,
+ };
+ 
++static void schedule_clock_tick(struct swaylock_state *state);
++
++static void clock_tick(void *data) {
++	struct swaylock_state *state = data;
++	damage_state(state);
++	schedule_clock_tick(state);
++}
++
++// Redraw the clock just after each minute boundary.
++static void schedule_clock_tick(struct swaylock_state *state) {
++	struct timespec now;
++	clock_gettime(CLOCK_REALTIME, &now);
++	int ms = (int)(60 - now.tv_sec % 60) * 1000 - (int)(now.tv_nsec / 1000000) + 50;
++	if (ms < 50) {
++		ms = 50;
++	}
++	loop_add_timer(state->eventloop, ms, clock_tick, state);
++}
++
+ void damage_state(struct swaylock_state *state) {
+ 	struct swaylock_surface *surface;
+ 	wl_list_for_each(surface, &state->surfaces, link) {
+@@ -483,6 +502,7 @@
+ 		LO_TEXT_CAPS_LOCK_COLOR,
+ 		LO_TEXT_VER_COLOR,
+ 		LO_TEXT_WRONG_COLOR,
++		LO_CLOCK,
+ 	};
+ 
+ 	static struct option long_options[] = {
+@@ -511,6 +531,7 @@
+ 		{"font", required_argument, NULL, LO_FONT},
+ 		{"font-size", required_argument, NULL, LO_FONT_SIZE},
+ 		{"indicator-idle-visible", no_argument, NULL, LO_IND_IDLE_VISIBLE},
++		{"clock", no_argument, NULL, LO_CLOCK},
+ 		{"indicator-radius", required_argument, NULL, LO_IND_RADIUS},
+ 		{"indicator-thickness", required_argument, NULL, LO_IND_THICKNESS},
+ 		{"indicator-x-position", required_argument, NULL, LO_IND_X_POSITION},
+@@ -594,6 +615,8 @@
+ 			"Sets a fixed font size for the indicator text.\n"
+ 		"  --indicator-idle-visible         "
+ 			"Sets the indicator to show even if idle.\n"
++		"  --clock                          "
++			"Shows the time and date in the idle indicator.\n"
+ 		"  --indicator-radius <radius>      "
+ 			"Sets the indicator radius.\n"
+ 		"  --indicator-thickness <thick>    "
+@@ -796,6 +819,11 @@
+ 				state->args.indicator_idle_visible = true;
+ 			}
+ 			break;
++		case LO_CLOCK:
++			if (state) {
++				state->args.show_clock = true;
++			}
++			break;
+ 		case LO_IND_RADIUS:
+ 			if (state) {
+ 				state->args.radius = strtol(optarg, NULL, 0);
+@@ -1112,6 +1140,7 @@
+ 		.hide_keyboard_layout = false,
+ 		.show_failed_attempts = false,
+ 		.indicator_idle_visible = false,
++		.show_clock = false,
+ 		.ready_fd = -1,
+ 	};
+ 	wl_list_init(&state.images);
+@@ -1256,6 +1285,10 @@
+ 	sigemptyset(&sa.sa_mask);
+ 	sa.sa_flags = SA_RESTART;
+ 	sigaction(SIGUSR1, &sa, NULL);
++
++	if (state.args.show_clock) {
++		schedule_clock_tick(&state);
++	}
+ 
+ 	state.run_display = true;
+ 	while (state.run_display) {
+diff -ru a/render.c b/render.c
+--- a/render.c	2026-07-09 11:58:38
++++ b/render.c	2026-11-28 23:09:21
+@@ -1,4 +1,5 @@
+ #include <math.h>
++#include <time.h>
+ #include <stdlib.h>
+ #include <stdio.h>
+ #include <wayland-client.h>
+@@ -131,6 +132,13 @@
+ 	cairo_font_options_destroy(fo);
+ }
+ 
++// The date under the clock: about a third of the clock's size.
++static double date_font_size(struct swaylock_state *state, int arc_radius) {
++	double size = state->args.font_size > 0 ?
++		state->args.font_size : arc_radius / 3.0f;
++	return size * 0.36;
++}
++
+ static bool render_frame(struct swaylock_surface *surface) {
+ 	struct swaylock_state *state = surface->state;
+ 
+@@ -140,6 +148,9 @@
+ 	char attempts[4]; // like i3lock: count no more than 999
+ 	char *text = NULL;
+ 	const char *layout_text = NULL;
++	char clock_text[16];
++	char date_text[64];
++	bool show_date = false;
+ 
+ 	bool draw_indicator = state->args.show_indicator &&
+ 		(state->auth_state != AUTH_STATE_IDLE ||
+@@ -187,6 +198,17 @@
+ 		}
+ 	}
+ 
++	// Idle indicator with nothing else to say: show the time and date.
++	if (draw_indicator && !text && state->args.show_clock) {
++		time_t now = time(NULL);
++		struct tm tm;
++		if (localtime_r(&now, &tm) &&
++				strftime(clock_text, sizeof(clock_text), "%H:%M", &tm) > 0) {
++			text = clock_text;
++			show_date = strftime(date_text, sizeof(date_text), "%a %e %b", &tm) > 0;
++		}
++	}
++
+ 	// Compute the size of the buffer needed
+ 	int arc_radius = state->args.radius * surface->scale;
+ 	int arc_thickness = state->args.thickness * surface->scale;
+@@ -205,6 +227,16 @@
+ 				buffer_width = extents.width;
+ 			}
+ 		}
++		if (show_date) {
++			cairo_text_extents_t extents;
++			cairo_save(state->test_cairo);
++			cairo_set_font_size(state->test_cairo, date_font_size(state, arc_radius));
++			cairo_text_extents(state->test_cairo, date_text, &extents);
++			cairo_restore(state->test_cairo);
++			if (buffer_width < extents.width) {
++				buffer_width = extents.width;
++			}
++		}
+ 		if (layout_text) {
+ 			cairo_text_extents_t extents;
+ 			cairo_font_extents_t fe;
+@@ -291,11 +323,30 @@
+ 				(extents.width / 2 + extents.x_bearing);
+ 			y = (buffer_diameter / 2) +
+ 				(fe.height / 2 - fe.descent);
++			if (show_date) {
++				y -= fe.height * 0.18;
++			}
+ 
+ 			cairo_move_to(cairo, x, y);
+ 			cairo_show_text(cairo, text);
+ 			cairo_close_path(cairo);
+ 			cairo_new_sub_path(cairo);
++
++			if (show_date) {
++				cairo_text_extents_t date_extents;
++				cairo_font_extents_t date_fe;
++				cairo_save(cairo);
++				cairo_set_font_size(cairo, date_font_size(state, arc_radius));
++				cairo_text_extents(cairo, date_text, &date_extents);
++				cairo_font_extents(cairo, &date_fe);
++				cairo_move_to(cairo, (buffer_width / 2) -
++					(date_extents.width / 2 + date_extents.x_bearing),
++					y + fe.descent + date_fe.height * 0.95);
++				cairo_show_text(cairo, date_text);
++				cairo_close_path(cairo);
++				cairo_new_sub_path(cairo);
++				cairo_restore(cairo);
++			}
+ 		}
+ 
+ 		// Typing indicator: Highlight random part on keypress

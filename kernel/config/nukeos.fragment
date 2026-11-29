@@ -1,6 +1,8 @@
 # Nuke OS kernel configuration fragment (Linux 6.18 LTS, x86_64).
-# Applied on top of 'make x86_64_defconfig' with scripts/kconfig/merge_config.sh,
-# then resolved with 'make olddefconfig'. The fully resolved result is saved as
+# Applied on top of the distribution base configuration in kernel/config/base/
+# (broad hardware support: thousands of driver modules) with
+# scripts/kconfig/merge_config.sh, then resolved with 'make olddefconfig'.
+# Everything set here wins over the base. The fully resolved result is saved as
 # kernel/config/config-<version>-nukeos. Options listed in kernel/config/required.list
 # are verified after resolution and the build fails if any is missing.
 
@@ -21,6 +23,17 @@ CONFIG_TRANSPARENT_HUGEPAGE_MADVISE=y
 CONFIG_ZRAM=m
 CONFIG_ZSWAP=y
 # CONFIG_LOGO is not set
+
+## ---- No debug info: the base config builds DWARF + BTF for its debug
+## packages; Nuke OS ships stripped modules and has no debug packages yet.
+CONFIG_DEBUG_INFO_NONE=y
+# CONFIG_DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT is not set
+# CONFIG_DEBUG_INFO_DWARF5 is not set
+# CONFIG_DEBUG_INFO_BTF is not set
+# CONFIG_IKHEADERS is not set
+
+## ---- CPU microcode, loaded early from /boot/microcode.img (both vendors) --
+CONFIG_MICROCODE=y
 
 ## ---- Modules: compressed and signed with a per-build ephemeral key ---------
 CONFIG_MODULES=y
@@ -140,6 +153,9 @@ CONFIG_ATA_PIIX=y
 CONFIG_ATA_GENERIC=y
 CONFIG_BLK_DEV_NVME=y
 CONFIG_NVME_CORE=y
+# Intel Volume Management Device: on many Intel laptops (RST/VMD mode) the
+# NVMe drive sits behind it and is invisible without this driver.
+CONFIG_VMD=y
 CONFIG_SCSI=y
 CONFIG_BLK_DEV_SD=y
 CONFIG_USB_SUPPORT=y

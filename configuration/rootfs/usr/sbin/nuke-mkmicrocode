@@ -1,0 +1,37 @@
+#!/bin/bash
+# nuke-mkmicrocode [OUTPUT] — build the early CPU microcode image (Nuke OS).
+#
+# Writes an uncompressed cpio archive (default /boot/microcode.img) holding
+#   kernel/x86/microcode/GenuineIntel.bin   all of /usr/lib/firmware/intel-ucode/*
+#   kernel/x86/microcode/AuthenticAMD.bin   all of /usr/lib/firmware/amd-ucode/microcode_amd*.bin
+# The boot loader loads it before the initramfs (GRUB: initrd /boot/microcode.img
+# /boot/initrd.img); the kernel applies the update for the running CPU before
+# it brings up the other cores, which is the only point at which some errata
+# fixes work. CPUs with no matching update ignore it.
+set -euo pipefail
+out=${1:-/boot/microcode.img}
+fw=${NUKE_FIRMWARE_DIR:-/usr/lib/firmware}
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+d=$tmp/kernel/x86/microcode
+mkdir -p "$d"
+
+shopt -s nullglob
+intel=("$fw"/intel-ucode/*)
+(( ${#intel[@]} )) && cat "${intel[@]}" > "$d/GenuineIntel.bin"
+# linux-firmware installs its files compressed; the kernel needs them raw here.
+# (The *.asc signature files next to them are not microcode.)
+for f in "$fw"/amd-ucode/microcode_amd*.bin "$fw"/amd-ucode/microcode_amd*.bin.zst "$fw"/amd-ucode/microcode_amd*.bin.xz; do
+  case $f in
+    *.zst) zstd -q -dc "$f" ;;
+    *.xz)  xz -dc "$f" ;;
+    *)     cat "$f" ;;
+  esac
+done > "$d/AuthenticAMD.bin"
+[[ -s $d/AuthenticAMD.bin ]] || rm -f "$d/AuthenticAMD.bin"
+[[ -n $(ls "$d") ]] || { echo "nuke-mkmicrocode: no microcode in $fw" >&2; exit 1; }
+
+# The early loader only reads uncompressed newc archives.
+( cd "$tmp" && find kernel -print0 | LC_ALL=C sort -z |
+    cpio --null -o -H newc --quiet --reproducible ) > "$out.tmp"
+mv "$out.tmp" "$out"
+echo "nuke-mkmicrocode: $out ($(du -h "$out" | cut -f1)): $(cd "$d" && ls | tr '\n' ' ')"

@@ -35,7 +35,7 @@ b_config() {
   # 1. Configuration overlay from the project (configuration/rootfs -> /)
   cp -a --no-preserve=ownership "$NUKE_ROOT/configuration/rootfs/." /
   chmod 755 /usr/lib/nukeos/live-setup.sh /usr/lib/systemd/system-generators/nukeos-live-generator
-  chmod 755 /usr/sbin/nuke-mkinitramfs /usr/lib/nukeos/initramfs/init
+  chmod 755 /usr/sbin/nuke-mkinitramfs /usr/sbin/nuke-mkmicrocode /usr/lib/nukeos/initramfs/init /usr/lib/nukeos/nuke-zram
 
   # 2. Identity (os-release(5)); no URLs are claimed for infrastructure that does not exist.
   cat > /usr/lib/os-release << EOF
@@ -98,6 +98,10 @@ EOF
     systemctl enable systemd-networkd
     systemctl disable systemd-networkd-wait-online || true
   fi
+  # Memory: compressed swap in RAM, and systemd-oomd ending runaway processes
+  # under memory pressure before the whole system stalls.
+  systemctl enable nuke-zram
+  [[ -f /usr/lib/systemd/system/systemd-oomd.service ]] && systemctl enable systemd-oomd
   # pkexec ships without setuid (minimal setuid policy, SECURITY.md): nothing in
   # Nuke OS needs it, administration uses sudo. polkit authentication dialogs
   # use polkit-agent-helper-1, which keeps its setuid bit.

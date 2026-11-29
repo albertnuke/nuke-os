@@ -1,39 +1,46 @@
-# Nuke OS window decoration theme for labwc (openbox-3 themerc keys, labwc-theme(5)).
-# Original work for Nuke OS, MIT. Buttons use labwc's built-in icons.
+# Nuke OS window theme "Nuke" for labwc: dark, flat, rounded (corner radius
+# and fonts are set in rc.xml). Original work, MIT.
 border.width: 1
-padding.height: 7
-window.titlebar.padding.width: 6
+window.titlebar.padding.width: 8
+window.titlebar.padding.height: 6
 window.label.text.justify: center
 
-window.active.border.color: #22D3EE
-window.inactive.border.color: #1E293B
+window.active.border.color: #1F2C44
+window.inactive.border.color: #121A29
 window.active.indicator.toggled-keybind.color: #F59E0B
-window.active.title.bg.color: #111A2E
-window.inactive.title.bg.color: #0B1220
+window.active.title.bg.color: #0C1322
+window.inactive.title.bg.color: #080D17
 window.active.label.text.color: #E6EDF7
-window.inactive.label.text.color: #7C8BA1
-window.active.button.unpressed.image.color: #22D3EE
-window.inactive.button.unpressed.image.color: #64748B
-window.active.button.hover.image.color: #A5F3FC
-window.active.shadow.size: 18
-window.inactive.shadow.size: 10
-window.active.shadow.color: #00000080
-window.inactive.shadow.color: #00000050
+window.inactive.label.text.color: #64748B
+
+window.button.width: 30
+window.button.height: 24
+window.button.spacing: 4
+window.button.hover.bg.color: #94A3B830
+window.button.hover.bg.corner-radius: 8
+window.active.button.unpressed.image.color: #CBD5E1
+window.inactive.button.unpressed.image.color: #475569
+window.active.button.hover.image.color: #FFFFFF
+
+window.active.shadow.size: 28
+window.inactive.shadow.size: 14
+window.active.shadow.color: #000000A0
+window.inactive.shadow.color: #00000060
 
 menu.border.width: 1
-menu.border.color: #22D3EE
-menu.items.bg.color: #111A2E
+menu.border.color: #22304A
+menu.items.bg.color: #0B111D
 menu.items.text.color: #E6EDF7
-menu.items.active.bg.color: #0E7490
+menu.items.active.bg.color: #164E63
 menu.items.active.text.color: #FFFFFF
-menu.items.padding.x: 10
-menu.items.padding.y: 5
-menu.title.bg.color: #0B1220
+menu.items.padding.x: 12
+menu.items.padding.y: 6
+menu.title.bg.color: #080D17
 menu.title.text.color: #22D3EE
 menu.separator.color: #1E293B
 
-osd.bg.color: #111A2E
-osd.border.color: #22D3EE
+osd.bg.color: #0B111D
+osd.border.color: #22304A
 osd.border.width: 1
 osd.label.text.color: #E6EDF7
 osd.window-switcher.style-classic.item.active.border.color: #22D3EE

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Screen locking on idle and suspend
+Comment=Locks the session after 10 minutes without input and before sleep
+Exec=/usr/bin/nuke-idle
+NoDisplay=true
+OnlyShowIn=LXQt;
+X-LXQt-Need-Tray=false

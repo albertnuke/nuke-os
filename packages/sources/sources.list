@@ -327,3 +327,31 @@ https://github.com/hramrach/lm-sensors/archive/V3-6-2/lm-sensors-3-6-2.tar.gz  m
 # Not in BLFS 13.1: upstream releases, pinned on first fetch.
 https://www.freedesktop.org/software/plymouth/releases/plymouth-26.134.222.tar.xz  tofu  blfs
 https://github.com/fastfetch-cli/fastfetch/archive/2.71.0/fastfetch-2.71.0.tar.gz  tofu  blfs
+
+# --- Milestone 0.2, hardware support: CPU microcode (loaded early), Intel Sound
+# Open Firmware (laptop audio DSPs, BLFS "About Firmware"), VA-API video drivers,
+# tablets, PCI/USB tools.
+https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files/archive/microcode-20261110/intel-microcode-20261110.tar.gz  tofu  blfs
+https://github.com/thesofproject/sof-bin/releases/download/v2026.09.2/sof-bin-2026.09.2.tar.gz  tofu  blfs
+https://github.com/intel/libva/archive/2.24.1/libva-2.24.1.tar.gz  md5:6de86c7c9d47963108c52a51af9ac191  blfs
+https://github.com/lfs-book/gmmlib/archive/v22.10.0/gmmlib-22.10.0.tar.gz  md5:f94f6903e7df944c7a064f85b1b4a99b  blfs
+https://github.com/lfs-book/intel-media-driver/archive/v26.2.4/intel-media-driver-26.2.4.tar.gz  md5:507c81a204cbb38da19ac915ec16a618  blfs
+https://github.com/intel/intel-vaapi-driver/releases/download/2.4.1/intel-vaapi-driver-2.4.1.tar.bz2  md5:073fce0f409559109ad2dd0a6531055d  blfs
+https://github.com/linuxwacom/libwacom/releases/download/libwacom-2.19.1/libwacom-2.19.1.tar.xz  md5:83baa1eb388d506b670d13a8a18ff224  blfs
+https://mj.ucw.cz/download/linux/pci/pciutils-3.15.0.tar.gz  md5:20b8e936cce9784444961088c8801f68  blfs
+https://kernel.org/pub/linux/utils/usb/usbutils/usbutils-019.tar.xz  md5:67a8eb4782540058d0648f83ecabdf6c  blfs
+
+# --- Milestone 0.2, lock screen (not in BLFS 13.1). Release signatures verified
+# 2026-11-28 before pinning: Simon Ser, key 34FF9526CFEF0E97A340E2E40FDE7BE0E88F5E48
+# (same key on github.com/emersion.gpg and keys.openpgp.org).
+https://github.com/swaywm/swaylock/releases/download/v1.8.6/swaylock-1.8.6.tar.gz  tofu  blfs
+https://github.com/swaywm/swayidle/releases/download/v1.9.1/swayidle-1.9.1.tar.gz  tofu  blfs
+
+# --- Milestone 0.2, desktop look (not in BLFS 13.1): Qt theme engine, UI and
+# monospace fonts, icon theme.
+# Kvantum: signature verified 2026-11-28, Pedram Pourang, key
+# 19DFDF3A579BD509DBB572D8BE793007AD22DF7E (github.com/tsujan.gpg, keys.openpgp.org).
+https://github.com/tsujan/Kvantum/releases/download/V1.1.9/Kvantum-1.1.9.tar.xz  tofu  blfs
+https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip  tofu  blfs
+https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip  tofu  blfs
+https://github.com/PapirusDevelopmentTeam/papirus-icon-theme/archive/20260801/papirus-icon-theme-20260801.tar.gz  tofu  blfs

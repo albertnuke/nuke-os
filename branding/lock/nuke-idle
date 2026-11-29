@@ -1,0 +1,13 @@
+#!/bin/bash
+# nuke-idle — idle and sleep locking for the Wayland session (Nuke OS),
+# started with the session (/etc/xdg/autostart/nuke-idle.desktop).
+#   * 10 minutes without input: lock;
+#   * before suspend or hibernation: lock (the screen is locked on resume);
+#   * loginctl lock-session: lock.
+# Set NUKE_IDLE_LOCK_SECONDS in ~/.config/environment.d or the session to change
+# the time-out; 0 turns idle locking off.
+t=${NUKE_IDLE_LOCK_SECONDS:-600}
+args=(-w)
+(( t > 0 )) && args+=(timeout "$t" 'nuke-lock --idle')
+args+=(before-sleep 'nuke-lock --idle' lock 'nuke-lock')
+exec swayidle "${args[@]}"

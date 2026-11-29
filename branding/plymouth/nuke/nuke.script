@@ -5,8 +5,8 @@
 # under the wordmark. Password prompts (encrypted disks) and messages are shown
 # below it. The images are rendered from branding/artwork/*.svg by the build.
 
-Window.SetBackgroundTopColor(0.020, 0.035, 0.071);     # #050912
-Window.SetBackgroundBottomColor(0.043, 0.071, 0.125);  # #0B1220
+Window.SetBackgroundTopColor(0.012, 0.024, 0.047);     # #03060C
+Window.SetBackgroundBottomColor(0.027, 0.047, 0.090);  # #070C17
 
 sw = Window.GetWidth();
 sh = Window.GetHeight();

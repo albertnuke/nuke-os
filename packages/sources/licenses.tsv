@@ -270,3 +270,18 @@ lm-sensors	LGPL-2.1-or-later AND GPL-2.0-or-later
 plymouth	GPL-2.0-or-later
 fastfetch	MIT
 libsndfile	LGPL-2.1-or-later
+intel-microcode	LicenseRef-Intel-microcode-redistributable
+sof-bin	LicenseRef-SOF-Intel-binary AND LicenseRef-SOF-NXP-binary
+libva	MIT
+gmmlib	MIT
+intel-media-driver	MIT AND BSD-3-Clause
+intel-vaapi-driver	MIT
+libwacom	HPND
+pciutils	GPL-2.0-or-later
+usbutils	GPL-2.0-or-later
+swaylock	MIT
+swayidle	MIT
+Kvantum	GPL-3.0-or-later
+Inter	OFL-1.1
+JetBrainsMono	OFL-1.1
+papirus-icon-theme	GPL-3.0-only
