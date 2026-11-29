@@ -415,6 +415,13 @@ def main():
                         ok('nuke_search', res['apps']['search_finds_firefox'])
                     probe('store_close', 'pkill -u nuke -x nuke-software; echo closed', 30)
 
+                # The shared MIME database knows every type an installed package
+                # defines (file types in the file manager and "Open with").
+                out = probe('mime', r"""for f in /usr/share/mime/packages/*.xml; do grep -o '<mime-type type="[^"]*"' "$f" | cut -d'"' -f2; done | sort -u > /tmp/mime-want; """
+                            r"""cat /usr/share/mime/types /usr/share/mime/aliases | tr ' ' '\n' | sort -u > /tmp/mime-have; """
+                            r"""echo "mime-missing=$(comm -23 /tmp/mime-want /tmp/mime-have | wc -l) of $(wc -l < /tmp/mime-want)"; comm -23 /tmp/mime-want /tmp/mime-have | head -5""", 60)
+                ok('mime_database_complete', re.search(r'mime-missing=0 of [1-9]', out))
+
                 # File manager services: trusted installer icon (gvfs metadata),
                 # the Trash (gvfs), disks seen by udisks2 (USB drives mount
                 # through it).

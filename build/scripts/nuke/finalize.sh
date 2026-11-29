@@ -120,6 +120,14 @@ EOF
     systemctl set-default multi-user.target
   fi
 
+  # Shared caches, regenerated from everything installed. Packages built after
+  # the tool that maintains a cache (libfm-qt and kcoreaddons after
+  # shared-mime-info, applications after desktop-file-utils) only drop their
+  # files in place; without this the image's contents depended on build order.
+  command -v update-mime-database >/dev/null && update-mime-database /usr/share/mime
+  command -v update-desktop-database >/dev/null && update-desktop-database -q /usr/share/applications
+  command -v glib-compile-schemas >/dev/null && glib-compile-schemas /usr/share/glib-2.0/schemas
+
   # 5. Image hygiene: a fresh machine-id is generated on every boot of the image.
   rm -f /etc/machine-id /var/lib/dbus/machine-id
   : > /etc/machine-id
