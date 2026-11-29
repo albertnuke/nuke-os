@@ -127,16 +127,52 @@ def build_order():
     return finished
 
 
+# Source archive names: name-1.2.3.tar.xz, name-1.2.3.src.tar.xz, icu4c-78.3-sources.tgz,
+# LVM2.2.03.42.tgz, tcl8.6.17-src.tar.gz.
+_EXT = r'(?:[.-](?:src|source|sources|orig))?\.(?:tar\.(?:gz|xz|bz2|zst|lz)|tgz|tbz2|zip)'
+ARCHIVE = [re.compile(r'([A-Za-z0-9_.+-]+?)[-_]v?(\d[\w.+~]*?)' + _EXT + r'\b'),
+           re.compile(r'\b(LVM2)\.(\d+(?:\.\d+)+)' + _EXT + r'\b'),        # the one name ending in a digit
+           re.compile(r'\b([A-Za-z]+)(\d+(?:\.\d+)+)' + _EXT + r'\b')]
+
+
+def archive_version(text):
+    for rx in ARCHIVE:
+        m = rx.search(text)
+        if m:
+            return m.group(1).lower(), m.group(2)
+    return None
+
+
 def versions():
-    """Upstream versions from the source list's file names."""
+    """Upstream versions by name, from the source list's file names."""
     out = {}
     for line in open(SOURCES):
         if not line.strip() or line.startswith('#'):
             continue
-        name = line.split()[0].rsplit('/', 1)[-1]
-        m = re.match(r'^(.+?)[-_]v?(\d[\w.+~]*?)(?:\.orig)?\.(?:tar\.(?:gz|xz|bz2|zst|lz)|tgz|tbz2|zip)$', name)
-        if m:
-            out.setdefault(m.group(1).lower(), m.group(2))
+        v = archive_version(line.split()[0].rsplit('/', 1)[-1])
+        if v:
+            out.setdefault(*v)
+    return out
+
+
+def step_versions():
+    """Manifest name -> version of the first source archive its build step unpacks."""
+    out = {}
+    for sub in ('lfs', 'blfs', 'nuke'):
+        d = os.path.join(PROJECT, 'build/scripts', sub)
+        for f in sorted(os.listdir(d)):
+            if not f.endswith('.sh'):
+                continue
+            text = open(os.path.join(d, f)).read()
+            funcs = {m.group(1): m.group(2) for m in
+                     re.finditer(r'^(b_[\w.+-]+)\(\)\s*\{[ \t]*(?:#[^\n]*)?\n(.*?)^\}', text, re.M | re.S)}
+            for m in re.finditer(r'^(b_[\w.+-]+)\(\)\s*\{(.*)\}\s*(?:#.*)?$', text, re.M):
+                funcs.setdefault(m.group(1), m.group(2))
+            for m in re.finditer(r'^step\s+(?:\$\w+|\w+)\.(\S+)\s+("[^"]*"|\S+)', text, re.M):
+                name, fn = m.group(1), m.group(2)
+                v = archive_version(fn.strip('"') if fn.startswith('"') else funcs.get(fn, ''))
+                if v:
+                    out.setdefault(name, v[1])
     return out
 
 
@@ -190,7 +226,7 @@ def file_digest(path, st):
 def main():
     t0 = time.time()
     order = build_order()
-    vers, lics = versions(), licenses()
+    vers, lics, stepvers = versions(), licenses(), step_versions()
     nuke_version = re.search(r'^NUKE_VERSION_ID=(\S+)', open(PROJECT + '/VERSION').read(), re.M).group(1)
     # Files the configure stage created (it re-applies on every build): ctime
     # after the start of its last run.
@@ -202,8 +238,10 @@ def main():
     owner = {}
     manifests = sorted((f[:-6] for f in os.listdir(MANIFESTS) if f.endswith('.files')),
                        key=lambda m: (order.get(m, 0), m))
+    manifest_of = {}
     for m in manifests:
         name = pkgname(m)
+        manifest_of[name] = m
         for line in open(os.path.join(MANIFESTS, m + '.files')):
             p = line.rstrip('\n')
             if p:
@@ -275,7 +313,7 @@ def main():
         elif name == 'linux-api-headers':
             pkgver = vers.get('linux', nuke_version)
         else:
-            pkgver = lookup(vers, name) or nuke_version
+            pkgver = stepvers.get(manifest_of.get(name, name)) or lookup(vers, name) or nuke_version
         pkgver = re.sub(r'[^A-Za-z0-9._+~]', '_', pkgver)
         prev = previous.get(name)
         if prev and prev['pkgver'] == pkgver:
@@ -339,6 +377,24 @@ def main():
     open(conf, 'w').write(f'[options]\nArchitecture = {ARCH}\nSigLevel = Never\nLocalFileSigLevel = Never\n')
     subprocess.run(['pacman', '-U', '--dbonly', '--noconfirm', '--noscriptlet', '--config', conf,
                     '--dbpath', DBPATH] + sorted(built), check=True, stdout=subprocess.DEVNULL)
+    # --dbonly records no checksums for configuration files ("(null)"): without
+    # them an update takes every file in /etc for a user edit and never
+    # installs a new default. Record the installed (packaged) files' MD5.
+    local = os.path.join(DBPATH, 'local')
+    for entry in os.listdir(local):
+        files = os.path.join(local, entry, 'files')
+        if not os.path.isfile(files):
+            continue
+        lines, in_backup, changed = open(files).read().split('\n'), False, False
+        for i, line in enumerate(lines):
+            if line.startswith('%'):
+                in_backup = line == '%BACKUP%'
+            elif in_backup and '\t' in line:
+                path = line.split('\t', 1)[0]
+                lines[i] = path + '\t' + hashlib.md5(open('/' + path, 'rb').read()).hexdigest()
+                changed = True
+        if changed:
+            open(files, 'w').write('\n'.join(lines))
     total = sum(os.path.getsize(b) for b in built)
     bumped = sorted(n for n in state if previous.get(n) and (previous[n]['pkgver'], previous[n]['pkgrel'])
                     != (state[n]['pkgver'], state[n]['pkgrel']))
