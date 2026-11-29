@@ -104,9 +104,10 @@ step() {
     (( rc == 0 )) && break
     # NUKE-019: under Rosetta an x86_64 process (make, ninja, sh) very rarely
     # dies with SIGSEGV/SIGBUS/SIGILL. Retry such a crash once, keeping the first
-    # log; a genuine, reproducible crash fails again and stops the build.
+    # log; a genuine, reproducible crash fails again and stops the build. GLib
+    # tools report a crashed child as "Child process killed by signal N".
     if (( attempt == 1 )) && { (( rc == 132 || rc == 135 || rc == 139 )) ||
-         tail -n 300 "$logf" | grep -qE 'FAILED: \[code=(132|135|139)\]|Error (132|135|139)\b|Segmentation fault|Bus error|Illegal instruction'; }; then
+         tail -n 300 "$logf" | grep -qE 'FAILED: \[code=(132|135|139)\]|Error (132|135|139)\b|Segmentation fault|Bus error|Illegal instruction|killed by signal (4|7|11)\b'; }; then
       mv "$logf" "${logf%.log}.crash-attempt1.log"
       warn "$name: a process crashed (exit $rc; see ${logf#$NUKE_ROOT/} .crash-attempt1); retrying once (NUKE-019)"
       continue
