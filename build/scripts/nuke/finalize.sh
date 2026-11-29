@@ -147,6 +147,11 @@ EOF
   command -v update-desktop-database >/dev/null && update-desktop-database -q /usr/share/applications
   command -v glib-compile-schemas >/dev/null && glib-compile-schemas /usr/share/glib-2.0/schemas
 
+  # The toolchain stage's autoconf defaults for cross builds: autoconf reads
+  # /usr/share/config.site by default, so it would affect software compiled on
+  # Nuke OS.
+  rm -f /usr/share/config.site
+
   # 5. Image hygiene: a fresh machine-id is generated on every boot of the image.
   rm -f /etc/machine-id /var/lib/dbus/machine-id
   : > /etc/machine-id

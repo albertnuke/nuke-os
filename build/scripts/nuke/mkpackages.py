@@ -74,7 +74,21 @@ UAPI_DIRS = tuple(f'/usr/include/{d}/' for d in (       # Linux 6.18 "make heade
     'scsi', 'sound', 'video', 'xen'))
 # Files a package installs only when they changed: chapter 5's identical build
 # had already written them, so chapter 8 recorded nothing.
-EXTRA_OWNERS = {'/usr/include/gnu/stubs-64.h': 'glibc'}
+EXTRA_OWNERS = [('/usr/include/gnu/stubs-64.h', 'glibc'),
+                # Links made once by the toolchain stages and never written again.
+                ('/usr/bin/awk', 'gawk'), ('/usr/bin/cc', 'gcc'), ('/usr/bin/sh', 'bash'),
+                # The file system skeleton (LFS chapters 4 and 7).
+                ('/bin', 'filesystem'), ('/lib', 'filesystem'), ('/sbin', 'filesystem'), ('/lib64/*', 'filesystem'),
+                ('/var/lock', 'filesystem'), ('/var/run', 'filesystem'), ('/etc/mtab', 'filesystem'),
+                # Made from sources on the build VM (host/grub-font.sh) before packaging.
+                ('/usr/share/grub/unicode.pf2', 'grub'), ('/usr/share/nukeos/grub-theme/*.pf2', 'nuke-branding')]
+
+
+def extra_owner(path):
+    for pattern, name in EXTRA_OWNERS:
+        if fnmatch.fnmatchcase(path, pattern):
+            return name
+    return None
 # Manifest names that are not the package's name.
 RENAME = {'install-6.18.65': 'linux'}
 
@@ -85,6 +99,9 @@ def log(msg):
 
 def excluded(path):
     if path.startswith(MIME_DIR) and not path.startswith(MIME_SOURCES):
+        return True
+    # Service enablement and aliases (systemctl enable): per-machine state.
+    if path.startswith(('/etc/systemd/system/', '/etc/systemd/user/')) and os.path.islink(path):
         return True
     return any(fnmatch.fnmatchcase(path, pat) for pat in EXCLUDE)
 
@@ -204,8 +221,8 @@ def main():
     owner = {p: o for p, o in owner.items() if p in on_disk}
     unowned = []
     for p in sorted(on_disk - owner.keys()):
-        if p in EXTRA_OWNERS:
-            owner[p] = EXTRA_OWNERS[p]
+        if extra_owner(p):
+            owner[p] = extra_owner(p)
         elif p.startswith(UAPI_DIRS):
             owner[p] = 'linux-api-headers'
         elif os.lstat(p).st_ctime >= configure_start:
@@ -216,6 +233,8 @@ def main():
         log(f'{len(unowned)} files belong to no package:')
         for p in unowned[:60]:
             print('   ', p)
+        if os.environ.get('NUKE_PACKAGES_UNOWNED_LIST'):
+            open(os.environ['NUKE_PACKAGES_UNOWNED_LIST'], 'w').write(''.join(p + '\n' for p in unowned))
         if os.environ.get('NUKE_PACKAGES_ALLOW_UNOWNED') != '1':
             sys.exit(1)
         log('continuing (NUKE_PACKAGES_ALLOW_UNOWNED=1); they are left out of every package')
@@ -251,7 +270,7 @@ def main():
                 if p.startswith('/etc/'):
                     backup.append(p[1:])
         content = digest.hexdigest()
-        if name.startswith('nuke-'):
+        if name.startswith('nuke-') or name == 'filesystem':
             pkgver = nuke_version
         elif name == 'linux-api-headers':
             pkgver = vers.get('linux', nuke_version)
@@ -274,11 +293,17 @@ def main():
         info += [f'backup = {b}' for b in backup]
         open(os.path.join(tmp, '.PKGINFO'), 'w').write('\n'.join(info) + '\n')
         listing = os.path.join(tmp, 'list')
-        open(listing, 'w').write(''.join(p[1:] + '\n' for p in entries))
+        open(listing, 'w').write(''.join(p + '\n' for p in entries))
         env = dict(os.environ, LANG='C', LC_ALL='C')
+        listing2 = os.path.join(tmp, 'list-mtree')
+        open(listing2, 'w').write('.PKGINFO\n' + open(listing).read())
+        listing3 = os.path.join(tmp, 'list-pkg')
+        open(listing3, 'w').write('.MTREE\n.PKGINFO\n' + open(listing).read())
+        # bsdtar runs in tmp (for .PKGINFO/.MTREE) and stores the absolute
+        # paths of the list without their leading "/".
         r = subprocess.run(['bsdtar', '-cnf', '-', '--format=mtree',
                             '--options=!all,use-set,type,uid,gid,mode,time,size,md5,sha256,link',
-                            '-C', tmp, '.PKGINFO', '-C', '/', '-T', listing], capture_output=True, env=env)
+                            '-T', listing2], capture_output=True, env=env, cwd=tmp)
         if r.returncode != 0:
             sys.exit(f'bsdtar (mtree) failed for {name}: {r.stderr.decode(errors="replace")[:2000]}')
         mtree = r.stdout
@@ -286,8 +311,8 @@ def main():
             subprocess.run(['gzip', '-c', '-f', '-n'], input=mtree, stdout=f, check=True)
         out = os.path.join(REPO, f'{name}-{full}-{ARCH}.pkg.tar.zst')
         with open(out + '.part', 'wb') as f:
-            tar = subprocess.Popen(['bsdtar', '-cnf', '-', '-C', tmp, '.MTREE', '.PKGINFO', '-C', '/', '-T', listing],
-                                   stdout=subprocess.PIPE, env=env)
+            tar = subprocess.Popen(['bsdtar', '-cnf', '-', '-T', listing3], stdout=subprocess.PIPE,
+                                   stderr=subprocess.DEVNULL, env=env, cwd=tmp)
             subprocess.run(['zstd', '-q', '-c', '-T0', '-15'], stdin=tar.stdout, stdout=f, check=True)
             if tar.wait() != 0:
                 sys.exit(f'bsdtar failed for {name}')

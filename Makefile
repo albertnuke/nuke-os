@@ -52,6 +52,7 @@ configure: vm
 # Milestone 0.4: pacman packages, repository (build/output/repo/) and the
 # image's package database, from the file manifests.
 packages: vm
+	@$(LIMA) sudo bash $(SCRIPTS)/host/grub-font.sh
 	@$(CHROOT) $(SCRIPTS)/nuke/packages.sh
 
 # Cross-compile natively on the VM with the project's own chapter-5 cross GCC,
@@ -76,7 +77,6 @@ xcc-check: xcc
 	  rc=$$?; cp build/logs/xcc-compare.txt tests/results/ 2>/dev/null; exit $$rc
 
 iso: vm
-	@$(LIMA) sudo bash $(SCRIPTS)/host/grub-font.sh
 	@$(CHROOT) $(SCRIPTS)/nuke/mkiso.sh
 	@$(MAKE) --no-print-directory release-files
 
