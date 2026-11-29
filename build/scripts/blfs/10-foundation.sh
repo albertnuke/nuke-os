@@ -123,7 +123,9 @@ b_pixman() {
 b_harfbuzz() {
   unpack harfbuzz-14.3.1.tar.xz
   # Deviation: without graphite2 for now (needed only for Graphite smart fonts).
-  meson_build -D graphite2=disabled -D tests=disabled
+  # Cairo is built later (batch 20); hb-view and libharfbuzz-cairo are not
+  # needed, so the option is pinned instead of depending on build order.
+  meson_build -D graphite2=disabled -D tests=disabled -D cairo=disabled
   ninja install
 }
 # (cairo and Pango are built at the end of batch 20, after the X11 libraries,

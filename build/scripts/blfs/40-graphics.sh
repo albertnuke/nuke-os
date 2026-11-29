@@ -91,7 +91,9 @@ b_vulkan-loader() {
 
 b_libva() {
   unpack libva-2.24.1.tar.gz
-  meson_build
+  # Without the legacy GLX interface (Mesa is built after libva, and nothing
+  # uses it); pinned instead of depending on build order.
+  meson_build -D with_glx=no
   ninja install
 }
 
