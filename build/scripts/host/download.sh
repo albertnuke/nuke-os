@@ -34,8 +34,14 @@ export -f fetch; export NUKE_SOURCES LFS_MIRROR
 
 if (( ! verify_only )); then
   log "downloading sources (parallel)"
-  grep -E '^https?://' "$LIST" | awk '{print $1, $3}' | xargs -P 8 -L 1 bash -c 'fetch "$@"' _ \
-    || die "one or more downloads failed"
+  if ! grep -E '^https?://' "$LIST" | awk '{print $1, $3}' | xargs -P 8 -L 1 bash -c 'fetch "$@"' _; then
+    # Some servers (kernel.org's mirrors) refuse bursts of parallel requests:
+    # fetch whatever is still missing once more, one file at a time.
+    log "retrying failed downloads one at a time"
+    sleep 10
+    grep -E '^https?://' "$LIST" | awk '{print $1, $3}' | xargs -P 1 -L 1 bash -c 'fetch "$@"' _ \
+      || die "one or more downloads failed"
+  fi
 fi
 
 log "verifying checksums"
