@@ -35,9 +35,20 @@ The line for `NukeOS-x86_64.iso` must say `OK`. On macOS use
 The image is a hybrid ISO: write it to the whole stick, not to a partition,
 and not by copying the file onto it.
 
-- **Any system:** [balenaEtcher](https://etcher.balena.io/) or
-  [Ventoy](https://www.ventoy.net/).
+- **Any system:** [balenaEtcher](https://etcher.balena.io/). (Ventoy and
+  similar multi-ISO tools are untested with Nuke OS's live boot.)
 - **Windows:** [Rufus](https://rufus.ie/), in "DD image" mode when it asks.
+- **macOS:** find the stick with `diskutil list` (for example `/dev/disk4`;
+  **double-check the size, the wrong number erases another disk**), then:
+
+  ```bash
+  diskutil unmountDisk /dev/disk4
+  ```
+
+  ```bash
+  sudo dd if=NukeOS-x86_64.iso of=/dev/rdisk4 bs=4m
+  ```
+
 - **Linux:** find the stick's device name with `lsblk` (for example
   `/dev/sdb`; **double-check it, the wrong name erases another disk**), then:
 
@@ -51,11 +62,19 @@ and not by copying the file onto it.
 
 ## 3. Boot the live system
 
-1. Plug in the stick and start the computer's boot menu (usually F12, F11,
-   F9, F8 or Esc right after power-on; on many laptops the firmware setup is
-   F2 or Del). Turn **Secure Boot off** there if it is on.
-2. Pick the USB stick (on UEFI machines, the "UEFI:" entry).
-3. In the Nuke OS menu, choose **Try Nuke OS**. The live desktop runs from
+1. If Windows stays on the computer, write down its BitLocker recovery key
+   first (changing firmware settings can make Windows ask for it) and turn
+   off Windows *Fast Startup* (Control Panel > Power Options > *Choose what
+   the power buttons do*).
+2. Turn **Secure Boot off** in the firmware setup (usually F2, Del, F1 or
+   F10 right after power-on; then *Security*, *Boot* or *Authentication*).
+3. Plug in the stick and open the computer's boot menu right after power-on:
+   usually F12 (Acer, Dell, Lenovo, Framework, many desktops), Esc (ASUS
+   laptops, HP then F9), F11 (MSI) or F8; on Microsoft Surface hold Volume
+   Down while pressing Power. From Windows: hold Shift while clicking
+   *Restart*, then *Use a device*.
+4. Pick the USB stick (on UEFI machines, the "UEFI:" entry).
+5. In the Nuke OS menu, choose **Try Nuke OS**. The live desktop runs from
    the stick; nothing on the computer's disks is changed.
 
 Check that Wi-Fi, sound, the touchpad and the screen work before you install.
@@ -97,8 +116,9 @@ Double-click **Install Nuke OS** on the live desktop (or choose
 
 ## What does not work yet
 
-- No package manager, no updates and no web browser in the image yet
-  (milestone 0.4). The system stays as installed.
+- The base system has no updates yet (milestone 0.4): it stays as
+  installed. Applications, including web browsers, install and update from
+  Flathub with Nuke Software or `nuke` (`nuke install firefox`).
 - No disk encryption (LUKS) in the installer yet.
 - No Secure Boot.
 - NVIDIA GPUs use the open nouveau driver only (no proprietary driver).
@@ -116,6 +136,8 @@ The full list, with workarounds: [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
 | No sound on an Intel laptop | Report the output of `aplay -l` and `lspci -k` in an issue |
 | The installed system does not appear in the firmware boot menu | Some firmware only finds `\EFI\BOOT\BOOTX64.EFI`, which the installer also writes; choose that entry |
 | Windows is missing from the boot menu | Windows can still be started from the firmware boot menu (F12 etc.) |
+| The installer finds no disk | Look in the firmware for a SATA/storage mode of "RAID" or "Intel RST" without VMD; Nuke OS supports AHCI and Intel VMD. Changing the mode can stop an installed Windows from starting, so only do it on a disk you will erase |
+| Windows asks for a BitLocker recovery key | Enter the key from your Microsoft account (*Devices* > *BitLocker recovery keys*); it happens once after firmware settings change |
 
 Report problems with your computer's make and model:
 see [CONTRIBUTING.md](../CONTRIBUTING.md).
