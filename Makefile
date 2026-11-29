@@ -135,5 +135,5 @@ clean-output:
 
 # Stages from the master specification that do not exist yet. They fail loudly
 # instead of pretending to work; see ROADMAP.md for when each one lands.
-firmware graphics network packages flatpak applications installer release:
+firmware graphics network flatpak applications installer release:
 	@echo "make $@: not implemented yet — see ROADMAP.md" >&2; exit 2
