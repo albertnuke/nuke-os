@@ -392,6 +392,10 @@ protected:
             f.setBold(true);
             p.setFont(f);
             p.setPen(QColor(0xE6, 0xED, 0xF7));
+            if (r.height() < 72 || r.width() < 110) {      // too small for the details: the number only
+                p.drawText(r, Qt::AlignCenter, QString::number(number(i)));
+                continue;
+            }
             const QRectF top = r.adjusted(8, 6, -8, -r.height() / 2);
             p.drawText(top, Qt::AlignHCenter | Qt::AlignBottom, QString::number(number(i)));
             QFont s = font();

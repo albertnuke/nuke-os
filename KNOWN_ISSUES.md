@@ -169,6 +169,24 @@ automated install test erases a blank disk. Installing next to Windows (which
 shrinks its partition with ntfsresize) and manual layouts are offered by the
 installer but not tested yet: back up first.
 
+**NUKE-025 — Displays: no mirroring; work and school Wi-Fi in nmtui.** Nuke
+Displays extends the desktop across monitors but cannot show the same picture
+on two screens (wlroots compositors have no mirror mode). Nuke Wi-Fi joins
+open, WPA/WPA2/WPA3-Personal and hidden networks; networks that need a user
+name or certificate (802.1X, eduroam) are set up in nmtui (**Advanced…** in the
+Wi-Fi window, or **Network connections** in the menu).
+
+**NUKE-026 — Fixed after the first release (found on real hardware).** In
+0.2 Alpha (development build, v0.2.0-alpha-dev): the network applet never
+started (its autostart entry was installed under `/usr/etc`); a click on it
+could not open its network list on Wayland (nm-tray issue 72); saving a Wi-Fi
+network asked for an administrator password (and the live user has none); a
+second monitor stayed black (pcmanfm-qt put every desktop on the first screen
+with Qt 6.11.2 and later; upstream fix 1e47f660); LXQt's monitor settings
+cannot configure labwc. All fixed in 0.2.1 and covered by the desktop tests
+(Wi-Fi joined through the real click path on virtual radios, a two-monitor
+run); still untested on real hardware.
+
 **NUKE-014 — No boot splash or graphical GRUB theme.** *Resolved in 0.2:* the
 Plymouth theme `nuke` and the GRUB menu theme (branding/README.md); both are
 checked by `make test-desktop`.

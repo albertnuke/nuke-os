@@ -51,8 +51,11 @@ hardened base, and an installer.
 - **Privacy:** no telemetry or tracking, no connectivity checks, the hostname
   is not sent over DHCP, randomised Wi-Fi MAC addresses, no location lookups
   in the installer. See [docs/PRIVACY.md](docs/PRIVACY.md).
-- **Desktop services:** USB drives mount from the file manager or the panel
-  (udisks2), Trash, Bluetooth (`bluetoothctl`), sound, Wi-Fi, a lock screen.
+- **Desktop services:** **Wi-Fi** (click the network icon in the panel),
+  **Displays** for several monitors (arrange, resolution, scale, rotation;
+  the layout comes back when the monitors are plugged in again), USB drives
+  from the file manager or the panel (udisks2), Trash, Bluetooth
+  (`bluetoothctl`), sound, a lock screen.
 - **Stability:** compressed swap in RAM (zram) and systemd-oomd; every build
   is boot-, desktop- and install-tested in QEMU.
 
@@ -152,8 +155,9 @@ choose *Use a device* and pick the USB stick.
 
 In the Nuke OS menu, choose **Try Nuke OS**. The desktop runs from the stick
 and changes nothing on the computer's disks. Before installing, check that
-Wi-Fi (network icon in the panel), sound, the touchpad, the brightness keys
-and the screen work. If the picture is garbled or black, restart and choose
+Wi-Fi (click the network icon in the panel), sound, the touchpad, the
+brightness keys and the screen work. With a second monitor, arrange it in
+**Displays** (in the menu under Preferences). If the picture is garbled or black, restart and choose
 **Safe Graphics Mode**.
 
 ### 5. Install

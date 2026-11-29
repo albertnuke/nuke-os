@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.2.1 Alpha (development build)
+
+Fixes for problems found on the first real computer that ran Nuke OS.
+
+### Added
+- **Wi-Fi window** (Nuke Wi-Fi): a click on the network icon in the panel
+  lists the networks in range. Connect, with a password dialog (WPA, WPA2,
+  WPA3-Personal; open and OWE networks directly), disconnect, forget, hidden
+  networks, Wi-Fi on/off. **Advanced…** and the new **Network connections**
+  menu entry open nmtui (now built) for work and school networks (802.1X),
+  static addresses and saved connections.
+- **Displays** (Nuke Displays): arrange several monitors by dragging,
+  resolution, refresh rate, scale, rotation, turning screens on and off. A
+  change is reverted after 15 seconds unless kept, and a kept layout is saved
+  for that set of monitors and restored at login and on re-plug (kanshi).
+  Replaces LXQt's monitor settings in the menu, which cannot configure labwc.
+- wlr-randr, kanshi (with libscfg), nmtui (with popt, S-Lang, newt);
+  wpa_supplicant with access-point mode (Wi-Fi hotspots).
+
+### Fixed
+- The network applet never started: nm-tray installed its autostart entry
+  under `/usr/etc`. `make security` now fails if anything is installed there.
+- A click on the network icon did nothing: a tray applet cannot open a
+  pop-up on Wayland (nm-tray issue 72). It opens the Wi-Fi window instead.
+- Saving a Wi-Fi network asked for an administrator password, which the live
+  user does not have. Administrators may now change network connections from
+  their own active session without one (a polkit rule; SECURITY.md).
+- A second monitor stayed black: pcmanfm-qt put every desktop on the first
+  screen with Qt 6.11.2 and later (upstream fix 1e47f660, applied).
+
+### Tests
+- The desktop test finds the applet's icon in the panel, clicks it, and
+  joins a WPA2 network in the Wi-Fi window with the keyboard (two virtual
+  radios, one an access point), checking the address it gets.
+- A fifth desktop run with two monitors: the desktop on both screens, a
+  layout applied and saved in Displays, then restored by kanshi after being
+  changed.
+- Thermal and fan drivers are checked in every desktop run.
+
 ## 0.2 Alpha — exit criteria met 2026-11-29 (QEMU only)
 
 Published as a development build (pre-release `v0.2.0-alpha-dev`, 2026-11-29):

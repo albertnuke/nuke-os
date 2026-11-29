@@ -78,7 +78,8 @@ and not by copying the file onto it.
    the stick; nothing on the computer's disks is changed.
 
 Check that Wi-Fi, sound, the touchpad and the screen work before you install.
-Wi-Fi: the network icon in the panel. If the picture is garbled or black,
+Wi-Fi: click the network icon in the panel, pick your network and type its
+password. A second monitor: **Displays** in the menu (Preferences). If the picture is garbled or black,
 restart and pick **Safe Graphics Mode**.
 
 ## 4. Install
@@ -110,7 +111,14 @@ Double-click **Install Nuke OS** on the live desktop (or choose
   seconds.
 - Log in with the password you chose. The screen locks after 10 minutes
   without input and before suspend; **Super+L** locks it at once.
-- Wi-Fi: click the network icon in the panel. Sound: the speaker icon.
+- Wi-Fi: click the network icon in the panel (the **Wi-Fi** window). Work or
+  school networks that ask for a user name, hidden networks and static
+  addresses: **Advanced…** in that window, or **Network connections** in the
+  menu.
+- Several monitors: **Displays** in the menu. Drag the screens into place,
+  then **Apply**; the layout is saved and comes back when the same monitors
+  are connected.
+- Sound: the speaker icon.
   Display brightness: the keyboard's brightness keys.
 - `neofetch` (or `fastfetch`) in a terminal shows the system summary.
 
@@ -132,7 +140,8 @@ The full list, with workarounds: [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
 |---|---|
 | The computer does not boot from the stick | Turn off Secure Boot; pick the stick in the one-time boot menu; rewrite the stick in DD mode |
 | Garbled or black screen | Restart, choose **Safe Graphics Mode** |
-| No Wi-Fi | Run `lspci -k` (or `lsusb`) in a terminal and report the Wi-Fi chip in an issue |
+| No Wi-Fi networks listed | If the Wi-Fi window says no adapter was found, the chip's driver or firmware is missing: run `lspci -nnk` (or `lsusb`) in a terminal and report the Wi-Fi chip in an issue. If Wi-Fi is "switched off by a key or switch", press the laptop's Wi-Fi key (often Fn plus an antenna symbol) |
+| A second monitor stays black or is in the wrong place | Open **Displays**, check that it is on, and drag it next to the other screen; **Apply**, then **Keep these settings** |
 | No sound on an Intel laptop | Report the output of `aplay -l` and `lspci -k` in an issue |
 | The installed system does not appear in the firmware boot menu | Some firmware only finds `\EFI\BOOT\BOOTX64.EFI`, which the installer also writes; choose that entry |
 | Windows is missing from the boot menu | Windows can still be started from the firmware boot menu (F12 etc.) |
