@@ -170,6 +170,22 @@ b_xdg-desktop-portal() {
   ninja install
 }
 
+b_pacman() {
+  # Not in BLFS: the package manager of milestone 0.4 (system updates).
+  # Packages are zstd-compressed (libarchive must have zstd); downloads run as
+  # the unprivileged "alpm" user (pacman 7). The repository configuration and
+  # keyring come with the packaging stage (ROADMAP 0.4).
+  bsdtar --version | grep -q libzstd
+  unpack pacman-7.1.0.tar.xz
+  meson_build -D doc=disabled -D doxygen=disabled -D pkg-ext=.pkg.tar.zst \
+    -D crypto=openssl -D gpgme=enabled -D curl=enabled -D file-seccomp=enabled \
+    -D scriptlet-shell=/usr/bin/bash -D ldconfig=/usr/sbin/ldconfig
+  ninja install
+  getent passwd alpm >/dev/null ||
+    useradd --system --user-group --home-dir / --shell /usr/sbin/nologin --comment "pacman download user" alpm
+  pacman --version | grep -q 'Pacman v7.1.0'
+}
+
 b_nuke-apps() {
   local A=$NUKE_ROOT/applications/software
   # Flathub, from the pinned repository file (its URL and signing key): the
@@ -229,6 +245,7 @@ step blfs.pyparsing             b_pyparsing
 step blfs.flatpak               b_flatpak               /usr/bin/flatpak
 step blfs.xdg-desktop-portal    b_xdg-desktop-portal    /usr/libexec/xdg-desktop-portal
 step blfs.xdg-desktop-portal-lxqt "cm xdg-desktop-portal-lxqt-1.4.0.tar.xz" /usr/libexec/xdg-desktop-portal-lxqt
+step blfs.pacman                b_pacman                /usr/bin/pacman /usr/bin/repo-add /usr/bin/pacman-key /etc/pacman.conf
 step blfs.nuke-apps             b_nuke-apps             /usr/bin/nuke /usr/bin/nuke-software
 step blfs.nuke-welcome          b_nuke-welcome          /usr/bin/nuke-welcome /etc/xdg/autostart/nuke-welcome-autostart.desktop
 log "batch 98 (applications) complete"
