@@ -9,7 +9,7 @@ its current status. A milestone is reached only when its exit criteria are
 | **0.1 Alpha** — bootable base OS | LFS 13.1 base, PAM/sudo/nftables, hardened 6.18 LTS kernel, hybrid live ISO (BIOS/UEFI, CD/USB), 4-entry boot menu, console live session, build system, docs | **reached in QEMU** — all six exit criteria met (2026-11-27); not yet tested on physical hardware |
 | 0.2 Alpha — graphical desktop | Mesa/Vulkan, Wayland + labwc + XWayland, LXQt/Qt 6 shell, PipeWire/WirePlumber, NetworkManager + Wi-Fi, BlueZ, linux-firmware, make-ca, curl, Nuke theme/wallpaper/icons/cursor, SDDM or greetd login, lock screen, Plymouth splash, GRUB theme | **exit criteria met in QEMU** (2026-11-29; see below); development build published as pre-release `v0.2.0-alpha-dev`; real hardware: one user report from a laptop; the fixes are verified only in QEMU |
 | 0.3 Alpha — graphical installer | Calamares (Qt 6) branded as Nuke Installer: GPT/EFI, auto/manual partitioning, ext4 + optional Btrfs, LUKS2, users, hostname, bootloader; tested only on disposable virtual disks | **in progress** — the installer ships (ext4, GPT, UEFI/BIOS, users, GRUB) and is install-tested in QEMU; open: LUKS2 (NUKE-022), Btrfs |
-| 0.4 Alpha — packages & apps | pacman/libalpm, makepkg recipes for every package, signed repositories (stable/testing/development), base rebuilt with full hardening flags, `nuke` CLI, Flatpak + Flathub + portals, Sober/Steam/Discord/Spotify/Firefox via Flatpak | **in progress** — Flatpak, Flathub, portals, the `nuke` command and Nuke Software ship; open: pacman, recipes, signed repositories, base updates (NUKE-023) |
+| 0.4 Alpha — packages & apps | pacman/libalpm, makepkg recipes for every package, signed repositories (stable/testing/development), base rebuilt with full hardening flags, `nuke` CLI, Flatpak + Flathub + portals, Sober/Steam/Discord/Spotify/Firefox via Flatpak | **in progress** — Flatpak, Flathub, portals, the `nuke` command and Nuke Software ship; system updates (pacman, packages, signed repository): started 2026-11-29 (plan below); open: makepkg recipes, base updates (NUKE-023) |
 | 0.5 Beta — integrated system | Nuke Settings, Files, Terminal, Monitor, Software, Update, Security; AppArmor profiles; Btrfs snapshot rollback | planned |
 | 0.9 RC | integration and stability testing, full native-hardware test suites (NUKE-002), real-hardware matrix | planned |
 | 1.0 | stable release once the release criteria are met; Secure Boot evaluated | planned |
@@ -32,6 +32,39 @@ yet), works toward 0.3, which is in progress.
 4. Firewall active with default-deny inbound, hardening sysctls applied, root locked: verified by the boot test. **Met** (BIOS-CD run).
 5. `make security` static checks pass. **Met** (23/23).
 6. SBOM, package manifest, checksums, build/test reports generated. **Met.**
+
+## 0.4 Alpha — system updates: plan
+
+Exit criteria (all must be **tested**):
+
+1. pacman is installed, and every file the build installs belongs to exactly
+   one package in pacman's database (except generated caches, which hooks
+   rebuild), so `pacman -Qk` finds the system complete.
+2. The build turns each package step into a pacman package and the set into a
+   repository. Packages and the repository database are signed; the system
+   refuses unsigned or wrongly signed ones.
+3. `nuke update` (and an Updates page in Nuke Software) updates the system from
+   the repository: rebuilds the initramfs after a kernel update, refreshes
+   caches and the boot menu, and asks for a restart when needed.
+4. QEMU test: install a release, publish a newer package set to a test
+   repository, update with `nuke update`, reboot, and pass the desktop and
+   install checks again; a tampered package is refused.
+5. All 0.2 checks still pass.
+
+Steps:
+
+1. pacman 7.1 in the build (signature-checked source).
+2. File ownership: measure overlaps between the per-package file manifests
+   and fix them (files written by several steps, configuration files that
+   must be kept on update).
+3. A packaging stage: manifests to `.pkg.tar.zst` packages (`.PKGINFO`,
+   `.MTREE`), the image's local database, a repository with `repo-add`.
+4. Signing: an isolated test key for development and tests, never committed.
+   The release key, and where the public repository is hosted, are decisions
+   for the project owner.
+5. pacman hooks: initramfs and boot menu after kernel updates; MIME, desktop,
+   GSettings, font and icon caches; systemd reloads.
+6. `nuke update`, the Updates page, and the QEMU update test.
 
 ## 0.2 Alpha — exit criteria and progress
 
