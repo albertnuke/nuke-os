@@ -328,11 +328,17 @@ def main():
             # Hardware support: the broad kernel, PCI/USB tools, VA-API drivers,
             # early microcode (information: QEMU's CPU has no update to apply).
             out = probe('hardware_support', 'find /usr/lib/modules/$(uname -r) -name "*.ko*" | wc -l; lspci | head -4; lsusb | head -2; '
-                        'ls /usr/lib/dri/ | grep -E "_drv_video.so$" | tr "\\n" " "; echo; sudo dmesg | grep -i microcode | head -3')
+                        'ls /usr/lib/dri/ | grep -E "_drv_video.so$" | tr "\\n" " "; echo; sudo dmesg | grep -i microcode | head -3; '
+                        # Fans: on laptops that let the OS switch the fan on at
+                        # the firmware's temperature thresholds, the ACPI thermal
+                        # and fan drivers must be registered (they are built in).
+                        'for d in /sys/bus/acpi/drivers/thermal /sys/bus/platform/drivers/acpi-fan; do [ -d $d ] && echo "driver: $d"; done; '
+                        'for m in coretemp k10temp thinkpad_acpi dell_smm_hwmon; do modinfo -n $m >/dev/null 2>&1 && echo "module: $m"; done')
             mods = re.search(r'^(\d+)$', out, re.M)
             ok('kernel_modules', mods and int(mods.group(1)) > 5000)
             ok('lspci_lsusb', re.search(r'Host bridge|VGA', out) and re.search(r'^Bus \d+', out, re.M))
             ok('vaapi_drivers', all(d in out for d in ('iHD_drv_video.so', 'i965_drv_video.so', 'radeonsi_drv_video.so')))
+            ok('thermal_fan_drivers', out.count('driver: ') == 2 and out.count('module: ') == 4)
             # Errors logged during boot (reviewed; listed in the result file).
             out = probe('journal_errors', 'sudo journalctl -b -p err --no-pager -o cat | sed "s/[0-9]\\{2,\\}/N/g" | sort | uniq -c | sort -rn | head -30')
             ok('journal_probe', out is not None)

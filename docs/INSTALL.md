@@ -137,6 +137,7 @@ The full list, with workarounds: [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
 | The installed system does not appear in the firmware boot menu | Some firmware only finds `\EFI\BOOT\BOOTX64.EFI`, which the installer also writes; choose that entry |
 | Windows is missing from the boot menu | Windows can still be started from the firmware boot menu (F12 etc.) |
 | The installer finds no disk | Look in the firmware for a SATA/storage mode of "RAID" or "Intel RST" without VMD; Nuke OS supports AHCI and Intel VMD. Changing the mode can stop an installed Windows from starting, so only do it on a disk you will erase |
+| The fans never seem to spin | Normal at idle on many laptops: the laptop's own controller stops the fans below about 40–50 °C. Check with `sensors` (temperatures, and fan speed where the laptop reports it). If the temperature keeps rising under load while the fans stay off, report it with your laptop's make and model |
 | Windows asks for a BitLocker recovery key | Enter the key from your Microsoft account (*Devices* > *BitLocker recovery keys*); it happens once after firmware settings change |
 
 Report problems with your computer's make and model:
