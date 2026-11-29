@@ -74,11 +74,11 @@ the repository, the clone pulled the fix, and `make all` was run again
 
 | Run | Commit | Result |
 |---|---|---|
-| 1 | 86618aa | 2 h 18 min, stopped at `blfs.glib2`: a child of `glib-compile-resources` crashed under Rosetta, and the NUKE-019 retry did not recognise GLib's message. Fixed: 87c8a67 |
-| 2 | 87c8a67 | stopped after 7 s: resuming called `preserve_cross_tools` before defining it. Fixed: 060292c |
-| 3 | 060292c | 1 h 53 min, exit 0, boot tests 5/5. Comparing its file manifests with the development tree's showed the MIME database missing the types libfm-qt and kcoreaddons install after it is built. Fixed: 4535b55 (the configure stage regenerates the shared caches; the desktop test checks the MIME database) |
-| 4 | 4535b55 | configure stopped: Rosetta aborted every program that loads ICU (an empty entry in its translation cache). Fixed: f51aed9 (NUKE-019) |
-| 5 | f51aed9 | configure, ISO, boot tests: 5 min, exit 0 |
+| 1 | cdba9f9 | 2 h 18 min, stopped at `blfs.glib2`: a child of `glib-compile-resources` crashed under Rosetta, and the NUKE-019 retry did not recognise GLib's message. Fixed: 686e6ff |
+| 2 | 686e6ff | stopped after 7 s: resuming called `preserve_cross_tools` before defining it. Fixed: 72e364b |
+| 3 | 72e364b | 1 h 53 min, exit 0, boot tests 5/5. Comparing its file manifests with the development tree's showed the MIME database missing the types libfm-qt and kcoreaddons install after it is built. Fixed: 57e441c (the configure stage regenerates the shared caches; the desktop test checks the MIME database) |
+| 4 | 57e441c | configure stopped: Rosetta aborted every program that loads ICU (an empty entry in its translation cache). Fixed: 612ae42 (NUKE-019) |
+| 5 | 612ae42 | configure, ISO, boot tests: 5 min, exit 0 |
 
 Results for the ISO of run 5, all on that one ISO:
 
@@ -95,7 +95,7 @@ Results for the ISO of run 5, all on that one ISO:
 Differences from the development tree's ISO (1,630,926,848 bytes), which had
 rebuilt some packages after their optional dependencies existed:
 HarfBuzz's cairo helper and libva's GLX interface. Nothing uses either; both
-options are now pinned off (8083713), matching what the clean build detected.
+options are now pinned off (e896a46), matching what the clean build detected.
 That commit only sets the value the clean build already chose, so it was not
 rebuilt separately. The release ISO is this clean-checkout ISO.
 
@@ -103,7 +103,7 @@ rebuilt separately. The release ISO is this clean-checkout ISO.
 
 **Artifact (0.1):** `NukeOS-x86_64.iso`, 395 MiB, SHA-256
 `b7cee7f9adf65af19e18b18164d15104c32b99dd9d345e9a58e2d319d20472d2` (since replaced
-in `build/output/` by the 0.2 development ISO; reproducible from commit 6055658)
+in `build/output/` by the 0.2 development ISO; reproducible from commit 7a7a0e2)
 (hybrid: El Torito BIOS + UEFI x86_64/IA32, protective MBR, GPT).
 
 | Component | Status | Evidence |
@@ -122,7 +122,7 @@ in `build/output/` by the 0.2 development ISO; reproducible from commit 6055658)
 | Boot: legacy BIOS, USB stick | **tested — PASS** | 15/15 checks, shell in 21.7 s (after the NUKE-017 fix) |
 | Boot: UEFI, USB stick | **tested — PASS** | 15/15 checks, shell in 22.4 s |
 | Recovery Mode | **tested — PASS** | root shell (uid 0) in `rescue.target`, clean poweroff; tested via the serial-console variant of the entry |
-| Clean-checkout `make all` (no manual steps) | **tested — PASS** | fresh clone at 9b78b68 in a new VM: exit 0 in 2 h 21 min, 134/134 steps, all boot tests pass, `make security` 23/23 (details below) |
+| Clean-checkout `make all` (no manual steps) | **tested — PASS** | fresh clone at 22b4235 in a new VM: exit 0 in 2 h 21 min, 134/134 steps, all boot tests pass, `make security` 23/23 (details below) |
 | SBOM / package manifest / checksums / reports | compiled | `build/output/`: SBOM 105 components (all with license + SHA-256), 97 package manifests (51,415 files) |
 
 ### Test conditions
@@ -133,7 +133,7 @@ Details: `build/output/TEST_REPORT.md`, raw results in `tests/results/`.
 
 ## Clean-checkout verification, 0.1 (2026-11-27)
 
-`git clone` of commit 9b78b68 into `build/cache/clean-checkout`, built in a new
+`git clone` of commit 22b4235 into `build/cache/clean-checkout`, built in a new
 VM `nukeos-verify` with `make VM=nukeos-verify all`: one invocation, 16:21–18:43
 EST, exit 0, no host sleep. Its outputs stay in the clone's `build/output/`
 (raw boot-test results of the second run: `build/output/test-results/` there).
