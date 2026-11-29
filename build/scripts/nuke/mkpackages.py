@@ -69,9 +69,12 @@ EXCLUDE = [
 ]
 # The MIME database is generated from /usr/share/mime/packages/*.xml.
 MIME_DIR, MIME_SOURCES = '/usr/share/mime/', '/usr/share/mime/packages/'
-UAPI_DIRS = ('/usr/include/asm/', '/usr/include/asm-generic/', '/usr/include/drm/', '/usr/include/linux/',
-             '/usr/include/misc/', '/usr/include/mtd/', '/usr/include/rdma/', '/usr/include/scsi/',
-             '/usr/include/sound/', '/usr/include/video/', '/usr/include/xen/', '/usr/include/fwctl/')
+UAPI_DIRS = tuple(f'/usr/include/{d}/' for d in (       # Linux 6.18 "make headers"
+    'asm', 'asm-generic', 'cxl', 'drm', 'fwctl', 'linux', 'misc', 'mtd', 'rdma', 'regulator',
+    'scsi', 'sound', 'video', 'xen'))
+# Files a package installs only when they changed: chapter 5's identical build
+# had already written them, so chapter 8 recorded nothing.
+EXTRA_OWNERS = {'/usr/include/gnu/stubs-64.h': 'glibc'}
 # Manifest names that are not the package's name.
 RENAME = {'install-6.18.65': 'linux'}
 
@@ -201,7 +204,9 @@ def main():
     owner = {p: o for p, o in owner.items() if p in on_disk}
     unowned = []
     for p in sorted(on_disk - owner.keys()):
-        if p.startswith(UAPI_DIRS):
+        if p in EXTRA_OWNERS:
+            owner[p] = EXTRA_OWNERS[p]
+        elif p.startswith(UAPI_DIRS):
             owner[p] = 'linux-api-headers'
         elif os.lstat(p).st_ctime >= configure_start:
             owner[p] = 'nuke-config'             # created by the configure stage
@@ -271,10 +276,12 @@ def main():
         listing = os.path.join(tmp, 'list')
         open(listing, 'w').write(''.join(p[1:] + '\n' for p in entries))
         env = dict(os.environ, LANG='C', LC_ALL='C')
-        mtree = subprocess.run(['bsdtar', '-cnf', '-', '--format=mtree',
-                                '--options=!all,use-set,type,uid,gid,mode,time,size,md5,sha256,link',
-                                '-C', tmp, '.PKGINFO', '-C', '/', '-T', listing],
-                               check=True, capture_output=True, env=env).stdout
+        r = subprocess.run(['bsdtar', '-cnf', '-', '--format=mtree',
+                            '--options=!all,use-set,type,uid,gid,mode,time,size,md5,sha256,link',
+                            '-C', tmp, '.PKGINFO', '-C', '/', '-T', listing], capture_output=True, env=env)
+        if r.returncode != 0:
+            sys.exit(f'bsdtar (mtree) failed for {name}: {r.stderr.decode(errors="replace")[:2000]}')
+        mtree = r.stdout
         with open(os.path.join(tmp, '.MTREE'), 'wb') as f:
             subprocess.run(['gzip', '-c', '-f', '-n'], input=mtree, stdout=f, check=True)
         out = os.path.join(REPO, f'{name}-{full}-{ARCH}.pkg.tar.zst')
