@@ -42,6 +42,10 @@ mount_all() {
   fi
   # Rosetta AOT translation cache (build-speed only): share rosettad's socket.
   if [[ -S /var/cache/rosettad/uds/rosetta.sock ]]; then
+    # An empty cache entry can be a translation that never completed; Rosetta
+    # then aborts every later run of that library ("AOT header specified too
+    # many segments", SIGTRAP). Entries are regenerated on demand.
+    find /var/cache/rosettad -maxdepth 1 -name '*.aotcache' -size 0 -delete 2>/dev/null || true
     mkdir -p "$LFS/var/cache/rosettad" "$LFS/run/rosettad"
     mountpoint -q "$LFS/var/cache/rosettad" || mount --bind /var/cache/rosettad "$LFS/var/cache/rosettad"
     ln -sf /var/cache/rosettad/uds/rosetta.sock "$LFS/run/rosettad/rosetta.sock"

@@ -62,6 +62,13 @@ Mitigation: `step()` retries a package once when its log shows a crash signal
 (SIGSEGV, SIGBUS, SIGILL), keeps the first log as `*.crash-attempt1.log` and
 warns; a reproducible crash still fails. The VM now logs every fatally
 signalled process (`debug.exception-trace`), so the next occurrence names it.
+On 2026-11-29 the clean-checkout build hit two more cases: a GLib tool's child
+crashed (reported as "Child process killed by signal 11", now also retried),
+and Rosetta aborted every program that loaded ICU's data library ("AOT header
+specified too many segments", SIGTRAP) because its translation cache held an
+empty entry for it. An identical copy of the library at another path loaded
+fine, and deleting the empty entries fixed it, so the image itself was not at
+fault. The chroot launcher now deletes empty cache entries before each stage.
 
 ## Operating system (0.1 Alpha)
 
