@@ -19,7 +19,7 @@
     "module_signed": true,
     "clean_poweroff": true
   },
-  "started": "2026-11-28T22:32:54-0500",
+  "started": "2026-11-28T22:47:29-0500",
   "host": "arm64",
   "accel": "tcg (software emulation)",
   "qemu": "qemu-system-x86_64 -machine pc -cpu max -smp 2 -m 2048 -display none -monitor none -serial stdio -no-reboot -nic user,model=e1000 -drive file=/Users/albert/Desktop/build/build/output/NukeOS-x86_64.iso,media=cdrom,readonly=on -boot d",
@@ -39,9 +39,9 @@
     "sudo_wheel": "1",
     "root_locked": "L",
     "module_signed": "PKCS#7",
-    "idle_mem_used_mib": "268"
+    "idle_mem_used_mib": "273"
   },
-  "seconds": 35.4,
+  "seconds": 35.3,
   "host_slept_s": 0.0,
   "passed": true
 }

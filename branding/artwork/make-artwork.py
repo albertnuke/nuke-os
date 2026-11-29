@@ -126,6 +126,10 @@ if __name__ == '__main__':
           '  <text x="296" y="172" font-family="DejaVu Sans" font-weight="bold" font-size="132" fill="#E6EDF7">NUKE</text>\n'
           '  <text x="752" y="172" font-family="DejaVu Sans" font-size="132" fill="#22D3EE">OS</text>')
     write('nukeos-wallpaper.svg', 'Nuke OS default wallpaper "Nucleus", 3840x2160.', 3840, 2160, wallpaper())
+    # GRUB menu background: the wallpaper without its wordmark (the menu box
+    # would cover it, and the menu shows the logo and name itself).
+    write('grub-background.svg', 'GRUB menu background: the wallpaper without its wordmark.', 3840, 2160,
+          '\n'.join(l for l in wallpaper().splitlines() if '<text' not in l))
     write('nukeos-wordmark.svg', 'Nuke OS wordmark.', 760, 160,
           '  <text x="0" y="124" font-family="DejaVu Sans" font-weight="bold" font-size="132" fill="#E6EDF7">NUKE</text>\n'
           '  <text x="456" y="124" font-family="DejaVu Sans" font-size="132" fill="#22D3EE">OS</text>')

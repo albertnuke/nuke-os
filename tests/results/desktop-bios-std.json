@@ -36,7 +36,7 @@
     "sddm_active": "active",
     "wayland_socket": "1",
     "drm_driver": "bochs-drm",
-    "session_log": "00:00:00.069 [ERROR] [../src/config/rcxml.c:172] libsfdo is not linked. Replacing 'icon' in titlebar layout with 'menu'.\n00:00:00.372 [ERROR] [render/egl.c:334] Software rendering detected, please use the WLR_RENDERER_ALLOW_SOFTWARE environment variable to proceed\n00:00:00.372 [ERROR] [render/egl.c:611] Failed to initialize EGL context\n00:00:00.373 [ERROR] [render/gles2/renderer.c:499] Could not initialize EGL\n00:00:01.573 [ERROR] [render/vulkan/renderer.c:2608] Could not match drm and vulkan device\n[PAM] Authenticating...\n[PAM] returning.\nAuthentication for user  \"nuke\"  successful\npam_unix(sddm-autologin:session): session opened for user nuke(uid=1000) by (uid=0)\nSession started true",
+    "session_log": "00:00:00.071 [ERROR] [../src/config/rcxml.c:172] libsfdo is not linked. Replacing 'icon' in titlebar layout with 'menu'.\n00:00:00.383 [ERROR] [render/egl.c:334] Software rendering detected, please use the WLR_RENDERER_ALLOW_SOFTWARE environment variable to proceed\n00:00:00.384 [ERROR] [render/egl.c:611] Failed to initialize EGL context\n00:00:00.384 [ERROR] [render/gles2/renderer.c:499] Could not initialize EGL\n00:00:01.612 [ERROR] [render/vulkan/renderer.c:2608] Could not match drm and vulkan device\n[PAM] Authenticating...\n[PAM] returning.\nAuthentication for user  \"nuke\"  successful\npam_unix(sddm-autologin:session): session opened for user nuke(uid=1000) by (uid=0)\nSession started true",
     "lxqt_installed": "YES",
     "lxqt_panel": "RUNNING",
     "lxqt_processes": "/bin/bash --login /usr/share/sddm/scripts/wayland-session startlxqtwayland\nlabwc -C /home/nuke/.config/labwc -S lxqt-session\nlxqt-session\n/usr/bin/pcmanfm-qt --desktop --profile=lxqt\n/usr/bin/lxqt-notificationd\n/usr/bin/lxqt-panel\n/usr/bin/lxqt-policykit-agent\n/usr/bin/lxqt-runner\n/usr/bin/lxqt-powermanagement\ngrep --color=auto -E lxqt|pcmanfm|labwc",
@@ -46,38 +46,38 @@
     "network": "active\nconnected\nenp0s2:connected\nlo:connected (externally)\nsit0:unmanaged",
     "bluetooth": "enabled",
     "fastfetch": "OS  Nuke OS 0.2 Alpha (development) x86_64\nKernel  Linux 6.18.65-nukeos\nTheme  Fusion [Qt]\nIcons  breeze-dark [Qt]\nCursor  Adwaita (24px)\n1",
-    "plymouth": "ActiveState=active Result=success  ActiveState=active Result=success \n[    7.213357] nukeos kernel: Command line: BOOT_IMAGE=/boot/vmlinuz nuke.live nuke.label=NUKEOS_01 console=ttyS0,115200 console=tty0 nuke.session=labwc splash plymouth.ignore-serial-consoles quiet loglevel=3 systemd.show_status=auto\n[    7.219995] nukeos kernel: Kernel command line: BOOT_IMAGE=/boot/vmlinuz nuke.live nuke.label=NUKEOS_01 console=ttyS0,115200 console=tty0 nuke.session=labwc splash plymouth.ignore-serial-consoles quiet loglevel=3 systemd.show_status=auto\n[    7.220122] nukeos kernel: Unknown kernel command line parameters \"splash\", will be passed to user space.\n[    7.351147] nukeos kernel:     splash\n[    7.947907] nukeos systemd[1]: Starting Tell Plymouth To Write Out Runtime Data...\n[    8.219139] nukeos systemd[1]: Finished Tell Plymouth To Write Out Runtime Data.\n[   11.651295] nukeos systemd[1]: Starting Show Plymouth Boot Screen...\n[   11.867241] nukeos systemd[1]: Received SIGRTMIN+20 from PID 264 (plymouthd).\n[   12.257237] nukeos systemd[1]: Started Show Plymouth Boot Screen.\n[   12.258053] nukeos systemd[1]: Received SIGRTMIN+20 from PID 264 (plymouthd).\n[   12.261119] nukeos systemd[1]: Dispatch Password Requests to Console Directory Watch skipped, unmet condition check ConditionPathExists=!/run/plymouth/pid\n[   12.265182] nukeos systemd[1]: Started Forward Password Requests to Plymouth Directory Watch.\n[   14.988156] nukeos systemd[1]: Starting Terminate Plymouth Boot Screen...\n[   15.532530] nukeos systemd[1]: Received SIGRTMIN+21 from PID 264 (plymouthd).\n[   15.587940] nukeos systemd[1]: Finished Terminate Plymouth Boot Screen.\nBOOT_IMAGE=/boot/vmlinuz nuke.live nuke.label=NUKEOS_01 console=ttyS0,115200 console=tty0 nuke.session=labwc splash plymouth.ignore-serial-consoles quiet loglevel=3 systemd.show_status=auto",
+    "plymouth": "ActiveState=active Result=success  ActiveState=active Result=success \n[    6.997814] nukeos kernel: Command line: BOOT_IMAGE=/boot/vmlinuz nuke.live nuke.label=NUKEOS_01 console=ttyS0,115200 console=tty0 nuke.session=labwc splash plymouth.ignore-serial-consoles quiet loglevel=3 systemd.show_status=auto\n[    7.006742] nukeos kernel: Kernel command line: BOOT_IMAGE=/boot/vmlinuz nuke.live nuke.label=NUKEOS_01 console=ttyS0,115200 console=tty0 nuke.session=labwc splash plymouth.ignore-serial-consoles quiet loglevel=3 systemd.show_status=auto\n[    7.006807] nukeos kernel: Unknown kernel command line parameters \"splash\", will be passed to user space.\n[    7.222295] nukeos kernel:     splash\n[    7.924620] nukeos systemd[1]: Starting Tell Plymouth To Write Out Runtime Data...\n[    8.162687] nukeos systemd[1]: Finished Tell Plymouth To Write Out Runtime Data.\n[   11.530586] nukeos systemd[1]: Starting Show Plymouth Boot Screen...\n[   11.737909] nukeos systemd[1]: Received SIGRTMIN+20 from PID 261 (plymouthd).\n[   12.253478] nukeos systemd[1]: Received SIGRTMIN+20 from PID 261 (plymouthd).\n[   12.256325] nukeos systemd[1]: Started Show Plymouth Boot Screen.\n[   12.260791] nukeos systemd[1]: Dispatch Password Requests to Console Directory Watch skipped, unmet condition check ConditionPathExists=!/run/plymouth/pid\n[   12.262021] nukeos systemd[1]: Started Forward Password Requests to Plymouth Directory Watch.\n[   14.935364] nukeos systemd[1]: Starting Terminate Plymouth Boot Screen...\n[   15.181885] nukeos systemd[1]: Received SIGRTMIN+21 from PID 261 (plymouthd).\n[   15.232152] nukeos systemd[1]: Finished Terminate Plymouth Boot Screen.\nBOOT_IMAGE=/boot/vmlinuz nuke.live nuke.label=NUKEOS_01 console=ttyS0,115200 console=tty0 nuke.session=labwc splash plymouth.ignore-serial-consoles quiet loglevel=3 systemd.show_status=auto",
     "theme": "theme=nuke\nicon_theme=breeze-dark\ncursor_theme=Adwaita\n<name>Nuke</name>",
     "failed_units": "",
-    "mem_used_mib": "486",
-    "terminal": "[1] 815\n[1]+  Done                       WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/1000 setsid qterminal > /tmp/qterminal.log 2>&1\nRUNNING",
+    "mem_used_mib": "492",
+    "terminal": "[1] 813\n[1]+  Done                       WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/1000 setsid qterminal > /tmp/qterminal.log 2>&1\nRUNNING",
     "splash_start": "shown",
     "splash_quit": "quit",
-    "greeter": "/usr/lib/systemd/systemd --user\n(sd-pam)\n/usr/libexec/sddm-helper-start-wayland labwc -C /usr/share/nukeos/sddm-labwc /usr/bin/sddm-greeter-qt6 --socket /tmp/sddm--QIYHFi --theme /usr/share/sddm/themes/nuke\n/usr/bin/labwc -C /usr/share/nukeos/sddm-labwc\n/usr/bin/sddm-greeter-qt6 --socket /tmp/sddm--QIYHFi --theme /usr/share/sddm/themes/nuke\n/usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only"
+    "greeter": "/usr/lib/systemd/systemd --user\n(sd-pam)\n/usr/libexec/sddm-helper-start-wayland labwc -C /usr/share/nukeos/sddm-labwc /usr/bin/sddm-greeter-qt6 --socket /tmp/sddm--YkcPIP --theme /usr/share/sddm/themes/nuke\n/usr/bin/labwc -C /usr/share/nukeos/sddm-labwc\n/usr/bin/sddm-greeter-qt6 --socket /tmp/sddm--YkcPIP --theme /usr/share/sddm/themes/nuke\n/usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only"
   },
-  "started": "2026-11-28T22:24:55-0500",
+  "started": "2026-11-28T22:39:29-0500",
   "host": "arm64",
   "accel": "tcg (software emulation)",
-  "qemu": "qemu-system-x86_64 -machine q35 -cpu max -smp 4 -m 4096 -display none -monitor none -serial stdio -no-reboot -nic user,model=e1000 -qmp unix:/var/folders/yd/g1jy92cd61zg0ry2yjlvrd780000gn/T/tmposws4g6g/qmp.sock,server=on,wait=off -device qemu-xhci -device usb-tablet -device usb-kbd -drive file=/Users/albert/Desktop/build/build/output/NukeOS-x86_64.iso,media=cdrom,readonly=on -boot d -vga std",
-  "t_shell": 25.6,
+  "qemu": "qemu-system-x86_64 -machine q35 -cpu max -smp 4 -m 4096 -display none -monitor none -serial stdio -no-reboot -nic user,model=e1000 -qmp unix:/var/folders/yd/g1jy92cd61zg0ry2yjlvrd780000gn/T/tmpch0ooe1h/qmp.sock,server=on,wait=off -device qemu-xhci -device usb-tablet -device usb-kbd -drive file=/Users/albert/Desktop/build/build/output/NukeOS-x86_64.iso,media=cdrom,readonly=on -boot d -vga std",
+  "t_shell": 25.3,
   "boot_frames": [
     [
-      5.8,
+      5.9,
       0.0,
       0.0
     ],
     [
-      6.8,
+      6.9,
       0.0,
       0.0
     ],
     [
-      7.8,
+      7.9,
       0.0,
       0.0
     ],
     [
-      8.8,
+      8.9,
       0.0,
       0.0
     ],
@@ -112,71 +112,71 @@
       0.0
     ],
     [
-      15.9,
+      16.0,
       0.0,
       0.0
     ],
     [
-      16.9,
+      17.0,
       0.0,
       0.0
     ],
     [
-      17.9,
+      18.0,
       0.0,
       0.0
     ],
     [
-      18.9,
+      19.0,
       0.0,
       0.0
     ],
     [
-      19.9,
+      20.0,
       0.0,
       0.0
     ],
     [
-      20.9,
+      21.0,
       0.0,
       0.0
     ],
     [
-      21.9,
+      22.0,
       0.0,
       0.0
     ],
     [
-      22.7,
+      22.8,
       0.0,
       0.0
     ],
     [
-      23.4,
+      23.5,
       0.0,
       0.0
     ],
     [
-      24.8,
+      24.6,
       0.0,
       0.0
     ],
     [
-      25.3,
+      25.2,
       0.0,
       0.0
     ]
   ],
   "splash_seen_during_boot": false,
-  "t_compositor": 28.0,
+  "t_compositor": 27.7,
   "login_manager": "sddm",
-  "t_wayland_socket": 32.6,
+  "t_wayland_socket": 32.3,
   "lxqt": true,
-  "t_panel": 35.3,
+  "t_panel": 34.9,
   "brand": {
-    "idle_navy_fraction": 0.903,
+    "idle_navy_fraction": 0.904,
     "greeter_navy_fraction": 0.894,
-    "greeter_cyan_fraction": 0.0202
+    "greeter_cyan_fraction": 0.0201
   },
   "splash": {
     "navy_fraction": 0.984,
@@ -187,7 +187,7 @@
       "file": "tests/results/desktop-bios-std-0a-grub.png",
       "size": "800x600",
       "pixels": 480000,
-      "sampled_colours": 677,
+      "sampled_colours": 672,
       "nonblack_fraction": 1.0001
     },
     "idle": {
@@ -222,11 +222,11 @@
       "file": "tests/results/desktop-bios-std-4-greeter.png",
       "size": "1280x800",
       "pixels": 1024000,
-      "sampled_colours": 708,
+      "sampled_colours": 706,
       "nonblack_fraction": 0.9998
     }
   },
-  "seconds": 118.7,
+  "seconds": 118.6,
   "host_slept_s": 0.0,
   "passed": true
 }

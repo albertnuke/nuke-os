@@ -139,7 +139,7 @@ b_nuke-branding() {
   local G=/usr/share/nukeos/grub-theme
   install -vd $G
   install -vm644 "$B/grub/nuke/theme.txt" $G/
-  $R "$A/nukeos-wallpaper.svg" $G/background.png 1920 1080
+  $R "$A/grub-background.svg" $G/background.png 1920 1080
   $R "$A/nukeos-mark.svg" $G/logo.png 144 144
   $R "$A/splash-fill.svg" $G/select_c.png 16 4
   printf '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16" fill="#0B1220" fill-opacity="0.55"/></svg>' > menu.svg

@@ -13,8 +13,8 @@ _Last updated: 2026-11-28 (session 2: native compiler, desktop stage, LXQt deskt
 ## Milestone 0.2 Alpha — in progress
 
 **Current artifact:** `build/output/NukeOS-x86_64.iso`, "0.2 Alpha (development)",
-1,315 MiB (1,379,217,408 bytes), SHA-256
-`57927a7165cce06bd87d972776b2a6bfdab923dc338e6f2474ec423d2e8b7b22`.
+1,316 MiB (1,379,575,808 bytes), SHA-256
+`37b100b7c6112465e76ddc3fd09b9048dbaa2670d5ccd0dd77dad306153d9b78`.
 It boots through the Nuke GRUB menu and Plymouth splash to SDDM (live
 autologin) and into an LXQt 2.4 desktop on labwc/Wayland with the Nuke theme,
 PipeWire sound and NetworkManager. Exit criteria 2–5 are met in QEMU; a
@@ -37,9 +37,9 @@ clean-checkout `make all` and a screen locker are still open (see
 | Desktop batch 91, network (NetworkManager, wpa_supplicant, GnuTLS, iw, regulatory db, nm-tray …) | **tested** | NetworkManager active and connected (wired, QEMU); privacy settings in `/etc/NetworkManager/conf.d` |
 | Desktop batch 93, linux-firmware 20261124 (zstd, pruned to 527 MB) | compiled | signature verified; loading needs real hardware |
 | Desktop batch 95, branding (Plymouth, fastfetch, cursors, panel plugins, Nuke artwork and themes) | **tested** | GRUB theme, boot splash, wallpaper, login screen and themes checked on screen; `fastfetch` reports "Nuke OS" |
-| LXQt session, standard VGA (BIOS) | **tested — PASS** | 25/25: GRUB theme; SDDM active; LXQt session, panel, pcmanfm-qt desktop with the Nuke wallpaper; QTerminal window; X11 client via XWayland; context menu; PipeWire; NetworkManager; Bluetooth enabled; fastfetch; Nuke theme settings; boot splash; login screen (greeter as `sddm`, locked config, Nuke theme); 486 MiB in use; 0 failed units |
-| LXQt session, virtio-gpu (UEFI) | **tested — PASS** | 25/25; 523 MiB |
-| Safe Graphics Mode, BIOS and UEFI (`nomodeset`, firmware framebuffer) | **tested — PASS** | 25/25 each; 471 / 478 MiB |
+| LXQt session, standard VGA (BIOS) | **tested — PASS** | 25/25: GRUB theme; SDDM active; LXQt session, panel, pcmanfm-qt desktop with the Nuke wallpaper; QTerminal window; X11 client via XWayland; context menu; PipeWire; NetworkManager; Bluetooth enabled; fastfetch; Nuke theme settings; boot splash; login screen (greeter as `sddm`, locked config, Nuke theme); 492 MiB in use; 0 failed units |
+| LXQt session, virtio-gpu (UEFI) | **tested — PASS** | 25/25; 526 MiB |
+| Safe Graphics Mode, BIOS and UEFI (`nomodeset`, firmware framebuffer) | **tested — PASS** | 25/25 each; 479 / 481 MiB |
 | 0.1 boot matrix on the 0.2 ISO (BIOS/UEFI × CD/USB, Recovery) | **tested — PASS** | 5/5 |
 | `make security` on the 0.2 system | **tested — PASS** | 23/23 (polkit's setuid helper allowlisted, `pkexec` without setuid) |
 | SBOM / package manifests | compiled | 289 components, all with a declared license; 276 packages, 126,172 files |
@@ -189,7 +189,8 @@ dependency closure is in `packages/manifests/desktop-0.2-required.tsv`.
     they now require the wallpaper's navy;
   - the first logo resembled a well-known framework's atom logo; redesigned
     around a hexagonal cell and an "N";
-  - the wallpaper wordmark sat where 4:3/5:4 screens crop the image;
+  - the wallpaper wordmark sat where 4:3/5:4 screens crop the image (and,
+    once moved, under the GRUB menu: GRUB now uses the wallpaper without it);
   - an SBOM entry (lm-sensors, dashed version) had no license.
 - Result: 4 desktop runs × 25/25, boot matrix 5/5, `make security` 23/23.
 - Next: a screen locker; a clean-checkout `make all` for 0.2; then 0.3

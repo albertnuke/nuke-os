@@ -33,6 +33,7 @@ Typeface: DejaVu Sans (bold for "NUKE", regular cyan for "OS").
 | `artwork/nukeos-mark*.svg` | icon theme `hicolor` (`nukeos`, 16–512 px + scalable), `/usr/share/pixmaps/nukeos.png`, os-release `LOGO=nukeos` |
 | `artwork/nukeos-logo.svg`, `nukeos-wordmark.svg` | `/usr/share/nukeos/artwork/` |
 | `artwork/nukeos-wallpaper.svg` | `/usr/share/backgrounds/nukeos/` (SVG, 3840×2160 and 1920×1080 PNG); default desktop and login background |
+| `artwork/grub-background.svg` | GRUB menu background (the wallpaper without its wordmark) |
 | `plymouth/nuke/`, `artwork/splash-*.svg` | boot splash, `/usr/share/plymouth/themes/nuke` |
 | `grub/nuke/theme.txt` | boot menu theme on the ISO (`/boot/grub/themes/nuke`) |
 | `sddm/nuke/` | login screen theme, `/usr/share/sddm/themes/nuke` |
