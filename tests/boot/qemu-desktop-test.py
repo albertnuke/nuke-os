@@ -66,6 +66,9 @@ class QMP:
 # Test password for the lock-screen check: set on the live user inside the
 # throw-away test VM only (the live image ships the user without a password).
 LOCK_TEST_PASSWORD = 'nukelocktest'
+# A minimal DHCP server for the test's virtual Wi-Fi access point (Nuke OS
+# ships none; the image is unchanged, the script lives in /tmp of the test VM).
+TEST_DHCPD_B64 = 'aW1wb3J0IHNvY2tldCwgc3RydWN0LCBzeXMKIyBUZXN0LW9ubHkgREhDUCBzZXJ2ZXIgZm9yIHRoZSB2aXJ0dWFsIGFjY2VzcyBwb2ludDogb2ZmZXJzIDEwLjQyLjk5LjIuCmlmYWNlID0gc3lzLmFyZ3ZbMV07IHNydiA9IGJ5dGVzKFsxMCwgNDIsIDk5LCAxXSk7IGNsaSA9IGJ5dGVzKFsxMCwgNDIsIDk5LCAyXSkKcyA9IHNvY2tldC5zb2NrZXQoc29ja2V0LkFGX0lORVQsIHNvY2tldC5TT0NLX0RHUkFNKQpzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsIHNvY2tldC5TT19SRVVTRUFERFIsIDEpCnMuc2V0c29ja29wdChzb2NrZXQuU09MX1NPQ0tFVCwgc29ja2V0LlNPX0JST0FEQ0FTVCwgMSkKcy5zZXRzb2Nrb3B0KHNvY2tldC5TT0xfU09DS0VULCAyNSwgaWZhY2UuZW5jb2RlKCkgKyBiJ1wwJykgICAjIFNPX0JJTkRUT0RFVklDRQpzLmJpbmQoKCcnLCA2NykpCndoaWxlIFRydWU6CiAgICBkLCBfID0gcy5yZWN2ZnJvbSgyMDQ4KQogICAgaWYgbGVuKGQpIDwgMjQwIG9yIGRbMF0gIT0gMToKICAgICAgICBjb250aW51ZQogICAgbywgaSwga2luZCA9IGRbMjQwOl0sIDAsIE5vbmUKICAgIHdoaWxlIGkgPCBsZW4obykgYW5kIG9baV0gIT0gMjU1OgogICAgICAgIGlmIG9baV0gPT0gMDoKICAgICAgICAgICAgaSArPSAxOyBjb250aW51ZQogICAgICAgIGlmIG9baV0gPT0gNTM6CiAgICAgICAgICAgIGtpbmQgPSBvW2kgKyAyXQogICAgICAgIGkgKz0gMiArIG9baSArIDFdCiAgICBpZiBraW5kIG5vdCBpbiAoMSwgMyk6CiAgICAgICAgY29udGludWUKICAgIHIgPSBieXRlYXJyYXkoZFs6MjQwXSk7IHJbMF0gPSAyOyByWzEyOjE2XSA9IGJ5dGVzKDQpOyByWzE2OjIwXSA9IGNsaTsgclsyMDoyNF0gPSBzcnYKICAgIHIgKz0gYnl0ZXMoWzUzLCAxLCAyIGlmIGtpbmQgPT0gMSBlbHNlIDUsIDU0LCA0XSkgKyBzcnYgKyBieXRlcyhbNTEsIDRdKSArIHN0cnVjdC5wYWNrKCc+SScsIDM2MDApCiAgICByICs9IGJ5dGVzKFsxLCA0LCAyNTUsIDI1NSwgMjU1LCAwLCAzLCA0XSkgKyBzcnYgKyBieXRlcyhbMjU1XSkKICAgIHMuc2VuZHRvKGJ5dGVzKHIpLCAoJzI1NS4yNTUuMjU1LjI1NScsIDY4KSkK'
 
 # The graphical session's environment (from its panel process), so programs the
 # test starts look and behave as when started from the desktop.
@@ -517,6 +520,8 @@ def main():
                                 'wifi-sec.pairwise ccmp wifi-sec.group ccmp wifi-sec.psk nuke-wifi-test '
                                 'ipv4.method manual ipv4.addresses 10.42.99.1/24 ipv6.method disabled >/dev/null && '
                                 'sudo nmcli -w 60 con up nuke-test-ap >/dev/null && echo AP-UP; '
+                                f'echo {TEST_DHCPD_B64} | base64 -d > /tmp/nuke-test-dhcpd.py; '
+                                '(sudo setsid python3 /tmp/nuke-test-dhcpd.py $AP >/tmp/nuke-test-dhcpd.log 2>&1 &); '
                                 'for i in 1 2 3 4 5 6 7 8; do sudo nmcli device wifi rescan ifname $STA 2>/dev/null; sleep 4; '
                                 'nmcli -t -f SSID,SECURITY device wifi list ifname $STA | grep -q "^NukeTestAP:" && break; done; '
                                 'nmcli -t -f SSID,SECURITY device wifi list ifname $STA | grep "^NukeTestAP:" | sed "s/^/seen: /"', 240)
@@ -524,6 +529,7 @@ def main():
                     ok('wifi_scan_finds_network', re.search(r'^seen: NukeTestAP:.*WPA2', out, re.M))
                     m = re.search(r'radios=\S+,(\S+)', out)
                     sta = m.group(1) if m else 'wlan1'
+                    q.move(3000, 8000); time.sleep(1)     # new windows open on the pointer's screen
                     out = probe('wifi_click', f'{SESSION_ENV} dbus-send --session --type=method_call --dest={item.group(1)} {item.group(2)} '
                                 'org.kde.StatusNotifierItem.Activate int32:1100 int32:780; '
                                 'for i in $(seq 20); do pgrep -u nuke -x nuke-wifi >/dev/null && break; sleep 1; done; sleep 15; '
@@ -538,14 +544,16 @@ def main():
                     for ch in 'nuke-wifi-test':
                         q.key({'-': 'minus'}.get(ch, ch))
                     q.key('ret')
-                    out = probe('wifi_join', 'for i in $(seq 40); do [ "$(nmcli -g GENERAL.STATE device show ' + str(sta) + ' | cut -d" " -f1)" = 100 ] && break; sleep 1; done; '
+                    out = probe('wifi_join', 'for i in $(seq 60); do [ "$(nmcli -g GENERAL.STATE device show ' + str(sta) + ' | cut -d" " -f1)" = 100 ] && break; sleep 1; done; '
                                 f'iw dev {sta} link | grep -E "Connected to|SSID" | sed "s/^[[:space:]]*/link: /"; '
                                 f'nmcli -g GENERAL.STATE device show {sta} | sed "s/^/state: /"; '
-                                'nmcli -t -f NAME,TYPE con show | grep -c "^NukeTestAP:"', 90)
-                    ok('wifi_wpa2_connects', re.search(r'^link: SSID: NukeTestAP$', out, re.M) and re.search(r'^state: 100 ', out, re.M))
+                                f'ip -4 -o addr show {sta} | grep -o "inet [0-9./]*" | sed "s/^/address: /"; '
+                                'nmcli -t -f NAME,TYPE con show | grep -c "^NukeTestAP:"', 120)
+                    ok('wifi_wpa2_connects', re.search(r'^link: SSID: NukeTestAP$', out, re.M) and re.search(r'^state: 100 ', out, re.M)
+                       and 'address: inet 10.42.99.2/24' in out)
                     time.sleep(3)
                     shot('9c', 'wifi-connected')
-                    probe('wifi_cleanup', 'pkill -u nuke -x nuke-wifi; sudo nmcli con delete NukeTestAP nuke-test-ap >/dev/null 2>&1; '
+                    probe('wifi_cleanup', 'pkill -u nuke -x nuke-wifi; sudo pkill -f nuke-test-dhcpd; sudo nmcli con delete NukeTestAP nuke-test-ap >/dev/null 2>&1; '
                           'sudo modprobe -r mac80211_hwsim; echo cleaned', 60)
 
                 # Displays: Nuke Displays replaces LXQt's monitor settings (which
@@ -562,6 +570,7 @@ def main():
                 res['displays'] = outputs
                 ok('displays_in_menu', re.search(r'^1$', out, re.M) and 'Exec=nuke-displays' in out)
                 ok('displays_reads_outputs', any(o['on'] for o in outputs))
+                q.move(3000, 8000); time.sleep(1)
                 out = probe('displays_window', f'(setsid {SESSION_ENV} nuke-displays >/tmp/nuke-displays.log 2>&1 &); '
                             'for i in $(seq 20); do pgrep -u nuke -x nuke-displays >/dev/null && break; sleep 1; done; sleep 15; '
                             'pgrep -u nuke -x nuke-displays >/dev/null && echo DISPLAYS-RUNNING || tail -5 /tmp/nuke-displays.log', 90)

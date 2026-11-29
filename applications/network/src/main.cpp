@@ -355,15 +355,18 @@ private:
         } else if (now == NM::Device::Failed && !pendingSsid.isEmpty()) {
             const bool secret = why == NM::Device::NoSecretsReason || why == NM::Device::AuthSupplicantDisconnectReason
                              || why == NM::Device::AuthSupplicantTimeoutReason || why == NM::Device::AuthSupplicantFailedReason;
-            // A new connection with a wrong password is not kept, so trying
-            // again asks for the password again.
-            if (!pendingNewConnection.isEmpty())
+            const bool address = why == NM::Device::DhcpFailedReason || why == NM::Device::DhcpStartFailedReason
+                              || why == NM::Device::DhcpErrorReason || why == NM::Device::ConfigUnavailableReason;
+            // A new connection whose password was refused is not kept, so trying
+            // again asks for the password again. (Other failures keep it.)
+            if (secret && !pendingNewConnection.isEmpty())
                 if (NM::Connection::Ptr c = NM::findConnection(pendingNewConnection)) c->remove();
             const QString ssid = pendingSsid;
             pendingSsid.clear();
             pendingNewConnection.clear();
-            setMessage(secret ? QStringLiteral("Could not connect to %1. Check the password and try again.").arg(ssid)
-                              : QStringLiteral("Could not connect to %1.").arg(ssid), true);
+            setMessage(secret    ? QStringLiteral("Could not connect to %1. Check the password and try again.").arg(ssid)
+                       : address ? QStringLiteral("Joined %1, but the network did not give this computer an address.").arg(ssid)
+                                 : QStringLiteral("Could not connect to %1.").arg(ssid), true);
             return;
         }
         refreshSoon();
