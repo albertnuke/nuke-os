@@ -2,7 +2,7 @@
 """Nuke OS desktop boot test — boots the ISO in QEMU with a display and checks
 the graphical session (milestone 0.2).
 
-Usage: qemu-desktop-test.py ISO [--gpu std|virtio] [--uefi] [--entry N] [--timeout SECONDS]
+Usage: qemu-desktop-test.py ISO [--gpu std|virtio] [--heads 2] [--uefi] [--entry N] [--timeout SECONDS]
   --gpu   std    = QEMU standard VGA (kernel driver bochs, the default)
           virtio = virtio-gpu (kernel driver virtio_gpu)
   --entry N  GRUB entry (0 = Try Nuke OS, 2 = Safe Graphics Mode)
@@ -82,6 +82,17 @@ def light_fraction(rgb):
     return light / n
 
 
+def changed_fraction(a, b):
+    """Fraction of sampled pixels that differ between two same-size screenshots."""
+    if len(a) != len(b):
+        return 1.0
+    n = diff = 0
+    for i in range(0, len(a) - 2, 3 * 97):
+        n += 1
+        diff += a[i:i + 3] != b[i:i + 3]
+    return diff / n
+
+
 def host_dns():
     """A DNS server of the build machine that answers, or None. QEMU's user
     network forwards the guest's DNS only to the host's *first* resolver; when
@@ -148,9 +159,13 @@ def main():
     entry = int(args[args.index('--entry') + 1]) if '--entry' in args else 0
     timeout = int(args[args.index('--timeout') + 1]) if '--timeout' in args else 900
     uefi = '--uefi' in args
-    tag = ('uefi-' if uefi else 'bios-') + gpu + ('' if entry == 0 else '-safe' if entry == 2 else f'-entry{entry}')
+    heads = int(args[args.index('--heads') + 1]) if '--heads' in args else 1
+    if heads > 1 and gpu != 'virtio':
+        sys.exit('--heads needs --gpu virtio (QEMU\'s standard VGA has one output)')
+    tag = (('uefi-' if uefi else 'bios-') + gpu + ('' if entry == 0 else '-safe' if entry == 2 else f'-entry{entry}')
+           + ('' if heads == 1 else f'-{heads}heads'))
     os.makedirs(RESULTS, exist_ok=True)
-    res = {'gpu': gpu, 'entry': entry, 'iso': os.path.basename(iso), 'checks': {}, 'output': {},
+    res = {'gpu': gpu, 'heads': heads, 'entry': entry, 'iso': os.path.basename(iso), 'checks': {}, 'output': {},
            'started': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'host': os.uname().machine,
            'accel': 'tcg (software emulation)'}
     ok = lambda k, v: res['checks'].__setitem__(k, bool(v))
@@ -162,7 +177,7 @@ def main():
                '-nic', 'user,model=e1000', '-qmp', f'unix:{sock},server=on,wait=off',
                '-device', 'qemu-xhci', '-device', 'usb-tablet', '-device', 'usb-kbd',
                '-drive', f'file={iso},media=cdrom,readonly=on', '-boot', 'd']
-        cmd += ['-vga', 'std'] if gpu == 'std' else ['-vga', 'none', '-device', 'virtio-vga']
+        cmd += ['-vga', 'std'] if gpu == 'std' else ['-vga', 'none', '-device', f'virtio-vga,id=gpu0,max_outputs={heads}']
         # A blank 64 MiB USB stick (a file in the temporary directory).
         usb = os.path.join(tmp, 'usb.img')
         subprocess.run(['qemu-img', 'create', '-q', '-f', 'raw', usb, '64M'], check=True)
@@ -179,10 +194,13 @@ def main():
             q = QMP(sock)
             shots = {}
 
-            def shot(n, label, rgb=None, size=None):
+            def shot(n, label, rgb=None, size=None, head=0):
                 if rgb is None:
                     ppm = os.path.join(tmp, f'{n}.ppm')
-                    q.cmd('screendump', filename=ppm)
+                    if head:
+                        q.cmd('screendump', filename=ppm, device='gpu0', head=head)
+                    else:
+                        q.cmd('screendump', filename=ppm)
                     w, h, rgb = read_ppm(ppm)
                 else:
                     w, h = size
@@ -448,6 +466,116 @@ def main():
                                 'findmnt -no TARGET "$d" >/dev/null || echo UNMOUNTED', 120)
                     ok('usb_stick_mounts_as_user', re.search(r'mounted=/run/media/nuke/NUKEUSB', out) and 'WRITE-OK' in out)
                     ok('usb_stick_unmounts', 'UNMOUNTED' in out)
+            if lxqt:
+                # Wi-Fi. The network applet must be running with its icon in the
+                # panel (the first release installed its autostart entry where
+                # nothing reads it). Then a real WPA2 network: mac80211_hwsim
+                # gives two virtual radios; NetworkManager runs an access point on
+                # one, the applet's menu must list it, and the desktop user joins
+                # it from the session without a password, as the applet does.
+                out = probe('network_applet', 'for i in $(seq 30); do pgrep -u nuke -x nm-tray >/dev/null && break; sleep 2; done; '
+                            'echo "nmtray-pid=$(pgrep -u nuke -x nm-tray | head -1)"; '
+                            f'{SESSION_ENV} dbus-send --session --print-reply --dest=org.kde.StatusNotifierWatcher /StatusNotifierWatcher '
+                            'org.freedesktop.DBus.Properties.Get string:org.kde.StatusNotifierWatcher string:RegisteredStatusNotifierItems '
+                            '| grep -o "StatusNotifierItem-[0-9]*-[0-9]*"', 90)
+                pid = re.search(r'nmtray-pid=(\d+)', out)
+                ok('network_applet_running', pid)
+                sni = re.search(rf'StatusNotifierItem-{pid.group(1)}-\d+', out) if pid else None
+                ok('network_icon_in_panel', sni)
+                if 'NetworkManager' in have:
+                    out = probe('wifi_ap', 'sudo modprobe mac80211_hwsim radios=2 && for i in $(seq 30); do '
+                                '[ $(nmcli -t -f TYPE device | grep -cx wifi) -ge 2 ] && break; sleep 1; done; '
+                                'set -- $(nmcli -t -f DEVICE,TYPE device | awk -F: \'$2=="wifi"{print $1}\'); AP=$1; STA=$2; echo "radios=$AP,$STA"; '
+                                'sudo nmcli con add type wifi ifname $AP con-name nuke-test-ap autoconnect no ssid NukeTestAP mode ap '
+                                '802-11-wireless.band bg 802-11-wireless.channel 6 wifi-sec.key-mgmt wpa-psk wifi-sec.proto rsn '
+                                'wifi-sec.pairwise ccmp wifi-sec.group ccmp wifi-sec.psk nuke-wifi-test '
+                                'ipv4.method manual ipv4.addresses 10.42.99.1/24 ipv6.method disabled >/dev/null && '
+                                'sudo nmcli -w 60 con up nuke-test-ap >/dev/null && echo AP-UP; '
+                                'for i in 1 2 3 4 5 6 7 8; do nmcli device wifi rescan ifname $STA 2>/dev/null; sleep 4; '
+                                'nmcli -t -f SSID,SECURITY device wifi list ifname $STA | grep -q "^NukeTestAP:" && break; done; '
+                                'nmcli -t -f SSID,SECURITY device wifi list ifname $STA | grep "^NukeTestAP:" | sed "s/^/seen: /"', 240)
+                    ok('wifi_access_point_up', 'AP-UP' in out)
+                    ok('wifi_scan_finds_network', re.search(r'^seen: NukeTestAP:.*WPA2', out, re.M))
+                    if sni:
+                        # The applet's network list, opened as a click on its icon does.
+                        q.move(31500, 31800); time.sleep(1)
+                        shot('9a', 'before-wifi-menu')
+                        probe('wifi_menu_open', f'{SESSION_ENV} dbus-send --session --type=method_call --dest=org.kde.{sni.group(0)} '
+                              '/StatusNotifierItem org.kde.StatusNotifierItem.Activate int32:1250 int32:780; sleep 6; echo opened', 60)
+                        shot('9b', 'wifi-menu')
+                        frac = changed_fraction(shots['before-wifi-menu']['_rgb'], shots['wifi-menu']['_rgb'])
+                        res['wifi_menu_changed_fraction'] = round(frac, 4)
+                        ok('wifi_menu_opens', frac > 0.01)
+                        q.key('esc'); time.sleep(2)
+                    # Join it as the desktop user (no sudo), like the applet: the
+                    # connection is saved for all users, which needs the Nuke OS
+                    # polkit rule for administrators.
+                    out = probe('wifi_join', 'set -- $(nmcli -t -f DEVICE,TYPE device | awk -F: \'$2=="wifi"{print $1}\'); STA=$2; '
+                                'loginctl show-session $XDG_SESSION_ID -p Active -p Remote | tr "\\n" " "; echo; '
+                                'nmcli con add type wifi ifname $STA con-name nuke-test-client autoconnect no ssid NukeTestAP '
+                                'wifi-sec.key-mgmt wpa-psk wifi-sec.psk nuke-wifi-test ipv4.method manual ipv4.addresses 10.42.99.2/24 '
+                                'ipv6.method disabled 2>&1 | tail -1 && nmcli -w 60 con up nuke-test-client 2>&1 | tail -1; '
+                                'iw dev $STA link | grep -E "Connected to|SSID" | sed "s/^[[:space:]]*/link: /"; '
+                                'nmcli -g GENERAL.STATE device show $STA | sed "s/^/state: /"; '
+                                'sudo nmcli con delete nuke-test-client nuke-test-ap >/dev/null 2>&1; sudo modprobe -r mac80211_hwsim; echo cleaned', 180)
+                    ok('wifi_wpa2_connects', re.search(r'^link: SSID: NukeTestAP$', out, re.M)
+                       and re.search(r'^state: 100 ', out, re.M))
+
+                # Displays: Nuke Displays replaces LXQt's monitor settings (which
+                # cannot drive labwc) in the menu; the window opens and reads the
+                # outputs through wlr-randr.
+                out = probe('displays_menu', 'grep -c "^NoDisplay=true" /usr/share/applications/lxqt-config-monitor.desktop; '
+                            'grep -h "^Exec=" /usr/share/applications/nuke-displays.desktop; '
+                            f'{SESSION_ENV} nuke-displays --list | sed "s/^/output: /"', 60)
+                outputs = []
+                for name, state, rest in re.findall(r'^output: (\S+) (on|off)\b(.*)$', out, re.M):
+                    g = re.search(r'(\d+)x(\d+) at (-?\d+),(-?\d+)', rest)
+                    outputs.append({'name': name, 'on': state == 'on',
+                                    'w': int(g.group(1)) if g else 0, 'h': int(g.group(2)) if g else 0})
+                res['displays'] = outputs
+                ok('displays_in_menu', re.search(r'^1$', out, re.M) and 'Exec=nuke-displays' in out)
+                ok('displays_reads_outputs', any(o['on'] for o in outputs))
+                out = probe('displays_window', f'(setsid {SESSION_ENV} nuke-displays >/tmp/nuke-displays.log 2>&1 &); '
+                            'for i in $(seq 20); do pgrep -u nuke -x nuke-displays >/dev/null && break; sleep 1; done; sleep 15; '
+                            'pgrep -u nuke -x nuke-displays >/dev/null && echo DISPLAYS-RUNNING || tail -5 /tmp/nuke-displays.log', 90)
+                shot(10, 'displays')
+                navy, _ = brand_stats(shots['displays']['_rgb'])
+                ok('displays_window', 'DISPLAYS-RUNNING' in out and navy > 0.5
+                   and changed_fraction(shots['displays']['_rgb'], shots['unlocked']['_rgb']) > 0.05)
+                probe('displays_close', 'pkill -u nuke -x nuke-displays; echo closed', 30)
+
+                if heads > 1:
+                    # Two monitors: both on, the desktop on both, and a layout saved
+                    # in Nuke Displays survives being disturbed (kanshi restores it).
+                    on = [o for o in outputs if o['on']]
+                    ok('two_displays_on', len(on) == 2)
+                    time.sleep(2)
+                    shot(11, 'second-screen', head=1)
+                    navy, _ = brand_stats(shots['second-screen']['_rgb'])
+                    res.setdefault('brand', {})['second_screen_navy_fraction'] = round(navy, 3)
+                    ok('second_display_drawn', navy > 0.6)
+                    if len(on) == 2:
+                        a, aw, ah, b = on[0]['name'], on[0]['w'], on[0]['h'], on[1]['name']
+                        # Put the second display below the first, save, then move it
+                        # away with wlr-randr: kanshi must put it back.
+                        out = probe('displays_layout',
+                                    f'{SESSION_ENV} nuke-displays --set {a}:pos=0,0 --set {b}:pos=0,{ah} --save; '
+                                    f'{SESSION_ENV} nuke-displays --list | sed "s/^/saved: /"; '
+                                    'grep -c "nuke-displays begin" ~/.config/kanshi/config; '
+                                    'sleep 2; pgrep -u nuke -x kanshi >/dev/null && echo KANSHI-RUNNING; '
+                                    f'{SESSION_ENV} wlr-randr --output {b} --pos {aw},0; sleep 1; '
+                                    f'{SESSION_ENV} nuke-displays --list | sed "s/^/moved: /"; '
+                                    'pkill -HUP -u nuke -x kanshi; sleep 4; '
+                                    f'{SESSION_ENV} nuke-displays --list | sed "s/^/restored: /"; '
+                                    '/usr/lib/nukeos/nuke-kanshi; echo "launcher-rc=$?"', 120)
+                        ok('displays_layout_applied', re.search(rf'^saved: {re.escape(b)} on .* at 0,{ah} ', out, re.M))
+                        ok('displays_layout_saved', re.search(r'^1$', out, re.M) and 'KANSHI-RUNNING' in out)
+                        ok('displays_layout_restored', re.search(rf'^moved: {re.escape(b)} on .* at {aw},0 ', out, re.M)
+                           and re.search(rf'^restored: {re.escape(b)} on .* at 0,{ah} ', out, re.M))
+                        # The window with two screens (for the record).
+                        probe('displays_window_dual', f'(setsid {SESSION_ENV} nuke-displays >/tmp/nuke-displays.log 2>&1 &); sleep 15; echo shown', 60)
+                        shot(12, 'displays-dual')
+                        probe('displays_close_dual', 'pkill -u nuke -x nuke-displays; echo closed', 30)
             if 'plymouthd' in have and sddm:
                 # The boot splash, on demand: free the display, run Plymouth with the
                 # Nuke theme exactly as at boot, take a screenshot, quit.

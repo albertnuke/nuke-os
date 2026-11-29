@@ -83,6 +83,7 @@ forwarding. Outbound is allowed. Users add rules as `/etc/nftables.d/*.nft`.
 | Brute-force lockout | `pam_faillock` (5 failures → 10 min) in `system-auth` | implemented |
 | Private home directories | `HOME_MODE 0700` in `login.defs` | implemented |
 | Minimal setuid set, enforced by `make security` (allowlist) | ping/traceroute use `cap_net_raw`; polkit's `pkexec` ships without setuid (administration uses `sudo`; pkexec was CVE-2021-4034); `polkit-agent-helper-1` keeps it (it verifies passwords for authentication dialogs) | implemented, tested |
+| Network changes without a password for administrators | `wheel` members in their own active, local session may join Wi-Fi and edit network connections without typing a password (`/usr/share/polkit-1/rules.d/50-nukeos-networkmanager.rules`, seven NetworkManager actions only); other users, remote and inactive sessions keep NetworkManager's defaults | implemented, tested |
 | Login screen cannot start programs | SDDM's greeter runs in labwc with only harmless bindings: no desktop menu, no terminal shortcut (`/usr/share/nukeos/sddm-labwc/rc.xml`) | implemented, tested (greeter runs with that configuration) |
 | Live session: passwordless `nuke` user with sudo | created at boot only when booted with `nuke.live`; exists only in RAM | implemented — this is a deliberate live-media convenience, never part of an installed system |
 

@@ -111,6 +111,13 @@ EOF
   # screen preselected it; LXQt's X11 session needs an X server Nuke OS does
   # not ship.
   rm -f /usr/share/wayland-sessions/labwc.desktop /usr/share/xsessions/lxqt.desktop
+  # Monitor settings: LXQt's (libkscreen) cannot drive labwc and only says
+  # "use kanshi"; Nuke Displays (batch 92) replaces it in the menu and the
+  # configuration center.
+  if [[ -f /usr/bin/nuke-displays && -f /usr/share/applications/lxqt-config-monitor.desktop ]]; then
+    grep -q '^NoDisplay=true' /usr/share/applications/lxqt-config-monitor.desktop ||
+      sed -i '/^\[Desktop Entry\]/a NoDisplay=true' /usr/share/applications/lxqt-config-monitor.desktop
+  fi
   rmdir /usr/share/xsessions 2>/dev/null || true
   # Graphical login when the desktop stage installed SDDM, text console otherwise.
   if [[ -f /usr/lib/systemd/system/sddm.service ]]; then

@@ -1,0 +1,12 @@
+# Nuke Displays — monitor arrangement for the Nuke OS desktop. MIT.
+cmake_minimum_required(VERSION 3.20)
+project(nuke-displays VERSION 0.1 LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+add_executable(nuke-displays src/main.cpp)
+target_link_libraries(nuke-displays PRIVATE Qt6::Widgets)
+install(TARGETS nuke-displays RUNTIME DESTINATION bin)
+install(FILES nuke-displays.desktop DESTINATION share/applications)
+install(PROGRAMS nuke-kanshi DESTINATION lib/nukeos)
+install(FILES nuke-kanshi.desktop DESTINATION /etc/xdg/autostart)

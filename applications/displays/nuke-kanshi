@@ -1,0 +1,9 @@
+#!/bin/sh
+# Nuke OS: restore saved display layouts. kanshi applies the profile that
+# matches the connected displays at login and whenever displays are plugged
+# in or out. Profiles are saved by Nuke Displays (nuke-displays); without a
+# saved layout there is nothing to restore and kanshi is not started.
+cfg=${XDG_CONFIG_HOME:-$HOME/.config}/kanshi/config
+[ -f "$cfg" ] || exit 0
+pgrep -U "$(id -u)" -x kanshi >/dev/null 2>&1 && exit 0
+exec kanshi

@@ -432,3 +432,16 @@ https://sourceware.org/ftp/lvm2/LVM2.2.03.42.tgz  md5:1cfc17fcbdc5103492b4504c5d
 https://www.kernel.org/pub/linux/utils/cryptsetup/v2.8/cryptsetup-2.8.7.tar.xz  md5:a9a19068e4db32f77c0ab95c378ab290  blfs
 https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/keyutils-1.6.3.tar.gz  md5:6b70b2b381c1b6d9adfaf66d5d3e7c00  blfs
 https://github.com/linux-nvme/libnvme/archive/v1.16.2/libnvme-1.16.2.tar.gz  md5:a6554fb50022d762021fc1e949e01520  blfs
+
+# --- Milestone 0.2, display configuration (not in BLFS 13.1). Release
+# signatures verified 2026-11-29 before pinning: Simon Ser, key
+# 34FF9526CFEF0E97A340E2E40FDE7BE0E88F5E48 (as for swaylock above).
+https://codeberg.org/emersion/libscfg/releases/download/v0.2.0/libscfg-0.2.0.tar.gz  tofu  blfs
+https://gitlab.freedesktop.org/-/project/24427/uploads/f8962ddf6214513fcb3da76c05ce2ef9/wlr-randr-0.5.0.tar.gz  tofu  blfs
+https://gitlab.freedesktop.org/-/project/24496/uploads/9894f79951b3c31fa2509b99900b7604/kanshi-1.9.0.tar.gz  tofu  blfs
+
+# --- Milestone 0.2, nmtui (NetworkManager's text UI, opened by nm-tray's
+# "Edit connections"): BLFS 13.1. newt's book URL (releases.pagure.org) is
+# gone; the LFS project's mirror has the same file (book MD5 matches).
+https://www.jedsoft.org/releases/slang/slang-2.3.3.tar.bz2  md5:69015c8300088373eb65ffcc6ed4db8c  blfs
+https://anduin.linuxfromscratch.org/BLFS/newt/newt-0.52.25.tar.gz  md5:cca66ed1d8774fb9e3f6a33525de416d  blfs

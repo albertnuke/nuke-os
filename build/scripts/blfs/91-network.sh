@@ -1,7 +1,8 @@
 #!/bin/bash
 # Desktop stage, batch 91 — networking: NetworkManager with Wi-Fi (wpa_supplicant),
-# GnuTLS, the wireless regulatory database and the LXQt tray applet (BLFS 13.1,
-# plus nm-tray and wireless-regdb from upstream). Runs in the chroot.
+# GnuTLS, the wireless regulatory database, nmtui (with popt, S-Lang and newt)
+# and the LXQt tray applet (BLFS 13.1, plus nm-tray and wireless-regdb from
+# upstream). Runs in the chroot.
 # NetworkManager replaces 0.1's systemd-networkd when installed (finalize.sh).
 source "$(dirname "$0")/../lib/common.sh"
 source "$NUKE_SCRIPTS/lib/blfs.sh"
@@ -9,6 +10,30 @@ source "$NUKE_SCRIPTS/lib/blfs.sh"
 b_libndp()       { unpack libndp-1.9.tar.gz; autobuild; make install; }
 b_libnl()        { unpack libnl-3.12.0.tar.gz; autobuild; make install; }   # (no separate doc tarball)
 b_libunistring() { unpack libunistring-1.4.2.tar.xz; autobuild --docdir=/usr/share/doc/libunistring-1.4.2; make install; }
+
+b_popt() {
+  unpack popt-1.19.tar.gz
+  autobuild
+  make install
+}
+
+b_slang() {
+  unpack slang-2.3.3.tar.bz2
+  ./configure --prefix=/usr --sysconfdir=/etc --with-readline=gnu
+  make -j1 RPATH=
+  make install_doc_dir=/usr/share/doc/slang-2.3.3 SLSH_DOC_DIR=/usr/share/doc/slang-2.3.3/slsh RPATH= install
+}
+
+b_newt() {
+  unpack newt-0.52.25.tar.gz
+  # BLFS: shared library only. (Without GPM: no console mouse support.)
+  sed -e '/install -m 644 $(LIBNEWT)/ s/^/#/' \
+      -e '/$(LIBNEWT):/,/rv/ s/^/#/' \
+      -e 's/$(LIBNEWT)/$(LIBNEWTSH)/g' -i Makefile.in
+  ./configure --prefix=/usr
+  make
+  make install
+}
 
 b_nettle() {
   unpack nettle-4.0.tar.gz
@@ -58,6 +83,7 @@ CFLAGS += -I/usr/include/libnl3
 CONFIG_CTRL_IFACE_DBUS=y
 CONFIG_CTRL_IFACE_DBUS_NEW=y
 CONFIG_CTRL_IFACE_DBUS_INTRO=y
+CONFIG_AP=y
 EOF
   cd wpa_supplicant
   make BINDIR=/usr/sbin LIBDIR=/usr/lib
@@ -86,9 +112,10 @@ b_wireless-regdb() {
 b_networkmanager() {
   unpack NetworkManager-1.58.1.tar.xz
   grep -rl '^#!.*python$' | xargs sed -i '1s/python/&3/'
-  # Deviations: GnuTLS for crypto (no NSS), no nmtui (needs newt; nmcli is
-  # installed), no GObject introspection/Vala, no libpsl, no teamd.
-  meson_build -D libaudit=no -D nmtui=false -D ovs=false -D ppp=false -D nbft=false \
+  # Deviations: GnuTLS for crypto (no NSS), no GObject introspection/Vala,
+  # no libpsl, no teamd. nmtui is built: nm-tray's "Edit connections" opens
+  # it, and it covers hidden networks, WPA-Enterprise and static addresses.
+  meson_build -D libaudit=no -D nmtui=true -D ovs=false -D ppp=false -D nbft=false \
     -D selinux=false -D qt=false -D session_tracking=systemd -D nm_cloud_setup=false \
     -D clat=false -D modem_manager=false -D crypto=gnutls -D introspection=false \
     -D vapi=false -D libpsl=false -D teamdctl=false -D nft=/usr/sbin/nft
@@ -104,9 +131,19 @@ b_networkmanager() {
 
 b_nm-tray() {
   # Not in BLFS: the network applet LXQt recommends (Qt 6, NetworkManagerQt).
-  cm nm-tray-0.5.1.tar.gz -D WITH_MODEMMANAGER_SUPPORT=OFF
+  # Its autostart entry must go to /etc/xdg/autostart: the default is relative
+  # to the prefix (/usr/etc/...), where nothing looks, and the panel then had
+  # no network icon (found on real hardware after the first release).
+  rm -f /usr/etc/xdg/autostart/nm-tray-autostart.desktop
+  rmdir -p /usr/etc/xdg/autostart 2>/dev/null || true
+  cm nm-tray-0.5.1.tar.gz -D WITH_MODEMMANAGER_SUPPORT=OFF \
+    -D NM_TRAY_XDG_AUTOSTART_DIR=/etc/xdg/autostart
+  [[ -f /etc/xdg/autostart/nm-tray-autostart.desktop && ! -e /usr/etc ]]
 }
 
+step blfs.popt              b_popt              /usr/lib/libpopt.so
+step blfs.slang             b_slang             /usr/lib/libslang.so
+step blfs.newt              b_newt              /usr/lib/libnewt.so
 step blfs.libndp            b_libndp            /usr/lib/libndp.so
 step blfs.libnl             b_libnl             /usr/lib/libnl-3.so
 step blfs.nettle            b_nettle            /usr/lib/libnettle.so
@@ -115,7 +152,7 @@ step blfs.gnutls            b_gnutls            /usr/lib/libgnutls.so
 step blfs.wpa_supplicant    b_wpa_supplicant    /usr/sbin/wpa_supplicant
 step blfs.iw                b_iw                /usr/sbin/iw
 step blfs.wireless-regdb    b_wireless-regdb    /usr/lib/firmware/regulatory.db
-step blfs.networkmanager    b_networkmanager    /usr/sbin/NetworkManager /usr/bin/nmcli
+step blfs.networkmanager    b_networkmanager    /usr/sbin/NetworkManager /usr/bin/nmcli /usr/bin/nmtui
 step blfs.networkmanager-qt "cm networkmanager-qt-6.29.0.tar.xz ${KF6_OPTS[*]}" /usr/lib/libKF6NetworkManagerQt.so
-step blfs.nm-tray           b_nm-tray           /usr/bin/nm-tray
+step blfs.nm-tray           b_nm-tray           /usr/bin/nm-tray /etc/xdg/autostart/nm-tray-autostart.desktop
 log "batch 91 (network) complete"

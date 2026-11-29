@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Network connections
+GenericName=Wi-Fi and network settings
+Comment=Join hidden or work Wi-Fi networks, set static addresses, edit saved connections
+Exec=qterminal -e nmtui
+Icon=preferences-system-network
+Terminal=false
+Categories=Settings;Network;Qt;LXQt;HardwareSettings;
+Keywords=wifi;wi-fi;wireless;network;ethernet;hidden;enterprise;eduroam;vpn;ip;

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Displays
+GenericName=Monitor settings
+Comment=Arrange screens and set their resolution, scale and rotation
+Exec=nuke-displays
+Icon=preferences-desktop-display
+Terminal=false
+Categories=Settings;DesktopSettings;Qt;LXQt;HardwareSettings;
+Keywords=monitor;monitors;screen;display;displays;resolution;dual;external;projector;scale;rotate;

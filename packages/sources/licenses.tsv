@@ -339,3 +339,8 @@ keyutils	GPL-2.0-or-later AND LGPL-2.1-or-later
 libnvme	LGPL-2.1-or-later
 libaio	LGPL-2.1-or-later
 gsettings-desktop-schemas	LGPL-2.1-or-later
+kanshi	MIT
+libscfg	MIT
+wlr-randr	MIT
+newt	LGPL-2.0-only
+slang	GPL-2.0-or-later

@@ -109,6 +109,7 @@ test-desktop:
 	-@$(DESKTOP_TEST) --gpu virtio --uefi
 	-@$(DESKTOP_TEST) --gpu std --entry 2
 	-@$(DESKTOP_TEST) --gpu std --entry 2 --uefi
+	-@$(DESKTOP_TEST) --gpu virtio --uefi --heads 2
 	@python3 -I tools/test-report.py
 
 status:

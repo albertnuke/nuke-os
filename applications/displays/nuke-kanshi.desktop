@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Display layouts
+Comment=Restores the display layout saved in Displays
+Exec=/usr/lib/nukeos/nuke-kanshi
+OnlyShowIn=LXQt;
+NoDisplay=true

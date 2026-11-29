@@ -36,6 +36,7 @@ chk suid-inventory   "setuid/setgid files match the allowlist"  bash -c 'allow="
 chk ping-caps        "ping uses CAP_NET_RAW, not setuid"        bash -c 'getcap /usr/bin/ping | grep -q cap_net_raw && [[ ! -u /usr/bin/ping ]]'
 chk machine-id-blank "image carries no machine-id"              bash -c '[[ ! -s /etc/machine-id ]]'
 chk no-private-keys  "no private keys in the image"             bash -c '! find / -xdev \( -path /nukeos -o -path /work -o -path /proc -o -path /sys \) -prune -o -type f \( -name "*.pem" -o -name "*.key" \) -print 2>/dev/null | xargs -r grep -l "PRIVATE KEY" 2>/dev/null | grep .'
+chk no-usr-etc       "no configuration under /usr/etc (unread)"  bash -c '! find /usr/etc -mindepth 1 2>/dev/null | grep .'
 echo "  ----"
 echo "  $pass passed, $fail failed"
 printf '{"suite":"security-static","passed":%d,"failed":%d,"checks":[%s]}\n' $pass $fail "$(IFS=,; echo "${json[*]}")" > "$R"

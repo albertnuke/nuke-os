@@ -1,7 +1,7 @@
 #!/bin/bash
 # Desktop stage, batch 97 — the installer ("Nuke Installer": Calamares 3.4)
 # and the disk tools it drives. Runs in the chroot.
-#   * BLFS 13.1: popt, rsync (copies the system), dosfstools (EFI system
+#   * BLFS 13.1 (popt is built with nmtui in batch 91): rsync (copies the system), dosfstools (EFI system
 #     partition), efivar + efibootmgr (UEFI boot entries), ntfs-3g (resizing
 #     Windows partitions to install alongside), the KF6 parts kpmcore needs;
 #   * upstream releases (signatures checked, packages/sources/sources.list):
@@ -11,12 +11,6 @@
 #   * nuke-installer: the Nuke OS configuration and branding, the launcher.
 source "$(dirname "$0")/../lib/common.sh"
 source "$NUKE_SCRIPTS/lib/blfs.sh"
-
-b_popt() {
-  unpack popt-1.19.tar.gz
-  autobuild
-  make install
-}
 
 b_rsync() {
   unpack rsync-3.5.0.tar.gz
@@ -155,7 +149,6 @@ b_nuke-installer() {
   QT_QPA_PLATFORM=offscreen calamares --version
 }
 
-step blfs.popt            b_popt            /usr/lib/libpopt.so
 step blfs.rsync           b_rsync           /usr/bin/rsync
 step blfs.dosfstools      b_dosfstools      /usr/sbin/mkfs.fat
 step blfs.efivar          b_efivar          /usr/lib/libefivar.so
