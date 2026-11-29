@@ -239,3 +239,34 @@ File-ShareDir-Install	Artistic-1.0-Perl OR GPL-1.0-or-later
 File-ShareDir	Artistic-1.0-Perl OR GPL-1.0-or-later
 shared-mime-info	GPL-2.0-or-later
 desktop-file-utils	GPL-2.0-or-later
+alsa-lib	LGPL-2.1-or-later
+alsa-ucm-conf	BSD-3-Clause
+alsa-utils	GPL-2.0-or-later
+lua	MIT
+sbc	LGPL-2.1-or-later AND GPL-2.0-or-later
+pulseaudio	LGPL-2.1-or-later
+pipewire	MIT
+wireplumber	MIT
+pavucontrol-qt	GPL-2.0-or-later
+libndp	LGPL-2.1-or-later
+libnl	LGPL-2.1-only
+nettle	LGPL-3.0-or-later OR GPL-2.0-or-later
+libunistring	LGPL-3.0-or-later OR GPL-2.0-or-later
+gnutls	LGPL-2.1-or-later
+wpa_supplicant	BSD-3-Clause
+iw	ISC
+NetworkManager	GPL-2.0-or-later AND LGPL-2.1-or-later
+networkmanager-qt	LGPL-2.1-only OR LGPL-3.0-only
+wireless-regdb	ISC
+nm-tray	GPL-2.0-or-later
+libical	LGPL-2.1-only OR MPL-2.0
+bluez	GPL-2.0-or-later AND LGPL-2.1-or-later
+linux-firmware	LicenseRef-linux-firmware-redistributable
+hicolor-icon-theme	GPL-2.0-only
+adwaita-icon-theme	LGPL-3.0-only OR CC-BY-SA-3.0
+libstatgrab	LGPL-2.1-or-later AND GPL-2.0-or-later
+libsysstat	LGPL-2.1-or-later
+lm-sensors	LGPL-2.1-or-later AND GPL-2.0-or-later
+plymouth	GPL-2.0-or-later
+fastfetch	MIT
+libsndfile	LGPL-2.1-or-later

@@ -1,0 +1,14 @@
+[SddmGreeterTheme]
+Name=Nuke OS
+Description=Nuke OS login screen
+Author=Nuke OS project
+License=MIT
+Type=sddm-theme
+Version=0.2
+Website=
+Screenshot=
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=nuke
+Theme-API=2.0
+QtVersion=6

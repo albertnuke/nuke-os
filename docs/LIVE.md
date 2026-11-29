@@ -18,9 +18,12 @@
 - `sudo` works without a password **in the live session only**. Root login
   is disabled.
 - Everything you change lives in RAM and is gone after a reboot.
-- Wired Ethernet connects automatically via DHCP. Wi-Fi and sound are not
-  available yet (no firmware, NetworkManager or PipeWire yet; see KNOWN_ISSUES
-  NUKE-010 and NUKE-020).
+- Wired Ethernet connects automatically. Wi-Fi: click the network icon in the
+  panel (nm-tray) or use `nmcli device wifi connect <name> --ask`. Sound works
+  through PipeWire (volume icon in the panel, mixer: pavucontrol-qt).
+  Bluetooth: `bluetoothctl`. Wi-Fi and Bluetooth have not been tested on real
+  hardware yet (KNOWN_ISSUES NUKE-010, NUKE-020).
+- `fastfetch` (or `neofetch`) prints a system summary with the Nuke OS logo.
 - The firewall is on: unsolicited incoming connections are dropped
   (`sudo nft list ruleset`).
 

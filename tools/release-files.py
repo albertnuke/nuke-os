@@ -36,6 +36,9 @@ def parse_name(fname):
         return 'expect', base[6:]
     if base.startswith('tzdata'):
         return 'tzdata', base[6:]
+    m2 = re.match(r'^(.*?)-(\d+(?:-\d+)+)$', base)       # name-3-6-2 (dashed versions)
+    if m2:
+        return m2.group(1), m2.group(2).replace('-', '.')
     if m and m.group(1):
         return re.sub(r'-v$', '', m.group(1)), m.group(2)    # name-vX.Y tarballs
     return base, 'unknown'

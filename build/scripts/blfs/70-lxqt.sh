@@ -5,14 +5,7 @@
 source "$(dirname "$0")/../lib/common.sh"
 source "$NUKE_SCRIPTS/lib/blfs.sh"
 
-# BLFS's KF6 options for frameworks built for LXQt.
-KF6_OPTS=(-D CMAKE_INSTALL_LIBEXECDIR=libexec -D KDE_INSTALL_USE_QT_SYS_PATHS=ON
-          -D BUILD_TESTING=OFF -W no-author)
-# cm TARBALL [CMAKE OPTIONS...] — the plain "cmake; make; make install" LXQt recipe.
-cm() { unpack "$1"; shift; cmake_build "$@"; ninja install; }
-
-# pm TARBALL — the standard Perl module recipe (BLFS "Perl Modules").
-pm() { unpack "$1"; perl Makefile.PL; make; t critical make test; make install; }
+# (cm, pm and KF6_OPTS come from lib/blfs.sh.)
 
 b_xml-parser() {   # perl XML::Parser (no longer in LFS 13.1; needed by intltool)
   unpack XML-Parser-2.59.tar.gz

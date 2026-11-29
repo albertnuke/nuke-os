@@ -9,10 +9,18 @@ default and need explicit consent.
 
 | What | Why | How to turn it off |
 |---|---|---|
-| DHCP (v4/v6) on wired interfaces | get an address. The hostname is **not** sent. | `systemctl disable --now systemd-networkd` |
-| IPv6 router solicitation | IPv6 autoconfiguration, with privacy (temporary) addresses | disable networkd as above |
+| DHCP (v4/v6) by NetworkManager (systemd-networkd on a system without the desktop) | get an address. The hostname is **not** sent (`ipv4/ipv6.dhcp-send-hostname=false`). | disconnect the connection, or `systemctl disable --now NetworkManager` |
+| IPv6 router solicitation | IPv6 autoconfiguration, with privacy (temporary) addresses | as above |
+| Wi-Fi scanning (when a Wi-Fi device exists) | list networks. Scans use random MAC addresses; each joined network sees its own random but stable MAC (`wifi.cloned-mac-address=stable`). | turn Wi-Fi off in the tray applet or `nmcli radio wifi off` |
 | NTP to `pool.ntp.org` (systemd-timesyncd) | correct time, needed to validate TLS certificates | `systemctl disable --now systemd-timesyncd` |
 | DNS lookups you trigger | name resolution, using only the DNS servers your network provides. There are no built-in fallback resolvers. | — |
+
+**Not done:**
+- NetworkManager's connectivity check is off. It would contact a web server
+  each time the network changes.
+- The `make-ca` timer that downloads Mozilla's certificate list is not
+  enabled. Certificates are updated with the system.
+- `fastfetch`/`neofetch` use no module that looks up your public IP.
 
 Nothing else contacts the network unless you start a program that does.
 

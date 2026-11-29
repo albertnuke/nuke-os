@@ -227,6 +227,19 @@ commented in place. Rules for every desktop package:
 - **Fallback.** When SDDM is not installed, the tty1 launcher
   (`/usr/lib/nukeos/nuke-session`, `nuke.session=labwc`) starts the session.
 
+**Branding** (branding/README.md). All artwork is original SVG. The build
+renders it with a small helper linked against the system's own QtSvg, so the
+images do not depend on a tool of the build host. The branding step (batch 95)
+installs the themes and generates the distribution defaults in `/etc/xdg` from
+the upstream defaults in `/usr/share`.
+
+**Boot splash.** Plymouth is started by its systemd units from the root
+filesystem, not from the live initramfs. The kernel and initramfs phase shows
+the firmware/GRUB screen, then the splash runs until SDDM takes over. Every
+boot entry lists the serial console (headless machines, automated tests), and
+Plymouth forces text mode on all screens when it sees one; the graphical
+entries therefore pass `plymouth.ignore-serial-consoles`.
+
 **Qt 6** is installed in `/usr` with a distribution layout (`/usr/lib/qt6`),
 not BLFS's `/opt/qt6`. Only the modules the desktop uses are built: base,
 declarative, wayland, svg, imageformats, tools, translations, 5compat,

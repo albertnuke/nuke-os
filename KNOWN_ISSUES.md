@@ -68,25 +68,32 @@ signalled process (`debug.exception-trace`), so the next occurrence names it.
 **NUKE-004 — Console only (0.1).** Resolved in 0.2 development: the live system
 boots into an LXQt Wayland desktop (see NUKE-020 for what is still missing).
 
-**NUKE-020 — Desktop (0.2 development) gaps.** What the LXQt desktop lacks so
-far, each to be closed within 0.2 unless noted:
+**NUKE-020 — Desktop (0.2 development) gaps.** What the desktop still lacks or
+does differently from a mature distribution:
 
-- **No sound or network yet.** PipeWire, WirePlumber and NetworkManager are the
-  next batches. Until then the panel's volume plugin is off, and wired
-  networking comes from systemd-networkd as in 0.1.
-- **Panel plugins off:** CPU load and network monitor (need libstatgrab),
-  sensors (lm-sensors), system statistics (libsysstat).
-- **Login screen keyboard box:** SDDM's layout selector shows "?? zz". Its
-  Wayland keyboard backend reports no layout names; typing works.
-- **Desktop icons:** pcmanfm-qt marks the Computer/Network/Home launchers with
-  an "untrusted" emblem.
+- **Wi-Fi and Bluetooth untested on hardware.** NetworkManager, wpa_supplicant,
+  BlueZ, the drivers and firmware are installed; NetworkManager runs, and the
+  Bluetooth service is enabled (it starts when a controller is present). QEMU
+  has neither radio. Bluetooth has no LXQt applet yet; use `bluetoothctl`.
+- **Firmware is pruned.** About 460 MB of linux-firmware for hardware that
+  never appears in an x86_64 PC is left out: Qualcomm ARM SoC/Adreno/DSP
+  blobs, datacenter switches and NICs, NXP ARM networking. The list is in
+  `93-firmware.sh`. CPU microcode is not loaded early: no early initramfs
+  microcode yet.
+- **Boot splash is brief in VMs.** Plymouth starts from the root filesystem,
+  not the initramfs, and hands over to SDDM; under emulation it is visible for
+  about 2 s. On hardware it covers most of the boot. The test renders it on
+  demand.
+- **No `nmtui`.** It needs newt; `nmcli` and the nm-tray applet are installed.
+- **No screen locker yet.** LXQt on Wayland locks through an external locker
+  (such as swaylock), which is not built, so the session cannot be locked.
+  Planned before 0.2 is complete.
 - **Window icons and SVG buttons:** labwc is built without libsfdo and librsvg
   (Rust), so window titlebars show a menu button instead of the application icon.
 - **Software rendering in VMs:** in QEMU without 3D acceleration the compositor
   renders with pixman and Qt with llvmpipe. Mesa's hardware drivers are built
   but untested (NUKE-010).
 - **No GObject introspection.** Nothing in the current stack needs it.
-- **Branding:** the desktop still uses LXQt's and SDDM's stock themes.
 
 **NUKE-005 — Userspace hardening flags are partial.** GCC defaults to PIE and
 the stack protector, and glibc uses `--enable-stack-protector=strong`. Global
@@ -103,9 +110,9 @@ out-of-tree drivers (NVIDIA) have a signing workflow. Opt-in:
 signed by a key in the Microsoft UEFI CA chain (no shim). Disable Secure Boot
 to boot the ISO. Evaluated for 1.0.
 
-**NUKE-008 — No CA certificate bundle and no HTTPS clients.** make-ca/p11-kit,
-curl and wget are not in 0.1, so there is no package download or TLS client yet.
-Planned for 0.2/0.4 together with NetworkManager and the package manager.
+**NUKE-008 — No CA certificate bundle and no HTTPS clients (0.1).** Resolved in
+0.2: Mozilla's CA list (make-ca, pinned to NSS 3.126), curl and GnuTLS are
+installed.
 
 **NUKE-009 — Four sources are pinned trust-on-first-use.** libnftnl 1.3.2,
 nftables 1.1.7, squashfs-tools 4.7.5 and mtools 4.0.50 publish no checksum in
@@ -115,9 +122,8 @@ planned.
 
 **NUKE-010 — Hardware support is untested on real machines.** All testing so
 far is QEMU (software emulation of i440fx/q35, e1000, AHCI/PIIX, xHCI). No
-claim is made about any physical computer. No firmware (linux-firmware,
-microcode) ships yet. Most Wi-Fi chips and AMD GPUs need it, so Wi-Fi does not
-work and AMD graphics falls back to the firmware framebuffer (simpledrm).
+claim is made about any physical computer. From 0.2 linux-firmware is installed
+(see NUKE-020 for what is left out); CPU microcode is not loaded early yet.
 
 **NUKE-012 — "Install Nuke OS" boots the live system with a notice.** The
 graphical installer is milestone 0.3. In 0.1 the menu entry boots the live
@@ -128,8 +134,9 @@ disks.
 `nuke-mkinitramfs` supports `root=UUID=…` for future installs. Only the live
 path has been exercised.
 
-**NUKE-014 — No boot splash or graphical GRUB theme.** The text menu uses Nuke
-colors. A Plymouth splash and GRUB theme come with the desktop branding (0.2).
+**NUKE-014 — No boot splash or graphical GRUB theme.** *Resolved in 0.2:* the
+Plymouth theme `nuke` and the GRUB menu theme (branding/README.md); both are
+checked by `make test-desktop`.
 
 **NUKE-015 — 12 unexpected binutils test failures under emulation.** The
 binutils 2.47 suite ran in the Rosetta chroot: 5,951 expected passes,

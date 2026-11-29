@@ -1,0 +1,39 @@
+# Nuke OS window decoration theme for labwc (openbox-3 themerc keys, labwc-theme(5)).
+# Original work for Nuke OS, MIT. Buttons use labwc's built-in icons.
+border.width: 1
+padding.height: 7
+window.titlebar.padding.width: 6
+window.label.text.justify: center
+
+window.active.border.color: #22D3EE
+window.inactive.border.color: #1E293B
+window.active.indicator.toggled-keybind.color: #F59E0B
+window.active.title.bg.color: #111A2E
+window.inactive.title.bg.color: #0B1220
+window.active.label.text.color: #E6EDF7
+window.inactive.label.text.color: #7C8BA1
+window.active.button.unpressed.image.color: #22D3EE
+window.inactive.button.unpressed.image.color: #64748B
+window.active.button.hover.image.color: #A5F3FC
+window.active.shadow.size: 18
+window.inactive.shadow.size: 10
+window.active.shadow.color: #00000080
+window.inactive.shadow.color: #00000050
+
+menu.border.width: 1
+menu.border.color: #22D3EE
+menu.items.bg.color: #111A2E
+menu.items.text.color: #E6EDF7
+menu.items.active.bg.color: #0E7490
+menu.items.active.text.color: #FFFFFF
+menu.items.padding.x: 10
+menu.items.padding.y: 5
+menu.title.bg.color: #0B1220
+menu.title.text.color: #22D3EE
+menu.separator.color: #1E293B
+
+osd.bg.color: #111A2E
+osd.border.color: #22D3EE
+osd.border.width: 1
+osd.label.text.color: #E6EDF7
+osd.window-switcher.style-classic.item.active.border.color: #22D3EE

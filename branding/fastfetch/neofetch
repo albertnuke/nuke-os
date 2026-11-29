@@ -1,0 +1,4 @@
+#!/bin/sh
+# Nuke OS: neofetch is no longer maintained upstream (archived in 2024).
+# fastfetch shows the same system summary, with the Nuke OS logo.
+exec fastfetch "$@"

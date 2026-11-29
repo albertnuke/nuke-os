@@ -1,0 +1,13 @@
+/usr/bin/lua
+/usr/bin/luac
+/usr/include/lauxlib.h
+/usr/include/lua.h
+/usr/include/lua.hpp
+/usr/include/luaconf.h
+/usr/include/lualib.h
+/usr/lib/liblua.so
+/usr/lib/liblua.so.5.4
+/usr/lib/liblua.so.5.4.8
+/usr/lib/pkgconfig/lua.pc
+/usr/share/man/man1/lua.1
+/usr/share/man/man1/luac.1

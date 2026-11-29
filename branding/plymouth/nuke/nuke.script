@@ -1,0 +1,92 @@
+# Nuke OS boot splash (Plymouth "script" plugin). Original work for Nuke OS, MIT.
+#
+# The logo mark sits in the centre; its electron travels along the mark's tilted
+# orbit and passes behind the hexagon on the far side. A thin progress bar runs
+# under the wordmark. Password prompts (encrypted disks) and messages are shown
+# below it. The images are rendered from branding/artwork/*.svg by the build.
+
+Window.SetBackgroundTopColor(0.020, 0.035, 0.071);     # #050912
+Window.SetBackgroundBottomColor(0.043, 0.071, 0.125);  # #0B1220
+
+sw = Window.GetWidth();
+sh = Window.GetHeight();
+unit = Math.Min(sw, sh) / 1080;            # scale relative to a 1080-line screen
+
+# Logo mark (the image is 512 px for a 256-unit drawing).
+mark_size = Math.Int(300 * unit);
+mark.image = Image("mark.png").Scale(mark_size, mark_size);
+mark.sprite = Sprite(mark.image);
+mark.cx = sw / 2;
+mark.cy = sh * 0.42;
+mark.sprite.SetPosition(mark.cx - mark_size / 2, mark.cy - mark_size / 2, 10);
+u = mark_size / 256;                        # one unit of the 256-unit drawing
+
+# Electron on the orbit: ellipse rx 126, ry 38, rotated -28 degrees.
+e_size = Math.Int(44 * unit);
+electron.image = Image("electron.png").Scale(e_size, e_size);
+electron.sprite = Sprite(electron.image);
+angle = 0;
+ca = Math.Cos(-28 * Math.Pi / 180);
+sa = Math.Sin(-28 * Math.Pi / 180);
+
+# Wordmark under the mark.
+word_w = Math.Int(300 * unit);
+word_h = Math.Int(word_w * 160 / 760);
+word.image = Image("wordmark.png").Scale(word_w, word_h);
+word.sprite = Sprite(word.image);
+word.y = mark.cy + mark_size / 2 + 30 * unit;
+word.sprite.SetPosition(sw / 2 - word_w / 2, word.y, 10);
+
+# Progress bar.
+bar_w = Math.Int(260 * unit);
+bar_h = Math.Max(2, Math.Int(4 * unit));
+bar.x = sw / 2 - bar_w / 2;
+bar.y = word.y + word_h + 34 * unit;
+track.sprite = Sprite(Image("track.png").Scale(bar_w, bar_h));
+track.sprite.SetPosition(bar.x, bar.y, 10);
+fill.original = Image("fill.png");
+fill.sprite = Sprite();
+fill.sprite.SetPosition(bar.x, bar.y, 11);
+
+fun refresh_callback() {
+  angle += 0.035;
+  ex = 126 * Math.Cos(angle);
+  ey = 38 * Math.Sin(angle);
+  x = mark.cx + u * (ex * ca - ey * sa) - e_size / 2;
+  y = mark.cy + u * (ex * sa + ey * ca) - e_size / 2;
+  # Far side of the orbit (upper half in this tilt): behind the hexagon.
+  if (Math.Sin(angle) < 0) z = 5; else z = 15;
+  electron.sprite.SetPosition(x, y, z);
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+fun progress_callback(duration, progress) {
+  w = Math.Int(bar_w * progress);
+  if (w < 1) w = 1;
+  fill.sprite.SetImage(fill.original.Scale(w, bar_h));
+}
+Plymouth.SetBootProgressFunction(progress_callback);
+
+# Messages, and password prompts for encrypted disks.
+msg.sprite = Sprite();
+msg.sprite.SetPosition(0, bar.y + 40 * unit, 20);
+fun show_text(text) {
+  img = Image.Text(text, 0.90, 0.93, 0.97);
+  msg.sprite.SetImage(img);
+  msg.sprite.SetX(sw / 2 - img.GetWidth() / 2);
+}
+fun message_callback(text) { show_text(text); }
+Plymouth.SetMessageFunction(message_callback);
+
+fun display_password_callback(prompt, bullets) {
+  stars = "";
+  for (i = 0; i < bullets; i++) stars += "*";
+  show_text(prompt + "  " + stars);
+}
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+
+fun display_question_callback(prompt, entry) { show_text(prompt + "  " + entry); }
+Plymouth.SetDisplayQuestionFunction(display_question_callback);
+
+fun display_normal_callback() { msg.sprite.SetImage(Image.Text("", 0, 0, 0)); }
+Plymouth.SetDisplayNormalFunction(display_normal_callback);

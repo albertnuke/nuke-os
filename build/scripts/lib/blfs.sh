@@ -54,6 +54,15 @@ autobuild() {
   ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-static "$@"
   make
 }
+# cm TARBALL [CMAKE OPTIONS...] — the plain "cmake; make; make install" recipe.
+cm() { unpack "$1"; shift; cmake_build "$@"; ninja install; }
+# mb TARBALL [MESON OPTIONS...] — the plain "meson; ninja; ninja install" recipe.
+mb() { unpack "$1"; shift; meson_build "$@"; ninja install; }
+# pm TARBALL — the standard Perl module recipe (BLFS "Perl Modules").
+pm() { unpack "$1"; perl Makefile.PL; make; t critical make test; make install; }
+# BLFS's options for KDE Frameworks 6 packages built for LXQt.
+KF6_OPTS=(-D CMAKE_INSTALL_LIBEXECDIR=libexec -D KDE_INSTALL_USE_QT_SYS_PATHS=ON
+          -D BUILD_TESTING=OFF -W no-author)
 # pip_install DIR — BLFS recipe for Python modules (wheel, then install from it).
 pip_install() {
   pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "${1:-$PWD}"

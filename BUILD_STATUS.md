@@ -8,15 +8,18 @@ Status words: **planned** · **in progress** · **implemented** (code/config wri
 **failed** · **blocked** · **deferred**. Something is never marked complete just
 because its source files exist.
 
-_Last updated: 2026-11-28 (session 2: native compiler, desktop stage, LXQt desktop with SDDM)._
+_Last updated: 2026-11-28 (session 2: native compiler, desktop stage, LXQt desktop with SDDM, audio, networking, Bluetooth, firmware, Nuke branding)._
 
 ## Milestone 0.2 Alpha — in progress
 
 **Current artifact:** `build/output/NukeOS-x86_64.iso`, "0.2 Alpha (development)",
-801 MiB, SHA-256 `2ecddbff61bd467f689385f3c08ee9f71c029967ddb019138a5c3ddbcee31ce5`.
-It boots through SDDM (live autologin) into an LXQt 2.4 desktop on labwc/Wayland.
-Audio, NetworkManager, Bluetooth, firmware and branding are not built yet (see
-[ROADMAP.md](ROADMAP.md) for the exit criteria and KNOWN_ISSUES NUKE-020).
+1,315 MiB (1,379,217,408 bytes), SHA-256
+`57927a7165cce06bd87d972776b2a6bfdab923dc338e6f2474ec423d2e8b7b22`.
+It boots through the Nuke GRUB menu and Plymouth splash to SDDM (live
+autologin) and into an LXQt 2.4 desktop on labwc/Wayland with the Nuke theme,
+PipeWire sound and NetworkManager. Exit criteria 2–5 are met in QEMU; a
+clean-checkout `make all` and a screen locker are still open (see
+[ROADMAP.md](ROADMAP.md) and KNOWN_ISSUES NUKE-020).
 
 | Component | Status | Evidence |
 |---|---|---|
@@ -29,14 +32,21 @@ Audio, NetworkManager, Bluetooth, firmware and branding are not built yet (see
 | Desktop batch 60, Qt 6.11 (4: NASM, libjpeg-turbo, Qt desktop modules in `/usr`, ECM) | compiled | Qt built in 14 min; Wayland, EGL/OpenGL, Vulkan, XCB, libinput, accessibility found |
 | Desktop batch 70, LXQt 2.4 (49: LXQt, KF6 parts, polkit, UPower, Breeze icons, MIME database …) | **tested** | graphical session tests below |
 | Desktop batch 80, SDDM 0.21 (Wayland greeter in locked-down labwc) | **tested** | login screen check in the session tests |
-| LXQt session, standard VGA (BIOS) | **tested — PASS** | 18/18: SDDM active; LXQt session, panel, pcmanfm-qt desktop; QTerminal window; X11 client via XWayland; context menu; login screen (greeter as `sddm`, locked config); 458 MiB in use; 0 failed units |
-| LXQt session, virtio-gpu (UEFI) | **tested — PASS** | 18/18; 513 MiB |
-| Safe Graphics Mode, BIOS and UEFI (`nomodeset`, firmware framebuffer) | **tested — PASS** | 18/18 each; driver simple-framebuffer |
+| Desktop batch 88, Bluetooth (libical, BlueZ) | compiled | service enabled; QEMU has no controller, so it does not start |
+| Desktop batch 90, audio (ALSA + UCM, PipeWire, WirePlumber, libpulse, pavucontrol-qt …) | **tested** | PipeWire and WirePlumber run in the session; `pactl` reports the PipeWire server |
+| Desktop batch 91, network (NetworkManager, wpa_supplicant, GnuTLS, iw, regulatory db, nm-tray …) | **tested** | NetworkManager active and connected (wired, QEMU); privacy settings in `/etc/NetworkManager/conf.d` |
+| Desktop batch 93, linux-firmware 20261124 (zstd, pruned to 527 MB) | compiled | signature verified; loading needs real hardware |
+| Desktop batch 95, branding (Plymouth, fastfetch, cursors, panel plugins, Nuke artwork and themes) | **tested** | GRUB theme, boot splash, wallpaper, login screen and themes checked on screen; `fastfetch` reports "Nuke OS" |
+| LXQt session, standard VGA (BIOS) | **tested — PASS** | 25/25: GRUB theme; SDDM active; LXQt session, panel, pcmanfm-qt desktop with the Nuke wallpaper; QTerminal window; X11 client via XWayland; context menu; PipeWire; NetworkManager; Bluetooth enabled; fastfetch; Nuke theme settings; boot splash; login screen (greeter as `sddm`, locked config, Nuke theme); 486 MiB in use; 0 failed units |
+| LXQt session, virtio-gpu (UEFI) | **tested — PASS** | 25/25; 523 MiB |
+| Safe Graphics Mode, BIOS and UEFI (`nomodeset`, firmware framebuffer) | **tested — PASS** | 25/25 each; 471 / 478 MiB |
 | 0.1 boot matrix on the 0.2 ISO (BIOS/UEFI × CD/USB, Recovery) | **tested — PASS** | 5/5 |
 | `make security` on the 0.2 system | **tested — PASS** | 23/23 (polkit's setuid helper allowlisted, `pkexec` without setuid) |
-| SBOM / package manifests | compiled | 257 sources, all with a declared license; 244 packages, 113,941 files |
+| SBOM / package manifests | compiled | 289 components, all with a declared license; 276 packages, 126,172 files |
 
-Screenshots: `tests/results/desktop-*-{1-idle,2-menu,3-terminal,4-greeter}.png`. In QEMU
+Screenshots: `tests/results/desktop-*-{0a-grub,1-idle,2-menu,3-terminal,4-greeter,8-splash}.png`.
+The desktop and login-screen checks require the wallpaper's brand navy over
+most of the screen (89–90 % in these runs), so a garbled picture fails. In QEMU
 (no 3D acceleration) wlroots declines OpenGL on llvmpipe and renders with its
 pixman software renderer; the Mesa hardware drivers are untested (no physical
 hardware has been tested).
@@ -163,5 +173,24 @@ dependency closure is in `packages/manifests/desktop-0.2-required.tsv`.
   - startlxqtwayland's first-run dialog (labwc made the default compositor);
   - missing MIME database (desktop icons);
   - `make security` caught polkit's setuid binaries.
-- Next: PipeWire + WirePlumber, NetworkManager, BlueZ, firmware, Nuke
-  branding; then a clean-checkout `make all` for 0.2.
+- Added sound (PipeWire + WirePlumber, ALSA), NetworkManager with privacy
+  defaults, BlueZ, linux-firmware (zstd, pruned), and Nuke branding: original
+  logo, wallpaper, icons, Plymouth splash, GRUB theme, SDDM theme, LXQt and
+  labwc themes, fastfetch logo (desktop stage now 179 steps).
+  `tools/blfs-check-deps.py` checks BLFS requirements before a batch runs.
+  Problems found and fixed:
+  - Plymouth showed text only: `console=ttyS0` forces its text mode
+    (`plymouth.ignore-serial-consoles`);
+  - GRUB's `for` does not expand wildcards (theme fonts were not loaded);
+  - UEFI Safe Graphics Mode showed a garbled screen once the GRUB menu went
+    graphical: GRUB's bochs driver changed the mode behind the firmware, and
+    Linux used the firmware's stale mode. Only GOP is used on UEFI now.
+    The desktop checks had passed the garbled screen (they counted colours);
+    they now require the wallpaper's navy;
+  - the first logo resembled a well-known framework's atom logo; redesigned
+    around a hexagonal cell and an "N";
+  - the wallpaper wordmark sat where 4:3/5:4 screens crop the image;
+  - an SBOM entry (lm-sensors, dashed version) had no license.
+- Result: 4 desktop runs × 25/25, boot matrix 5/5, `make security` 23/23.
+- Next: a screen locker; a clean-checkout `make all` for 0.2; then 0.3
+  (installer).

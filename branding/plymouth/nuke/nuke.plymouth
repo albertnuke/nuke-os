@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Nuke OS
+Description=Nuke OS boot splash: the logo with its orbiting electron and a progress bar.
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/nuke
+ScriptFile=/usr/share/plymouth/themes/nuke/nuke.script

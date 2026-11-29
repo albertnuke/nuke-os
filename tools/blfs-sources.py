@@ -32,7 +32,7 @@ def section(book, pid):
     m = re.search(r'<a id="%s"\s+name=\s*"%s"></a>' % (re.escape(pid), re.escape(pid)), book)
     if not m:
         sys.exit(f'blfs-sources: no package id {pid!r} in the book')
-    end = book.find('<h2 class="sect1"', m.end())
+    end = book.find('<h2 class="title">', m.end())    # the next package's page
     return book[m.end(): end if end > 0 else len(book)]
 
 

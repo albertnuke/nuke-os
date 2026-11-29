@@ -85,10 +85,19 @@ EOF
   #     keys used as test fixtures).
   rm -rf /usr/lib/python3.*/test /usr/lib/python3.*/idlelib/idle_test
 
-  # 4. Networking (systemd-networkd + resolved) and services
+  # 4. Networking and services. DNS: systemd-resolved. Network configuration:
+  # NetworkManager when the desktop stage installed it (Wi-Fi, desktop applet),
+  # otherwise systemd-networkd (0.1 base).
   ln -sf ../run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
-  systemctl enable systemd-networkd systemd-resolved systemd-timesyncd nftables nuke-live-setup
-  systemctl disable systemd-networkd-wait-online || true
+  systemctl enable systemd-resolved systemd-timesyncd nftables nuke-live-setup
+  if [[ -f /usr/lib/systemd/system/NetworkManager.service ]]; then
+    systemctl disable systemd-networkd.service systemd-networkd.socket systemd-networkd-wait-online.service || true
+    systemctl enable NetworkManager
+    systemctl disable NetworkManager-wait-online.service || true
+  else
+    systemctl enable systemd-networkd
+    systemctl disable systemd-networkd-wait-online || true
+  fi
   # pkexec ships without setuid (minimal setuid policy, SECURITY.md): nothing in
   # Nuke OS needs it, administration uses sudo. polkit authentication dialogs
   # use polkit-agent-helper-1, which keeps its setuid bit.

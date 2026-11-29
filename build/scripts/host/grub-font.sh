@@ -14,3 +14,15 @@ command -v grub-mkfont >/dev/null || die "grub-mkfont not found on the build VM"
 mkdir -p "$(dirname "$out")"
 grub-mkfont -o "$out" "$src"
 log "installed $(basename "$out") ($(du -h "$out" | cut -f1)) from $(basename "$src")"
+
+# Fonts for the Nuke OS GRUB theme (theme.txt names them), from the DejaVu TTFs
+# in the target (desktop stage). Same tool, same reason as above.
+theme=$LFS/usr/share/nukeos/grub-theme
+dj=$LFS/usr/share/fonts/dejavu
+if [[ -d $theme && -f $dj/DejaVuSans.ttf ]]; then
+  for spec in DejaVuSans:14 DejaVuSans:18 DejaVuSans-Bold:18 DejaVuSans-Bold:24 DejaVuSansMono:16; do
+    f=${spec%%:*}; s=${spec##*:}
+    grub-mkfont -s "$s" -o "$theme/${f,,}-$s.pf2" "$dj/$f.ttf"
+  done
+  log "GRUB theme fonts: $(cd "$theme" && ls *.pf2 | tr '\n' ' ')"
+fi

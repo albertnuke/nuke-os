@@ -19,12 +19,12 @@
     "module_signed": true,
     "clean_poweroff": true
   },
-  "started": "2026-11-28T18:49:39-0500",
+  "started": "2026-11-28T22:34:42-0500",
   "host": "arm64",
   "accel": "tcg (software emulation)",
-  "qemu": "qemu-system-x86_64 -machine q35 -cpu max -smp 2 -m 2048 -display none -monitor none -serial stdio -no-reboot -nic user,model=e1000 -drive if=pflash,format=raw,unit=0,readonly=on,file=/opt/homebrew/share/qemu/edk2-x86_64-code.fd -drive if=pflash,format=raw,unit=1,file=/var/folders/yd/g1jy92cd61zg0ry2yjlvrd780000gn/T/tmpnlsrzle1/vars.fd -device qemu-xhci -drive if=none,id=stick,format=raw,readonly=on,file=/Users/albert/Desktop/build/build/output/NukeOS-x86_64.iso -device usb-storage,drive=stick,bootindex=0",
-  "t_grub": 1.5,
-  "t_shell": 23.7,
+  "qemu": "qemu-system-x86_64 -machine q35 -cpu max -smp 2 -m 2048 -display none -monitor none -serial stdio -no-reboot -nic user,model=e1000 -drive if=pflash,format=raw,unit=0,readonly=on,file=/opt/homebrew/share/qemu/edk2-x86_64-code.fd -drive if=pflash,format=raw,unit=1,file=/var/folders/yd/g1jy92cd61zg0ry2yjlvrd780000gn/T/tmpjxlcp_1w/vars.fd -device qemu-xhci -drive if=none,id=stick,format=raw,readonly=on,file=/Users/albert/Desktop/build/build/output/NukeOS-x86_64.iso -device usb-storage,drive=stick,bootindex=0",
+  "t_grub": 2.4,
+  "t_shell": 26.8,
   "output": {
     "os_release": "Nuke OS 0.2 Alpha (development)",
     "kernel": "6.18.65-nukeos",
@@ -41,7 +41,7 @@
     "module_signed": "PKCS#7",
     "idle_mem_used_mib": "268"
   },
-  "seconds": 34.7,
+  "seconds": 36.6,
   "host_slept_s": 0.0,
   "passed": true
 }

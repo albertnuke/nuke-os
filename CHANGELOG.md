@@ -15,6 +15,30 @@
   pcmanfm-qt desktop and file manager, QTerminal, runner, notifications,
   policykit agent, power management, configuration center), polkit, UPower,
   Breeze icons, the freedesktop MIME database.
+- Sound: ALSA (with UCM profiles), PipeWire + WirePlumber with PulseAudio
+  compatibility and Bluetooth audio, pavucontrol-qt, the panel's volume control.
+- Networking: NetworkManager (Wi-Fi via wpa_supplicant, GnuTLS), nm-tray applet,
+  wireless regulatory database; replaces systemd-networkd on the desktop
+  system. Privacy defaults: no connectivity checks, hostname not sent over
+  DHCP, randomised Wi-Fi MAC addresses, IPv6 privacy addresses.
+- Bluetooth: BlueZ (service enabled; `bluetoothctl`).
+- Firmware: linux-firmware 20261124 (kernel.org signature verified),
+  zstd-compressed, without ARM SoC and datacenter blobs (527 MB). The kernel
+  loads compressed firmware and gains common Wi-Fi drivers (ath9k/10k/12k,
+  rtw88/89 chips, rtl8xxxu, mt7921/7925, brcmsmac) and Bluetooth profiles.
+- Nuke OS branding, all original artwork (branding/README.md):
+  - logo and icons;
+  - wallpaper "Nucleus";
+  - Plymouth boot splash with the animated orbit;
+  - GRUB menu theme;
+  - SDDM login theme;
+  - LXQt theme and palette, labwc window theme;
+  - Breeze Dark icons, Adwaita cursors;
+  - fastfetch with the Nuke logo (`neofetch` runs it).
+- CPU, network, sensor and system-statistics panel plugins (libstatgrab,
+  libsysstat, lm-sensors).
+- `tools/blfs-check-deps.py`: checks BLFS required dependencies of a batch
+  before it is built.
 - SDDM 0.21 graphical login on Wayland (greeter inside a locked-down labwc);
   the live system logs in automatically to "LXQt (Wayland)".
   "Advanced options > Try Nuke OS (text console only)" boots without it.
@@ -33,6 +57,20 @@
 - `mkiso` died with SIGPIPE once several checkpoints were newer than the cached
   SquashFS (`find | head` under pipefail).
 - Build processes inherited the chroot lock's file descriptor.
+- Plymouth showed only boot messages: with a serial console on the kernel
+  command line it forces text mode everywhere; the graphical entries pass
+  `plymouth.ignore-serial-consoles`.
+- GRUB theme fonts were not loaded (GRUB's `for` does not expand wildcards).
+- UEFI Safe Graphics Mode showed a garbled screen once the GRUB menu became
+  graphical: GRUB's own driver for QEMU's standard graphics card changed the
+  display mode behind the firmware's back, and Linux used the firmware's stale
+  mode. On UEFI GRUB now uses only the firmware's video drivers. The desktop
+  tests now require the Nuke wallpaper's colours on screen, so a garbled
+  picture fails (it used to pass).
+- A Plymouth rebuild replaced the splash selection; it now lives in the
+  configuration overlay, which is applied last.
+- The SBOM listed lm-sensors without a license (its dashed version
+  `3-6-2` was misread as part of the name).
 - libdrm silently built without Intel support when built before libpciaccess,
   and cairo without X11 when built before the X libraries. The GPU and X11
   components are now required, so a missing dependency fails the build.

@@ -1,0 +1,53 @@
+# Nuke OS GRUB theme. Images are rendered from branding/artwork by the build
+# (95-branding.sh); fonts are converted from DejaVu by grub-font.sh.
+# @VERSION@ is filled in by mkiso.sh.
+title-text: ""
+desktop-image: "background.png"
+desktop-image-scale-method: "crop"
+desktop-color: "#0B1220"
+terminal-font: "DejaVu Sans Mono Regular 16"
+
++ image {
+  left = 50%-72
+  top = 9%
+  width = 144
+  height = 144
+  file = "logo.png"
+}
++ label {
+  left = 0
+  top = 9%+156
+  width = 100%
+  align = "center"
+  text = "Nuke OS @VERSION@"
+  font = "DejaVu Sans Bold 24"
+  color = "#E6EDF7"
+}
++ boot_menu {
+  left = 50%-330
+  top = 9%+214
+  width = 660
+  height = 52%
+  item_font = "DejaVu Sans Regular 18"
+  item_color = "#C9D6E8"
+  selected_item_font = "DejaVu Sans Bold 18"
+  selected_item_color = "#0B1220"
+  selected_item_pixmap_style = "select_*.png"
+  menu_pixmap_style = "menu_*.png"
+  item_height = 38
+  item_padding = 14
+  item_spacing = 6
+  icon_width = 0
+  icon_height = 0
+  scrollbar = false
+}
++ label {
+  left = 0
+  top = 93%
+  width = 100%
+  align = "center"
+  id = "__timeout__"
+  text = "Starting the selected entry in %d seconds"
+  font = "DejaVu Sans Regular 14"
+  color = "#7DD3FC"
+}

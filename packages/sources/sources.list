@@ -282,3 +282,48 @@ https://github.com/lxqt/lxqt-about/releases/download/2.4.0/lxqt-about-2.4.0.tar.
 https://github.com/sddm/sddm/archive/v0.21.0/sddm-0.21.0.tar.gz  md5:e32a35c282d9be3360737eefbe25b5fa  blfs
 https://gitlab.freedesktop.org/xdg/shared-mime-info/-/archive/2.5.1/shared-mime-info-2.5.1.tar.gz  md5:5f8baa7bac254ea9e65782f754a2880b  blfs
 https://www.freedesktop.org/software/desktop-file-utils/releases/desktop-file-utils-0.28.tar.xz  md5:dec5d7265c802db1fde3980356931b7b  blfs
+
+# --- Milestone 0.2, desktop stage batch 90 (audio): BLFS 13.1 package pages.
+https://www.alsa-project.org/files/pub/lib/alsa-lib-1.2.16.1.tar.bz2  md5:c14c9f94f78f76924c13668954997a33  blfs
+https://www.alsa-project.org/files/pub/lib/alsa-ucm-conf-1.2.16.1.tar.bz2  tofu  blfs
+https://www.alsa-project.org/files/pub/utils/alsa-utils-1.2.16.tar.bz2  md5:570a1627d47b70ad683ef9f2429ddfca  blfs
+https://www.lua.org/ftp/lua-5.4.8.tar.gz  md5:81cf5265b8634967d8a7480d238168ce  blfs
+https://www.linuxfromscratch.org/patches/blfs/13.1/lua-5.4.8-shared_library-1.patch  tofu  blfs
+https://www.kernel.org/pub/linux/bluetooth/sbc-2.2.tar.xz  md5:f3f1a4e69249241801bc8ddd6050de23  blfs
+https://github.com/libsndfile/libsndfile/releases/download/1.2.2/libsndfile-1.2.2.tar.xz  md5:04e2e6f726da7c5dc87f8cf72f250d04  blfs
+https://www.freedesktop.org/software/pulseaudio/releases/pulseaudio-17.0.tar.xz  md5:c4a3596a26ff4b9dcd0c394dd1d4f8ee  blfs
+https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/1.6.8/pipewire-1.6.8.tar.bz2  md5:9ae75812a76951c93210a26272c90ef3  blfs
+https://gitlab.freedesktop.org/pipewire/wireplumber/-/archive/0.5.15/wireplumber-0.5.15.tar.bz2  md5:dba978afa67ba317d99ef03285ad4733  blfs
+https://github.com/lxqt/pavucontrol-qt/releases/download/2.4.0/pavucontrol-qt-2.4.0.tar.xz  md5:79ec4eb4247001df14eca73c437a446c  blfs
+
+# --- Milestone 0.2, desktop stage batch 91 (network) and 92 (Bluetooth): BLFS 13.1 package pages.
+http://libndp.org/files/libndp-1.9.tar.gz  md5:9d486750569e7025e5d0afdcc509b93c  blfs
+https://github.com/thom311/libnl/releases/download/libnl3_12_0/libnl-3.12.0.tar.gz  md5:f9112ca215807fe65eecd583d8f180cc  blfs
+https://ftpmirror.gnu.org/nettle/nettle-4.0.tar.gz  md5:144401453f9f35e53938bcacfc59800e  blfs
+https://ftpmirror.gnu.org/libunistring/libunistring-1.4.2.tar.xz  md5:e033195d90d0803063f3fecc77148124  blfs
+https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.13.tar.xz  md5:a97671c1839340c6b43c23ccb3237180  blfs
+https://w1.fi/releases/wpa_supplicant-2.12.tar.gz  md5:3f1af56655ebca941d2035358331bbc9  blfs
+https://www.kernel.org/pub/software/network/iw/iw-6.17.tar.xz  md5:7323e43843f30068ffb6079e15e8e11a  blfs
+https://gitlab.freedesktop.org/NetworkManager/NetworkManager/-/releases/1.58.1/downloads/NetworkManager-1.58.1.tar.xz  md5:7b06b1dd7b56adffc1dbbf3d04bedf8e  blfs
+https://github.com/libical/libical/releases/download/v4.0.5/libical-4.0.5.tar.gz  md5:9896781cc82bad3b9a2c6c1ee8177347  blfs
+https://www.kernel.org/pub/linux/bluetooth/bluez-5.87.tar.xz  md5:6c6f8445ec3d2fa3cc570a671ccea9fa  blfs
+https://download.kde.org/stable/frameworks/6.29/networkmanager-qt-6.29.0.tar.xz  md5:0348f0661a6c347f02a7416acdfa5aec  blfs
+# Not in BLFS 13.1. sha256 from kernel.org's signed sha256sums.asc (Good signature, Kernel.org checksum
+# autosigner, key B8868C80BA62A1FFFAF5FDA9632D3A06589DA6B1), verified 2026-11-28.
+https://mirrors.edge.kernel.org/pub/software/network/wireless-regdb/wireless-regdb-2026.09.03.tar.xz  sha256:b22e0901227b820cd1c280abe681a15b773a5103a5e10dc442e94ebb34cbf58d  blfs
+# Not in BLFS 13.1 (the LXQt network applet): GitHub release archive, pinned on first fetch.
+https://github.com/palinek/nm-tray/archive/0.5.1/nm-tray-0.5.1.tar.gz  tofu  blfs
+
+# --- Milestone 0.2, desktop stage batch 93 (firmware): linux-firmware, sha256 from kernel.org's signed
+# sha256sums.asc (same key as above), verified 2026-11-28.
+https://cdn.kernel.org/pub/linux/kernel/firmware/linux-firmware-20261124.tar.xz  sha256:2cabe10253005f55bf4bbc0ebb25c0964d66f7c4121ffa47853ff1e70ea1aa54  blfs
+
+# --- Milestone 0.2, desktop stage batch 95 (branding and panel extras).
+https://icon-theme.freedesktop.org/releases/hicolor-icon-theme-0.18.tar.xz  md5:ef14f3af03bcde9ed134aad626bdbaad  blfs
+https://download.gnome.org/sources/adwaita-icon-theme/50/adwaita-icon-theme-50.0.tar.xz  md5:a03d8d68377a88fcf06e090ba6a6ec2f  blfs
+https://www.mirrorservice.org/sites/ftp.i-scream.org/pub/i-scream/libstatgrab/libstatgrab-0.92.1.tar.gz  md5:af685494e985229e0ac46365bc0cd50e  blfs
+https://github.com/lxqt/libsysstat/releases/download/1.1.0/libsysstat-1.1.0.tar.xz  md5:b21e0facd325c1d8e177121e2ac71e78  blfs
+https://github.com/hramrach/lm-sensors/archive/V3-6-2/lm-sensors-3-6-2.tar.gz  md5:44c733f509cd4a31494fd3e355152b0a  blfs
+# Not in BLFS 13.1: upstream releases, pinned on first fetch.
+https://www.freedesktop.org/software/plymouth/releases/plymouth-26.134.222.tar.xz  tofu  blfs
+https://github.com/fastfetch-cli/fastfetch/archive/2.71.0/fastfetch-2.71.0.tar.gz  tofu  blfs

@@ -1,0 +1,40 @@
+// Nuke OS default fastfetch configuration (installed as /etc/xdg/fastfetch/config.jsonc;
+// a user's ~/.config/fastfetch/config.jsonc takes precedence).
+// No module that contacts the network (e.g. "publicip") is used: Nuke OS does not
+// make network requests the user did not ask for.
+{
+  "logo": {
+    "source": "/usr/share/nukeos/fastfetch/logo.txt",
+    "color": { "1": "cyan", "2": "white", "3": "bright_cyan" },
+    "padding": { "top": 1, "left": 1, "right": 3 }
+  },
+  "display": {
+    "separator": "  ",
+    "color": { "keys": "cyan", "title": "bright_cyan" }
+  },
+  "modules": [
+    "title",
+    "separator",
+    "os",
+    "host",
+    "kernel",
+    "uptime",
+    "shell",
+    "display",
+    "de",
+    "wm",
+    "theme",
+    "icons",
+    "cursor",
+    "terminal",
+    "cpu",
+    "gpu",
+    "memory",
+    "swap",
+    "disk",
+    "battery",
+    "locale",
+    "break",
+    "colors"
+  ]
+}

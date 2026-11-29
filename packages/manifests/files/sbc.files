@@ -1,0 +1,8 @@
+/usr/bin/sbcdec
+/usr/bin/sbcenc
+/usr/bin/sbcinfo
+/usr/include/sbc/sbc.h
+/usr/lib/libsbc.so
+/usr/lib/libsbc.so.1
+/usr/lib/libsbc.so.1.3.2
+/usr/lib/pkgconfig/sbc.pc

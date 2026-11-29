@@ -40,10 +40,17 @@ b_iso() {
   nuke-mkinitramfs "$KVER" "$STAGE/boot/initrd.img"
   sed -e "s/@VERSION@/$VERSION/g" -e "s/@LABEL@/$LABEL/g" \
     "$NUKE_ROOT/branding/boot/grub.cfg" > "$STAGE/boot/grub/grub.cfg"
+  # Graphical menu theme (desktop stage: 95-branding.sh renders it, grub-font.sh
+  # converts its fonts). Without it the menu stays in text mode.
+  if [[ -f /usr/share/nukeos/grub-theme/theme.txt ]]; then
+    mkdir -p "$STAGE/boot/grub/themes"
+    cp -a /usr/share/nukeos/grub-theme "$STAGE/boot/grub/themes/nuke"
+    sed -i "s/@VERSION@/$VERSION/g" "$STAGE/boot/grub/themes/nuke/theme.txt"
+  fi
   mkdir -p "$(dirname "$ISO")"
   rm -f "$ISO"
-  # No GRUB font/theme yet (needs FreeType + Unifont, milestone 0.2, NUKE-014):
-  # the text-mode menu needs neither.
+  # (--fonts=/--themes=: no extra GRUB-provided fonts or themes; the Nuke theme
+  # and its fonts are in /boot/grub/themes/nuke.)
   grub-mkrescue --compress=xz --fonts= --themes= --locales= -o "$ISO" "$STAGE" -- -volid "$LABEL" \
     -publisher "Nuke OS project" -application_id "Nuke OS $VERSION live medium"
   ( cd "$(dirname "$ISO")" && sha256sum "$(basename "$ISO")" > SHA256SUMS )

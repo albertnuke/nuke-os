@@ -78,6 +78,17 @@ def write_png(path, w, h, rgb):
                 + chunk(b'IDAT', zlib.compress(raw, 6)) + chunk(b'IEND', b''))
 
 
+def brand_stats(rgb):
+    """Fractions of sampled pixels in the Nuke navy and the Nuke cyan."""
+    navy = cyan = n = 0
+    for i in range(0, len(rgb) - 2, 3 * 97):
+        r, g, b = rgb[i], rgb[i + 1], rgb[i + 2]
+        n += 1
+        navy += (r < 30 and g < 45 and 12 < b < 70 and b > r)
+        cyan += (r < 140 and g > 150 and b > 170)
+    return navy / n, cyan / n
+
+
 def image_stats(rgb):
     px = len(rgb) // 3
     colours = {rgb[i:i + 3] for i in range(0, len(rgb), 3 * 97)}   # sampled
@@ -119,20 +130,62 @@ def main():
         c = bt.Console(p, logf)
         try:
             q = QMP(sock)
+            shots = {}
+
+            def shot(n, label, rgb=None, size=None):
+                if rgb is None:
+                    ppm = os.path.join(tmp, f'{n}.ppm')
+                    q.cmd('screendump', filename=ppm)
+                    w, h, rgb = read_ppm(ppm)
+                else:
+                    w, h = size
+                png = os.path.join(RESULTS, f'desktop-{tag}-{n}-{label}.png')
+                write_png(png, w, h, rgb)
+                shots[label] = {'file': os.path.relpath(png, bt.ROOT), 'size': f'{w}x{h}', **image_stats(rgb), '_rgb': rgb}
+
             m = c.expect(r'Try Nuke OS', 300)
             ok('grub_menu', m)
             if not m:
                 raise RuntimeError('GRUB menu never appeared on the serial console')
-            time.sleep(1); c.send('\x1b[B' * entry + '\r')
-            m = c.expect(r'nuke@nukeos[^\n]*\$ ', timeout)
+            time.sleep(3)
+            shot('0a', 'grub')
+            # The themed menu has the wallpaper behind it; the text menu has 3 colours.
+            ok('grub_theme', shots['grub']['sampled_colours'] >= 8)
+            c.send('\x1b[B' * entry + '\r')
+            # While booting, watch the screen for the Plymouth splash (mostly the
+            # Nuke navy, with the cyan logo).
+            best, end, frames = None, time.time() + timeout, []
+            while time.time() < end:
+                m = c.expect(r'nuke@nukeos[^\n]*\$ ', 0.5)
+                if m:
+                    break
+                ppm = os.path.join(tmp, 'frame.ppm')
+                try:
+                    q.cmd('screendump', filename=ppm)
+                    w, h, rgb = read_ppm(ppm)
+                except (RuntimeError, OSError, AttributeError):
+                    continue
+                navy, cyan = brand_stats(rgb)
+                frames.append((round(time.time() - t0, 1), round(navy, 3), round(cyan, 4)))
+                if os.environ.get('NUKE_TEST_FRAMES'):         # debugging: keep every boot frame
+                    write_png(os.path.join(os.environ['NUKE_TEST_FRAMES'], f'frame-{len(frames):03d}.png'), w, h, rgb)
+                if cyan > 0.001 and (best is None or navy > best[0]):
+                    best = (navy, cyan, rgb, (w, h), round(time.time() - t0, 1))
             ok('serial_shell', m); res['t_shell'] = round(time.time() - t0, 1)
+            if best:
+                shot('0b', 'splash', best[2], best[3])
+                res['splash'] = {'navy_fraction': round(best[0], 3), 'cyan_fraction': round(best[1], 4), 't': best[4]}
+            res['boot_frames'] = frames            # (seconds, navy fraction, cyan fraction)
+            # (Information only: in a VM the splash is up for about 2 s, shorter
+            # than the screenshot interval. The splash is checked on demand below.)
+            res['splash_seen_during_boot'] = best is not None and best[0] > 0.6
             if not m:
                 raise RuntimeError('live user shell never appeared on ttyS0')
 
             def probe(name, shell, timeout=240):
                 c.send(f'echo B""EGIN-{name}; {shell}; echo E""ND-{name}\r')
                 m = c.expect(rf'BEGIN-{name}\r?\n(.*?)\r?\nEND-{name}', timeout, re.S)
-                out = re.sub(r'\x1b\][^\x1b\x07]*(\x1b\\|\x07)|\x1b\[[0-9;?]*[A-Za-z]', '', m.group(1)).strip() if m else None
+                out = re.sub(r'\x1b\][^\x1b\x07]*(\x1b\\|\x07)|\x1b\[[0-9;?]*[A-Za-z]|\r', '', m.group(1)).strip() if m else None
                 res['output'][name] = out
                 return out or ''
 
@@ -172,22 +225,38 @@ def main():
             out = probe('xwayland_client', 'DISPLAY=:0 timeout 90 xkbcomp :0 /tmp/k.xkb 2>&1 | tail -2; '
                         'test -s /tmp/k.xkb && echo XKBCOMP-OK; pgrep -x Xwayland >/dev/null && echo XWAYLAND-UP', 180)
             ok('xwayland_x11_client', 'XKBCOMP-OK' in out and 'XWAYLAND-UP' in out)
+            # Sound, network, Bluetooth (when installed).
+            have = probe('installed', 'for c in pipewire NetworkManager bluetoothctl fastfetch plymouthd; do '
+                         'command -v $c >/dev/null && echo $c; done')
+            if 'pipewire' in have:
+                out = probe('audio', 'for i in $(seq 30); do pgrep -u nuke -x wireplumber >/dev/null && break; sleep 2; done; '
+                            'pgrep -u nuke -x pipewire >/dev/null && echo PIPEWIRE; pgrep -u nuke -x wireplumber >/dev/null && echo WIREPLUMBER; '
+                            'XDG_RUNTIME_DIR=/run/user/1000 pactl info 2>/dev/null | grep -E "^Server Name"', 90)
+                ok('audio_pipewire', 'PIPEWIRE' in out and 'WIREPLUMBER' in out and 'PipeWire' in out)
+            if 'NetworkManager' in have:
+                out = probe('network', 'systemctl is-active NetworkManager; for i in $(seq 30); do '
+                            'nmcli -t -f STATE general | grep -qx connected && break; sleep 2; done; nmcli -t -f STATE general; '
+                            'nmcli -t -f DEVICE,STATE device | head -3', 90)
+                ok('network_manager', re.search(r'^active$', out, re.M) and re.search(r'^connected$', out, re.M))
+            if 'bluetoothctl' in have:
+                ok('bluetooth_enabled', 'enabled' == probe('bluetooth', 'systemctl is-enabled bluetooth').strip())
+            if 'fastfetch' in have:
+                out = probe('fastfetch', 'fastfetch --pipe -l none 2>&1 | grep -E "^(OS|Kernel|DE|WM|Theme|Icons|Cursor)\\b"; '
+                            'neofetch --pipe -l none 2>&1 | grep -c "^OS "')
+                ok('fastfetch', re.search(r'^OS\s+Nuke OS', out, re.M))
+            if 'plymouthd' in have:
+                probe('plymouth', 'systemctl show -p ActiveState -p Result plymouth-start.service plymouth-quit.service | tr "\\n" " "; echo; '
+                      'journalctl -b -o short-monotonic --no-pager | grep -iE "plymouth|splash" | head -15; cat /proc/cmdline')
+            if lxqt:
+                out = probe('theme', 'grep -h -E "^(theme|icon_theme)=" /home/nuke/.config/lxqt/lxqt.conf /etc/xdg/lxqt/lxqt.conf 2>/dev/null | head -2; '
+                            'grep -h "^cursor_theme" /etc/xdg/lxqt/session.conf; grep -o "<name>[^<]*</name>" /home/nuke/.config/labwc/rc.xml | head -1')
+                ok('nuke_theme', 'theme=nuke' in out and 'breeze-dark' in out and 'Adwaita' in out and '<name>Nuke</name>' in out)
             out = probe('failed_units', 'systemctl --failed --no-legend --plain | cut -d" " -f1 | tr "\\n" " "; echo')
             mem = probe('mem_used_mib', 'free -m | awk "/^Mem:/{print \\$3}"')
 
             # Screenshots: 1 the desktop; 2 a context menu while the right button
             # is held (labwc and Qt open menus on press; a late release over an
             # item would activate it); 3 (LXQt) a QTerminal window.
-            shots = {}
-
-            def shot(n, label):
-                ppm = os.path.join(tmp, f'{n}.ppm')
-                q.cmd('screendump', filename=ppm)
-                w, h, rgb = read_ppm(ppm)
-                png = os.path.join(RESULTS, f'desktop-{tag}-{n}-{label}.png')
-                write_png(png, w, h, rgb)
-                shots[label] = {'file': os.path.relpath(png, bt.ROOT), 'size': f'{w}x{h}', **image_stats(rgb), '_rgb': rgb}
-
             shot(1, 'idle')
             q.move(8000, 8000); q.button('right', True); time.sleep(8)
             shot(2, 'menu')
@@ -195,12 +264,27 @@ def main():
             ok('screen_mode_set', shots['idle']['size'] not in ('640x480', '720x400'))
             ok('menu_drawn', shots['menu']['_rgb'] != shots['idle']['_rgb'] and shots['menu']['sampled_colours'] >= 3)
             if lxqt:
-                ok('desktop_drawn', shots['idle']['sampled_colours'] >= 8)       # wallpaper + panel, not a blank screen
+                # The Nuke wallpaper (mostly brand navy) and the panel. Colour counts
+                # alone also pass a garbled screen (a framebuffer laid out for another
+                # mode), so the wallpaper's navy must cover most of it.
+                navy, _ = brand_stats(shots['idle']['_rgb'])
+                res.setdefault('brand', {})['idle_navy_fraction'] = round(navy, 3)
+                ok('desktop_drawn', shots['idle']['sampled_colours'] >= 8 and navy > 0.6)
                 out = probe('terminal', 'WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/1000 setsid qterminal >/tmp/qterminal.log 2>&1 & '
                             'for i in $(seq 30); do pgrep -u nuke -x qterminal >/dev/null && break; sleep 2; done; sleep 15; '
                             'pgrep -u nuke -x qterminal >/dev/null && echo RUNNING || { echo MISSING; tail -5 /tmp/qterminal.log; }', 120)
                 shot(3, 'terminal')
                 ok('terminal_window', 'RUNNING' in out and shots['terminal']['_rgb'] != shots['idle']['_rgb'])
+            if 'plymouthd' in have and sddm:
+                # The boot splash, on demand: free the display, run Plymouth with the
+                # Nuke theme exactly as at boot, take a screenshot, quit.
+                probe('splash_start', 'sudo systemctl stop sddm; sleep 3; sudo plymouthd --mode=boot --ignore-serial-consoles; '
+                      'sleep 1; sudo plymouth show-splash; sleep 12; echo shown', 120)
+                shot(8, 'splash')
+                probe('splash_quit', 'sudo plymouth quit; sleep 2; echo quit', 60)
+                navy, cyan = brand_stats(shots['splash']['_rgb'])
+                res['splash'] = {'navy_fraction': round(navy, 3), 'cyan_fraction': round(cyan, 4)}
+                ok('boot_splash', navy > 0.6 and cyan > 0.001)
             if sddm:
                 # The login screen itself (the live system skips it with
                 # autologin): drop the live autologin and restart SDDM.
@@ -210,7 +294,10 @@ def main():
                 ok('greeter_running', re.search(r'sddm-greeter', out))
                 ok('greeter_compositor_locked', re.search(r'labwc -C /usr/share/nukeos/sddm-labwc', out))
                 shot(4, 'greeter')
-                ok('greeter_drawn', shots['greeter']['sampled_colours'] >= 8 and shots['greeter']['_rgb'] != shots['idle']['_rgb'])
+                navy, cyan = brand_stats(shots['greeter']['_rgb'])
+                res.setdefault('brand', {}).update(greeter_navy_fraction=round(navy, 3), greeter_cyan_fraction=round(cyan, 4))
+                ok('greeter_drawn', shots['greeter']['sampled_colours'] >= 8 and navy > 0.6 and cyan > 0.005
+                   and shots['greeter']['_rgb'] != shots['idle']['_rgb'])
             res['screenshots'] = {k: {kk: vv for kk, vv in v.items() if kk != '_rgb'} for k, v in shots.items()}
             c.send('sudo systemctl poweroff\r')
             try:

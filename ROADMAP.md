@@ -56,13 +56,28 @@ Progress, by desktop-stage batch (`build/scripts/blfs/`):
 | 60 Qt 6 | NASM, libjpeg-turbo, Qt 6.11 (desktop modules), Extra CMake Modules (4) | **compiled** |
 | 70 LXQt | LXQt 2.4 on Wayland with KF6 parts, polkit, UPower, Breeze icons, MIME database (49) | **tested**: panel, desktop, QTerminal in QEMU |
 | 80 login | SDDM 0.21 on Wayland, live autologin (1) | **tested**: autologin and login screen in QEMU |
-| later | PipeWire + WirePlumber, NetworkManager + Wi-Fi, BlueZ, firmware, Nuke branding | planned |
+| 88 Bluetooth | libical, BlueZ (2) | **compiled**: service installed and enabled; it starts only with a Bluetooth controller, which QEMU lacks |
+| 90 audio | ALSA (+ UCM), Lua, SBC, libsndfile, libpulse, PipeWire, WirePlumber, pavucontrol-qt (9) | **tested**: PipeWire + WirePlumber running in the session |
+| 91 network | libnl, GnuTLS, wpa_supplicant, iw, regulatory database, NetworkManager, nm-tray (11) | **tested**: NetworkManager running and connected (wired, in QEMU) |
+| 93 firmware | linux-firmware 20261124, zstd-compressed, pruned (1) | **compiled**: installed; loading untested (QEMU needs none) |
+| 95 branding | cursors, panel-plugin libraries, Plymouth, fastfetch, Nuke artwork and themes (9) | **tested**: GRUB theme, boot splash, desktop, login screen, fastfetch |
+| later | screen locker | planned |
 
-Exit criterion 2 is met in QEMU (`make test-desktop`, 18 checks per run).
-Each run boots through SDDM (live autologin) into LXQt on labwc and checks:
-the panel; pcmanfm-qt running as the desktop; a QTerminal window; an X11
-client through XWayland; the login screen itself; standard VGA and virtio-gpu,
-BIOS and UEFI, and Safe Graphics. Criteria 1 and 3–5 are open.
+Status of the exit criteria, in QEMU (`make test-desktop`, 25 checks per run;
+the 0.1 boot matrix; `make security`):
+
+1. Clean-checkout `make all`: **open** (last verified for 0.1).
+2. **Met:** each run boots through SDDM (live autologin) into LXQt on labwc
+   and checks the panel, pcmanfm-qt as the desktop, a QTerminal window, an
+   X11 client through XWayland and the login screen, on standard VGA and
+   virtio-gpu, BIOS and UEFI, and Safe Graphics Mode.
+3. **Met in QEMU:** PipeWire, WirePlumber and NetworkManager run in the
+   session; BlueZ is installed and enabled; firmware is installed. Wi-Fi, Bluetooth radios and
+   firmware loading need real hardware (NUKE-020).
+4. **Met:** wallpaper, icons, cursor, LXQt and labwc themes, SDDM theme,
+   GRUB theme and boot splash; each is checked on screen. A screen locker,
+   listed in the 0.2 scope above, is still missing (NUKE-020).
+5. **Met:** boot matrix 5/5, `make security` 23/23.
 
 `packages/manifests/desktop-0.2-required.tsv` (from `tools/blfs-deps.py`) is the
 BLFS *required* dependency closure the batches are planned from. The GNOME
