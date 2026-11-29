@@ -521,6 +521,9 @@ def main():
                                 'ipv4.method manual ipv4.addresses 10.42.99.1/24 ipv6.method disabled >/dev/null && '
                                 'sudo nmcli -w 60 con up nuke-test-ap >/dev/null && echo AP-UP; '
                                 f'echo {TEST_DHCPD_B64} | base64 -d > /tmp/nuke-test-dhcpd.py; '
+                                # The Nuke OS firewall drops incoming connections; the test's
+                                # access point must accept its clients' DHCP requests.
+                                'sudo nft insert rule inet nuke_filter input iifname $AP udp dport 67 accept; '
                                 '(sudo setsid python3 /tmp/nuke-test-dhcpd.py $AP >/tmp/nuke-test-dhcpd.log 2>&1 &); '
                                 'for i in 1 2 3 4 5 6 7 8; do sudo nmcli device wifi rescan ifname $STA 2>/dev/null; sleep 4; '
                                 'nmcli -t -f SSID,SECURITY device wifi list ifname $STA | grep -q "^NukeTestAP:" && break; done; '
@@ -548,6 +551,7 @@ def main():
                                 f'iw dev {sta} link | grep -E "Connected to|SSID" | sed "s/^[[:space:]]*/link: /"; '
                                 f'nmcli -g GENERAL.STATE device show {sta} | sed "s/^/state: /"; '
                                 f'ip -4 -o addr show {sta} | grep -o "inet [0-9./]*" | sed "s/^/address: /"; '
+                                'sudo tail -3 /tmp/nuke-test-dhcpd.log | sed "s/^/dhcpd: /"; '
                                 'nmcli -t -f NAME,TYPE con show | grep -c "^NukeTestAP:"', 120)
                     ok('wifi_wpa2_connects', re.search(r'^link: SSID: NukeTestAP$', out, re.M) and re.search(r'^state: 100 ', out, re.M)
                        and 'address: inet 10.42.99.2/24' in out)
