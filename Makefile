@@ -19,10 +19,10 @@ NUKE_TESTS ?= critical
 export NUKE_TESTS
 
 .PHONY: all vm check download verify toolchain base configure kernel iso test test-bios test-uefi \
-        test-usb test-bios-usb test-uefi-usb test-recovery test-desktop test-install status shell chroot release-files clean-output xcc xcc-check \
+        test-usb test-bios-usb test-uefi-usb test-recovery test-desktop test-install packages status shell chroot release-files clean-output xcc xcc-check \
         firmware graphics network desktop packages flatpak applications installer security release
 
-all: vm check download toolchain base desktop kernel configure iso test
+all: vm check download toolchain base desktop kernel configure packages iso test
 
 vm:
 	@mkdir -p build/cache/lima
@@ -48,6 +48,11 @@ base: vm
 
 configure: vm
 	@$(CHROOT) $(SCRIPTS)/nuke/finalize.sh
+
+# Milestone 0.4: pacman packages, repository (build/output/repo/) and the
+# image's package database, from the file manifests.
+packages: vm
+	@$(CHROOT) $(SCRIPTS)/nuke/packages.sh
 
 # Cross-compile natively on the VM with the project's own chapter-5 cross GCC,
 # then install into the system from inside the chroot (records the manifest).

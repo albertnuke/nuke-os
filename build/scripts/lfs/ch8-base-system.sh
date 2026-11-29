@@ -530,6 +530,11 @@ b_perl() {
     -D pager="/usr/bin/less -isR" -D useshrplib -D usethreads
   make
   TEST_JOBS=$(nproc) t all make test_harness
+  # Chapter 7's temporary Perl (the same version) installed the same library
+  # files, and Perl's installer skips identical files: the package manifest
+  # then missed about 1,600 of them (milestone 0.4 packaging). Remove the
+  # temporary library first so every file is written and recorded.
+  rm -rf /usr/lib/perl5/5.44/core_perl
   make install
 }
 
