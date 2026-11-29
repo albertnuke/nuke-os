@@ -361,6 +361,8 @@ b_nuke-branding() {
   # fastfetch with the Nuke OS logo; "neofetch" runs it.
   install -vDm644 "$B/fastfetch/logo.txt" /usr/share/nukeos/fastfetch/logo.txt
   install -vm644 "$B/fastfetch/config.jsonc" /etc/xdg/fastfetch/config.jsonc
+  # The greeting in new terminal windows (/etc/bashrc).
+  install -vm644 "$B/fastfetch/greeting.jsonc" /usr/share/nukeos/fastfetch/greeting.jsonc
   install -vm755 "$B/fastfetch/neofetch" /usr/bin/neofetch
 
   grep -n '^theme\|^icon_theme' /etc/xdg/lxqt/lxqt.conf

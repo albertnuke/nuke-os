@@ -1,0 +1,14 @@
+// Nuke OS: the greeting in new terminal windows (/etc/bashrc). A compact
+// version of config.jsonc; no module contacts the network.
+{
+  "logo": {
+    "source": "/usr/share/nukeos/fastfetch/logo.txt",
+    "color": { "1": "cyan", "2": "white", "3": "bright_cyan" },
+    "padding": { "top": 0, "left": 1, "right": 4 }
+  },
+  "display": {
+    "separator": "  ",
+    "color": { "keys": "cyan", "title": "bright_cyan" }
+  },
+  "modules": ["title", "separator", "os", "kernel", "uptime", "de", "wm", "terminal", "memory", "break", "colors"]
+}

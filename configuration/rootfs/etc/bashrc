@@ -1,0 +1,48 @@
+# /etc/bashrc — Nuke OS interactive bash (read from ~/.bashrc; new accounts get
+# that file from /etc/skel). Personal changes belong in ~/.bashrc, after the
+# line that reads this file.
+[[ $- == *i* ]] || return
+
+# History: bigger, shared between terminals, without duplicates.
+HISTSIZE=10000
+HISTFILESIZE=20000
+HISTCONTROL=ignoreboth:erasedups
+shopt -s histappend checkwinsize globstar 2>/dev/null
+
+# Colours.
+command -v dircolors >/dev/null && eval "$(dircolors -b)"
+alias ls='ls --color=auto --group-directories-first'
+alias ll='ls -lh' la='ls -lAh'
+alias grep='grep --color=auto' diff='diff --color=auto' ip='ip -color=auto'
+export LESS='-R' EDITOR=nano
+
+# The prompt:    nuke at nukeos in ~/Projects
+#                ❯
+# The arrow turns red, with the exit status, after a failed command; root's
+# name is red. A blank line separates commands.
+__nuke_prompt() {
+  local status=$? r='\[\e[0m\]' dim='\[\e[2;37m\]' host='\[\e[34m\]' path='\[\e[1;37m\]'
+  local user='\[\e[1;36m\]' arrow='\[\e[1;36m\]' mark=''
+  (( EUID == 0 )) && user='\[\e[1;31m\]'
+  if (( status != 0 )); then
+    arrow='\[\e[1;31m\]' mark=" \[\e[31m\]✘ ${status}${r}"
+  fi
+  PS1="${__nuke_gap}${user}\u${r}${dim} at ${r}${host}\h${r}${dim} in ${r}${path}\w${r}${mark}\n${arrow}❯${r} "
+  __nuke_gap='\n'
+  printf '\e]0;%s\a' "${PWD/#$HOME/\~}"          # window title: the current folder
+}
+__nuke_gap=''
+case $TERM in
+  linux|vt*|dumb)    # text consoles: no Unicode arrow in the console font
+    if (( EUID == 0 )); then PS1='\[\e[1;31m\]\u@\h\[\e[0m\]:\[\e[1;36m\]\w\[\e[0m\]# '
+    else PS1='\[\e[1;36m\]\u@\h\[\e[0m\]:\[\e[0;37m\]\w\[\e[0m\]\$ '; fi ;;
+  *) PROMPT_COMMAND=__nuke_prompt ;;
+esac
+
+# A greeting when a terminal window opens (not in scripts or nested shells):
+# the system summary with the Nuke OS logo. To turn it off:
+#   touch ~/.config/nukeos/no-greeting
+if [[ -r /proc/$PPID/comm && $(< /proc/$PPID/comm) == qterminal && ! -e ~/.config/nukeos/no-greeting ]] &&
+   command -v fastfetch >/dev/null; then
+  fastfetch --config /usr/share/nukeos/fastfetch/greeting.jsonc 2>/dev/null
+fi
