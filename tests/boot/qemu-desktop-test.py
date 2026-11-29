@@ -216,7 +216,22 @@ def main():
             shot('0a', 'grub')
             # The themed menu has the wallpaper behind it; the text menu has 3 colours.
             ok('grub_theme', shots['grub']['sampled_colours'] >= 8)
-            c.send('\x1b[B' * entry + '\r')
+            if heads > 1:
+                # A second monitor connected at boot: QEMU reports outputs other
+                # than the first as unplugged when no viewer window shows them, so
+                # the kernel is told the second connector is plugged in (as a cable
+                # would). The entry is "Try Nuke OS", booted from GRUB's command
+                # line with that one extra parameter.
+                c.send('c')
+                if not c.expect(r'grub>', 30):
+                    raise RuntimeError('GRUB command line did not open')
+                for line in ('linux /boot/vmlinuz $nuke_args $nuke_gui quiet loglevel=3 video=Virtual-2:1024x768@60e',
+                             'initrd $nuke_ucode /boot/initrd.img', 'boot'):
+                    for i in range(0, len(line), 8):           # GRUB's serial input drops fast typing
+                        c.send(line[i:i + 8]); time.sleep(0.06)
+                    c.send('\r'); time.sleep(1.5)
+            else:
+                c.send('\x1b[B' * entry + '\r')
             # While booting, watch the screen for the Plymouth splash (mostly the
             # Nuke navy, with the cyan logo).
             best, end, frames = None, time.time() + timeout, []
@@ -473,22 +488,27 @@ def main():
                     ok('usb_stick_mounts_as_user', re.search(r'mounted=/run/media/nuke/NUKEUSB', out) and 'WRITE-OK' in out)
                     ok('usb_stick_unmounts', 'UNMOUNTED' in out)
             if lxqt:
-                # Wi-Fi. The network applet must be running with its icon in the
-                # panel (the first release installed its autostart entry where
-                # nothing reads it). Then a real WPA2 network: mac80211_hwsim
-                # gives two virtual radios; NetworkManager runs an access point on
-                # one, the applet's menu must list it, and the desktop user joins
-                # it from the session without a password, as the applet does.
+                # Wi-Fi, as a user does it. The network applet (nm-tray) runs with
+                # its icon in the panel; mac80211_hwsim gives two virtual radios and
+                # NetworkManager runs a WPA2 access point on one. A click on the
+                # icon (the panel's StatusNotifierItem Activate call) opens Nuke
+                # Wi-Fi, which lists the network; Enter, the password and Enter
+                # join it from the desktop session (so through the Nuke OS polkit
+                # rule, without an administrator password).
                 out = probe('network_applet', 'for i in $(seq 30); do pgrep -u nuke -x nm-tray >/dev/null && break; sleep 2; done; '
-                            'echo "nmtray-pid=$(pgrep -u nuke -x nm-tray | head -1)"; '
-                            f'{SESSION_ENV} dbus-send --session --print-reply --dest=org.kde.StatusNotifierWatcher /StatusNotifierWatcher '
-                            'org.freedesktop.DBus.Properties.Get string:org.kde.StatusNotifierWatcher string:RegisteredStatusNotifierItems '
-                            '| grep -o "StatusNotifierItem-[0-9]*-[0-9]*"', 90)
-                pid = re.search(r'nmtray-pid=(\d+)', out)
-                ok('network_applet_running', pid)
-                sni = re.search(rf'StatusNotifierItem-{pid.group(1)}-\d+', out) if pid else None
-                ok('network_icon_in_panel', sni)
-                if 'NetworkManager' in have:
+                            'P=$(pgrep -u nuke -x nm-tray | head -1); echo "nmtray-pid=$P"; '
+                            'for i in $(seq 45); do for it in $(' + SESSION_ENV + ' dbus-send --session --print-reply '
+                            '--dest=org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.freedesktop.DBus.Properties.Get '
+                            'string:org.kde.StatusNotifierWatcher string:RegisteredStatusNotifierItems | grep -o \'"[^"]*/[^"]*"\' | tr -d \'"\'); do '
+                            'n=${it%%/*}; pid=$(' + SESSION_ENV + ' dbus-send --session --print-reply --dest=org.freedesktop.DBus / '
+                            'org.freedesktop.DBus.GetConnectionUnixProcessID string:$n | awk \'/uint32/{print $2}\'); '
+                            '[ "$pid" = "$P" ] && { echo "nmtray-item=$it"; break 2; }; done; sleep 2; done; '
+                            'pkcheck --action-id org.freedesktop.NetworkManager.settings.modify.system --process $P >/dev/null 2>&1; echo "applet-polkit=$?"', 150)
+                ok('network_applet_running', re.search(r'nmtray-pid=\d+', out))
+                item = re.search(r'nmtray-item=(\S+?)(/\S+)', out)
+                ok('network_icon_in_panel', item)
+                ok('wifi_no_password_prompt', 'applet-polkit=0' in out)
+                if 'NetworkManager' in have and item:
                     out = probe('wifi_ap', 'sudo modprobe mac80211_hwsim radios=2 && for i in $(seq 30); do '
                                 '[ $(nmcli -t -f TYPE device | grep -cx wifi) -ge 2 ] && break; sleep 1; done; '
                                 'set -- $(nmcli -t -f DEVICE,TYPE device | awk -F: \'$2=="wifi"{print $1}\'); AP=$1; STA=$2; echo "radios=$AP,$STA"; '
@@ -497,35 +517,36 @@ def main():
                                 'wifi-sec.pairwise ccmp wifi-sec.group ccmp wifi-sec.psk nuke-wifi-test '
                                 'ipv4.method manual ipv4.addresses 10.42.99.1/24 ipv6.method disabled >/dev/null && '
                                 'sudo nmcli -w 60 con up nuke-test-ap >/dev/null && echo AP-UP; '
-                                'for i in 1 2 3 4 5 6 7 8; do nmcli device wifi rescan ifname $STA 2>/dev/null; sleep 4; '
+                                'for i in 1 2 3 4 5 6 7 8; do sudo nmcli device wifi rescan ifname $STA 2>/dev/null; sleep 4; '
                                 'nmcli -t -f SSID,SECURITY device wifi list ifname $STA | grep -q "^NukeTestAP:" && break; done; '
                                 'nmcli -t -f SSID,SECURITY device wifi list ifname $STA | grep "^NukeTestAP:" | sed "s/^/seen: /"', 240)
                     ok('wifi_access_point_up', 'AP-UP' in out)
                     ok('wifi_scan_finds_network', re.search(r'^seen: NukeTestAP:.*WPA2', out, re.M))
-                    if sni:
-                        # The applet's network list, opened as a click on its icon does.
-                        q.move(31500, 31800); time.sleep(1)
-                        shot('9a', 'before-wifi-menu')
-                        probe('wifi_menu_open', f'{SESSION_ENV} dbus-send --session --type=method_call --dest=org.kde.{sni.group(0)} '
-                              '/StatusNotifierItem org.kde.StatusNotifierItem.Activate int32:1250 int32:780; sleep 6; echo opened', 60)
-                        shot('9b', 'wifi-menu')
-                        frac = changed_fraction(shots['before-wifi-menu']['_rgb'], shots['wifi-menu']['_rgb'])
-                        res['wifi_menu_changed_fraction'] = round(frac, 4)
-                        ok('wifi_menu_opens', frac > 0.01)
-                        q.key('esc'); time.sleep(2)
-                    # Join it as the desktop user (no sudo), like the applet: the
-                    # connection is saved for all users, which needs the Nuke OS
-                    # polkit rule for administrators.
-                    out = probe('wifi_join', 'set -- $(nmcli -t -f DEVICE,TYPE device | awk -F: \'$2=="wifi"{print $1}\'); STA=$2; '
-                                'loginctl show-session $XDG_SESSION_ID -p Active -p Remote | tr "\\n" " "; echo; '
-                                'nmcli con add type wifi ifname $STA con-name nuke-test-client autoconnect no ssid NukeTestAP '
-                                'wifi-sec.key-mgmt wpa-psk wifi-sec.psk nuke-wifi-test ipv4.method manual ipv4.addresses 10.42.99.2/24 '
-                                'ipv6.method disabled 2>&1 | tail -1 && nmcli -w 60 con up nuke-test-client 2>&1 | tail -1; '
-                                'iw dev $STA link | grep -E "Connected to|SSID" | sed "s/^[[:space:]]*/link: /"; '
-                                'nmcli -g GENERAL.STATE device show $STA | sed "s/^/state: /"; '
-                                'sudo nmcli con delete nuke-test-client nuke-test-ap >/dev/null 2>&1; sudo modprobe -r mac80211_hwsim; echo cleaned', 180)
-                    ok('wifi_wpa2_connects', re.search(r'^link: SSID: NukeTestAP$', out, re.M)
-                       and re.search(r'^state: 100 ', out, re.M))
+                    m = re.search(r'radios=\S+,(\S+)', out)
+                    sta = m.group(1) if m else 'wlan1'
+                    out = probe('wifi_click', f'{SESSION_ENV} dbus-send --session --type=method_call --dest={item.group(1)} {item.group(2)} '
+                                'org.kde.StatusNotifierItem.Activate int32:1100 int32:780; '
+                                'for i in $(seq 20); do pgrep -u nuke -x nuke-wifi >/dev/null && break; sleep 1; done; sleep 15; '
+                                'pgrep -u nuke -x nuke-wifi >/dev/null && echo WIFI-WINDOW', 90)
+                    ok('wifi_click_opens_window', 'WIFI-WINDOW' in out)
+                    shot('9a', 'wifi')
+                    navy, _ = brand_stats(shots['wifi']['_rgb'])
+                    ok('wifi_window_drawn', navy > 0.5 and changed_fraction(shots['wifi']['_rgb'], shots['unlocked']['_rgb']) > 0.03)
+                    # Join NukeTestAP with the keyboard: it is the selected network.
+                    q.key('ret'); time.sleep(4)
+                    shot('9b', 'wifi-password')
+                    for ch in 'nuke-wifi-test':
+                        q.key({'-': 'minus'}.get(ch, ch))
+                    q.key('ret')
+                    out = probe('wifi_join', 'for i in $(seq 40); do [ "$(nmcli -g GENERAL.STATE device show ' + str(sta) + ' | cut -d" " -f1)" = 100 ] && break; sleep 1; done; '
+                                f'iw dev {sta} link | grep -E "Connected to|SSID" | sed "s/^[[:space:]]*/link: /"; '
+                                f'nmcli -g GENERAL.STATE device show {sta} | sed "s/^/state: /"; '
+                                'nmcli -t -f NAME,TYPE con show | grep -c "^NukeTestAP:"', 90)
+                    ok('wifi_wpa2_connects', re.search(r'^link: SSID: NukeTestAP$', out, re.M) and re.search(r'^state: 100 ', out, re.M))
+                    time.sleep(3)
+                    shot('9c', 'wifi-connected')
+                    probe('wifi_cleanup', 'pkill -u nuke -x nuke-wifi; sudo nmcli con delete NukeTestAP nuke-test-ap >/dev/null 2>&1; '
+                          'sudo modprobe -r mac80211_hwsim; echo cleaned', 60)
 
                 # Displays: Nuke Displays replaces LXQt's monitor settings (which
                 # cannot drive labwc) in the menu; the window opens and reads the
@@ -553,7 +574,7 @@ def main():
                 if heads > 1:
                     # Two monitors: both on, the desktop on both, and a layout saved
                     # in Nuke Displays survives being disturbed (kanshi restores it).
-                    on = [o for o in outputs if o['on']]
+                    on = sorted((o for o in outputs if o['on']), key=lambda o: o['name'])
                     ok('two_displays_on', len(on) == 2)
                     time.sleep(2)
                     shot(11, 'second-screen', head=1)

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Wi-Fi
+GenericName=Wireless networks
+Comment=Choose and join Wi-Fi networks
+Exec=nuke-wifi
+Icon=network-wireless
+Terminal=false
+Categories=Settings;Network;Qt;LXQt;HardwareSettings;
+Keywords=wifi;wi-fi;wireless;wlan;network;internet;hotspot;password;

@@ -1,0 +1,11 @@
+# Nuke Wi-Fi — choose and join Wi-Fi networks on the Nuke OS desktop. MIT.
+cmake_minimum_required(VERSION 3.20)
+project(nuke-wifi VERSION 0.1 LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(Qt6 REQUIRED COMPONENTS Widgets DBus Network)
+find_package(KF6NetworkManagerQt REQUIRED)
+add_executable(nuke-wifi src/main.cpp)
+target_link_libraries(nuke-wifi PRIVATE Qt6::Widgets Qt6::DBus Qt6::Network KF6::NetworkManagerQt)
+install(TARGETS nuke-wifi RUNTIME DESTINATION bin)
+install(FILES nuke-wifi.desktop DESTINATION share/applications)

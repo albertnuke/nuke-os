@@ -136,9 +136,21 @@ b_nm-tray() {
   # no network icon (found on real hardware after the first release).
   rm -f /usr/etc/xdg/autostart/nm-tray-autostart.desktop
   rmdir -p /usr/etc/xdg/autostart 2>/dev/null || true
-  cm nm-tray-0.5.1.tar.gz -D WITH_MODEMMANAGER_SUPPORT=OFF \
-    -D NM_TRAY_XDG_AUTOSTART_DIR=/etc/xdg/autostart
+  unpack nm-tray-0.5.1.tar.gz
+  # A click on the icon cannot open nm-tray's pop-up on Wayland (upstream
+  # issue 72): on Nuke OS it opens Nuke Wi-Fi (below) instead.
+  patch -Np1 -i "$NUKE_ROOT/packages/patches/nm-tray-0.5.1-wayland-click-opens-nuke-wifi.patch"
+  cmake_build -D WITH_MODEMMANAGER_SUPPORT=OFF -D NM_TRAY_XDG_AUTOSTART_DIR=/etc/xdg/autostart
+  ninja install
   [[ -f /etc/xdg/autostart/nm-tray-autostart.desktop && ! -e /usr/etc ]]
+}
+
+b_nuke-wifi() {
+  local A=$NUKE_ROOT/applications/network
+  mkdir -p "$NUKE_STEP_SRC/nuke-wifi"; cd "$NUKE_STEP_SRC/nuke-wifi"
+  cmake "$A" -G Ninja -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=None
+  ninja
+  ninja install
 }
 
 step blfs.popt              b_popt              /usr/lib/libpopt.so
@@ -155,4 +167,5 @@ step blfs.wireless-regdb    b_wireless-regdb    /usr/lib/firmware/regulatory.db
 step blfs.networkmanager    b_networkmanager    /usr/sbin/NetworkManager /usr/bin/nmcli /usr/bin/nmtui
 step blfs.networkmanager-qt "cm networkmanager-qt-6.29.0.tar.xz ${KF6_OPTS[*]}" /usr/lib/libKF6NetworkManagerQt.so
 step blfs.nm-tray           b_nm-tray           /usr/bin/nm-tray /etc/xdg/autostart/nm-tray-autostart.desktop
+step blfs.nuke-wifi         b_nuke-wifi         /usr/bin/nuke-wifi
 log "batch 91 (network) complete"

@@ -75,7 +75,13 @@ b_lxqt-session() {
 }
 
 b_pcmanfm-qt() {
-  cm pcmanfm-qt-2.4.0.tar.xz
+  unpack pcmanfm-qt-2.4.0.tar.xz
+  # Upstream fix (commit 1e47f660, in 2.4.1): with Qt 6.11.2 and later every
+  # desktop went to the first screen on Wayland, so other monitors stayed
+  # black (reported on real hardware with two monitors).
+  patch -Np1 -i "$NUKE_ROOT/packages/patches/pcmanfm-qt-2.4.0-wayland-desktop-screen.patch"
+  cmake_build
+  ninja install
   sed -e '/Categories=/s/=/=System;FileTools;/' -e '/Name=/s/=.*/=File Manager PCManFM-Qt'/ \
       -i /usr/share/applications/pcmanfm-qt.desktop
 }

@@ -1,0 +1,52 @@
+From 1e47f6605605d9a990c732a1cdc683054c2ea372 Mon Sep 17 00:00:00 2001
+From: tsujan <tsujan2000@gmail.com>
+Date: Wed, 26 Aug 2026 01:07:18 +0330
+Subject: [PATCH] Set desktop screen explicitly on Wayland (#2188)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Up to Qt 6.11.1, the default screen was that of `QWindow`. Apparently we should set it explicitly now.
+
+Version checks shouldn't be needed, but to be sure, please also test it with a distro that has layer-shell-qt-6.6 and Qt ≤ 6.11.1.
+
+As a side note, some other LXQt apps may need this change if a similar problem happens to them with Qt ≥ 6.11.2.
+---
+ CMakeLists.txt            |  2 +-
+ pcmanfm/desktopwindow.cpp | 10 ++++++++++
+ 2 files changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 7a31f418..2d604974 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -17,7 +17,7 @@ set(PCMANFM_QT_VERSION ${PCMANFM_QT_VERSION_MAJOR}.${PCMANFM_QT_VERSION_MINOR}.$
+ set(LIBFMQT_MINIMUM_VERSION "2.4.0")
+ set(LXQTBT_MINIMUM_VERSION "2.4.0")
+ set(QT_MINIMUM_VERSION "6.6.0")
+-set(SHELLQT_MINIMUM_VERSION "6.0.0")
++set(SHELLQT_MINIMUM_VERSION "6.6.0")
+ 
+ list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
+ 
+diff --git a/pcmanfm/desktopwindow.cpp b/pcmanfm/desktopwindow.cpp
+index 411aec7e..4d9fd361 100644
+--- a/pcmanfm/desktopwindow.cpp
++++ b/pcmanfm/desktopwindow.cpp
+@@ -214,6 +214,16 @@ DesktopWindow::DesktopWindow(int screenNum, const QString& screenName):
+                 layershell->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
+                 layershell->setExclusiveZone(-1); // not moved to accommodate for other surfaces
+                 layershell->setScope(QStringLiteral("desktop")); // just for distinguishing it
++
++                auto screen = getDesktopScreen();
++                if(screen != nullptr) {
++                    win->setScreen(screen);
++                    layershell->setWantsToBeOnActiveScreen(false);
++                    layershell->setScreen(nullptr);
++                }
++                else {
++                    layershell->setWantsToBeOnActiveScreen(true);
++                }
+             }
+         }
+     }

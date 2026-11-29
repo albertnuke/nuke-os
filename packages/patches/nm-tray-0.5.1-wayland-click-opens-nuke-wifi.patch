@@ -1,0 +1,32 @@
+nm-tray 0.5.1: on Wayland a click on the tray icon opens Nuke Wi-Fi.
+
+A StatusNotifierItem client cannot create a pop-up on Wayland: the click
+lands on the panel's surface, so nm-tray's network menu never opened (Qt
+warns "Failed to create grabbing popup"; upstream issue palinek/nm-tray#72).
+Nuke OS opens its own Wi-Fi window (nuke-wifi) instead; on X11 the menu is
+unchanged. The right-click menu (rendered by the panel) is unchanged.
+
+--- a/src/tray.cpp	2026-11-29 14:53:55
++++ b/src/tray.cpp	2026-11-29 14:53:55
+@@ -25,6 +25,8 @@
+ #include <QMenu>
+ #include <QMessageBox>
+ #include <QApplication>
++#include <QGuiApplication>
++#include <QProcess>
+ #include <QPersistentModelIndex>
+ 
+ #include <NetworkManagerQt/Manager>
+@@ -400,6 +402,12 @@
+     {
+         case QSystemTrayIcon::Trigger:
+         case QSystemTrayIcon::DoubleClick:
++            // Nuke OS: on Wayland a tray applet cannot open a pop-up (the click
++            // lands on the panel's surface; upstream issue 72), so the click
++            // opens the Nuke Wi-Fi window instead.
++            if (QGuiApplication::platformName().startsWith(QLatin1String("wayland"))
++                && QProcess::startDetached(QStringLiteral("nuke-wifi"), {}))
++                break;
+             {
+                 QMenu * menu = new WindowMenu(&d->mNmModel);
+                 menu->setAttribute(Qt::WA_DeleteOnClose);
