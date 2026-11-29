@@ -66,7 +66,7 @@ hardware has been tested).
 
 **Artifact (0.1):** `NukeOS-x86_64.iso`, 395 MiB, SHA-256
 `b7cee7f9adf65af19e18b18164d15104c32b99dd9d345e9a58e2d319d20472d2` (since replaced
-in `build/output/` by the 0.2 development ISO; reproducible from commit 7face99)
+in `build/output/` by the 0.2 development ISO; reproducible from commit 6055658)
 (hybrid: El Torito BIOS + UEFI x86_64/IA32, protective MBR, GPT).
 
 | Component | Status | Evidence |
@@ -85,7 +85,7 @@ in `build/output/` by the 0.2 development ISO; reproducible from commit 7face99)
 | Boot: legacy BIOS, USB stick | **tested — PASS** | 15/15 checks, shell in 21.7 s (after the NUKE-017 fix) |
 | Boot: UEFI, USB stick | **tested — PASS** | 15/15 checks, shell in 22.4 s |
 | Recovery Mode | **tested — PASS** | root shell (uid 0) in `rescue.target`, clean poweroff; tested via the serial-console variant of the entry |
-| Clean-checkout `make all` (no manual steps) | **tested — PASS** | fresh clone at 541c2c3 in a new VM: exit 0 in 2 h 21 min, 134/134 steps, all boot tests pass, `make security` 23/23 (details below) |
+| Clean-checkout `make all` (no manual steps) | **tested — PASS** | fresh clone at 9b78b68 in a new VM: exit 0 in 2 h 21 min, 134/134 steps, all boot tests pass, `make security` 23/23 (details below) |
 | SBOM / package manifest / checksums / reports | compiled | `build/output/`: SBOM 105 components (all with license + SHA-256), 97 package manifests (51,415 files) |
 
 ### Test conditions
@@ -96,7 +96,7 @@ Details: `build/output/TEST_REPORT.md`, raw results in `tests/results/`.
 
 ## Clean-checkout verification (2026-11-27)
 
-`git clone` of commit 541c2c3 into `build/cache/clean-checkout`, built in a new
+`git clone` of commit 9b78b68 into `build/cache/clean-checkout`, built in a new
 VM `nukeos-verify` with `make VM=nukeos-verify all`: one invocation, 16:21–18:43
 EST, exit 0, no host sleep. Its outputs stay in the clone's `build/output/`
 (raw boot-test results of the second run: `build/output/test-results/` there).

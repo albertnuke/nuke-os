@@ -17,11 +17,11 @@ its current status. A milestone is reached only when its exit criteria are
 ## 0.1 Alpha exit criteria
 
 1. `make all` builds the ISO from a clean checkout with no manual steps. **Met** (2026-11-27): a fresh
-   `git clone` at 541c2c3, built in a new VM (`make VM=nukeos-verify all`), ran every stage from host
+   `git clone` at 9b78b68, built in a new VM (`make VM=nukeos-verify all`), ran every stage from host
    check to boot tests in one invocation and exited 0 after 2 h 21 min. 134/134 steps; all five boot tests
-   pass on the resulting ISO; `make security` 23/23. An earlier attempt (at 0789dbe) stopped in the
+   pass on the resulting ISO; `make security` 23/23. An earlier attempt (at 422a160) stopped in the
    download stage on transient upstream HTTP errors, before anything was compiled; downloads now retry
-   and fall back to the LFS package mirror (541c2c3).
+   and fall back to the LFS package mirror (9b78b68).
 2. ISO boots to the live console under BIOS and UEFI, as CD and USB, in QEMU. **Met:** all four modes PASS, 15/15 checks each, on both the session-1 ISO and the clean-checkout ISO.
 3. Recovery Mode reaches a root shell. **Met.**
 4. Firewall active with default-deny inbound, hardening sysctls applied, root locked: verified by the boot test. **Met** (BIOS-CD run).
