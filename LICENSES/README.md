@@ -39,6 +39,9 @@ each source package is listed in
 
 **Source availability (GPL and similar).** The exact source tarballs and
 patches used for a release are listed with URLs and SHA-256 sums in
-`packages/sources/sources.list` and `packages/manifests/sources.sha256`. A
-public release must ship or offer the corresponding sources alongside the
-ISO; no public release exists yet.
+`packages/sources/sources.list` and `packages/manifests/sources.sha256`. Every
+public release ships them alongside the ISO: for 0.2 Alpha (development
+build), the two `NukeOS-0.2-alpha-dev-sources-*.tar` archives on its
+[release page](https://github.com/albertnuke/nuke-os/releases/tag/v0.2.0-alpha-dev)
+(359 files, each matching the pinned checksums), together with the tagged
+build scripts that turn them into the image.

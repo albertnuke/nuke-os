@@ -23,11 +23,11 @@ Download `NukeOS-x86_64.iso` and `SHA256SUMS` from the release page, put them
 in the same folder and check the download:
 
 ```bash
-sha256sum -c SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS
 ```
 
 The line for `NukeOS-x86_64.iso` must say `OK`. On macOS use
-`shasum -a 256 -c SHA256SUMS`; on Windows,
+`shasum -a 256 -c --ignore-missing SHA256SUMS`; on Windows,
 `Get-FileHash NukeOS-x86_64.iso` in PowerShell, and compare with the file.
 
 ## 2. Make a bootable USB stick

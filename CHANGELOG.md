@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.2 Alpha — exit criteria met 2026-11-29 (QEMU only); not yet released
+## 0.2 Alpha — exit criteria met 2026-11-29 (QEMU only)
+
+Published as a development build (pre-release `v0.2.0-alpha-dev`, 2026-11-29):
+the tested ISO from the clean-checkout build, with its sources.
 
 ### Added
 - `make xcc`: a native-speed GCC 16.2 + binutils 2.47 for the chroot, whose

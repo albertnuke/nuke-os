@@ -81,8 +81,8 @@ must match.
 
 | System | Command, run in that folder |
 |---|---|
-| Linux | `sha256sum -c SHA256SUMS` |
-| macOS | `shasum -a 256 -c SHA256SUMS` |
+| Linux | `sha256sum -c --ignore-missing SHA256SUMS` |
+| macOS | `shasum -a 256 -c --ignore-missing SHA256SUMS` |
 | Windows (PowerShell) | `Get-FileHash .\NukeOS-x86_64.iso`, then compare with the value in `SHA256SUMS` |
 
 ### 2. Write it to a USB stick

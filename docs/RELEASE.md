@@ -67,5 +67,8 @@ The ISO contains GPL and LGPL software. Its exact sources are pinned in
 them from their upstream locations. If an upstream location disappears, the
 project must still be able to provide the sources (GPL v2 §3, v3 §6): keep
 `build/cache/sources/` for every published release, or publish it alongside
-the release (as a separate download, since it exceeds the 2 GiB per-file
-limit only when bundled).
+the release. GitHub limits each release file to 2 GiB, so split the files
+listed in `packages/manifests/sources.sha256` into plain tar archives under
+that size (0.2: `NukeOS-0.2-alpha-dev-sources-1-of-2.tar` and `-2-of-2.tar`,
+1.56 GB each), check them by unpacking and running `shasum -a 256 -c`
+against that list, and attach them with the list as `SOURCES.sha256`.
