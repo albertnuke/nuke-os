@@ -18,6 +18,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 RESULTS = os.path.join(ROOT, 'tests', 'results')
 
 
+def public_cmd(cmd):
+    """The command line as recorded in tests/results (published with the
+    project): paths relative to the project, the temporary and home folders
+    instead of this machine's absolute paths."""
+    text = ' '.join(cmd)
+    for path, name in ((ROOT, '.'), (os.path.realpath(tempfile.gettempdir()), '$TMPDIR'),
+                       (tempfile.gettempdir(), '$TMPDIR'), (os.path.expanduser('~'), '~')):
+        text = text.replace(path.rstrip('/'), name)
+    return text
+
+
 def qemu_share():
     for p in ('/opt/homebrew/share/qemu', '/usr/local/share/qemu', '/usr/share/qemu', '/usr/share/OVMF'):
         if os.path.exists(os.path.join(p, 'edk2-x86_64-code.fd')):
@@ -95,7 +106,7 @@ def main():
     t0, m0 = time.time(), time.monotonic()   # monotonic stops while macOS sleeps
     with tempfile.TemporaryDirectory() as tmp, open(os.path.join(RESULTS, f'boot-{tag}.log'), 'w') as logf:
         cmd = qemu_cmd(iso, mode, tmp)
-        res['qemu'] = ' '.join(cmd)
+        res['qemu'] = public_cmd(cmd)
         p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         c = Console(p, logf)
         ok = lambda k, v: res['checks'].__setitem__(k, v)

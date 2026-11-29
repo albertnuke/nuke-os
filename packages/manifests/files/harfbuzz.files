@@ -3,12 +3,10 @@
 /usr/bin/hb-shape
 /usr/bin/hb-subset
 /usr/bin/hb-vector
-/usr/bin/hb-view
 /usr/include/harfbuzz/hb-aat-layout.h
 /usr/include/harfbuzz/hb-aat.h
 /usr/include/harfbuzz/hb-blob.h
 /usr/include/harfbuzz/hb-buffer.h
-/usr/include/harfbuzz/hb-cairo.h
 /usr/include/harfbuzz/hb-common.h
 /usr/include/harfbuzz/hb-cplusplus.hh
 /usr/include/harfbuzz/hb-deprecated.h
@@ -51,9 +49,6 @@
 /usr/include/harfbuzz/hb-version.h
 /usr/include/harfbuzz/hb.h
 /usr/lib/cmake/harfbuzz/harfbuzz-config.cmake
-/usr/lib/libharfbuzz-cairo.so
-/usr/lib/libharfbuzz-cairo.so.0
-/usr/lib/libharfbuzz-cairo.so.0.61431.0
 /usr/lib/libharfbuzz-gobject.so
 /usr/lib/libharfbuzz-gobject.so.0
 /usr/lib/libharfbuzz-gobject.so.0.61431.0
@@ -75,7 +70,6 @@
 /usr/lib/libharfbuzz.so
 /usr/lib/libharfbuzz.so.0
 /usr/lib/libharfbuzz.so.0.61431.0
-/usr/lib/pkgconfig/harfbuzz-cairo.pc
 /usr/lib/pkgconfig/harfbuzz-gobject.pc
 /usr/lib/pkgconfig/harfbuzz-gpu.pc
 /usr/lib/pkgconfig/harfbuzz-icu.pc

@@ -8,14 +8,14 @@
     "recovery_root": true,
     "clean_poweroff": true
   },
-  "started": "2026-11-29T06:44:20-0500",
+  "started": "2026-11-29T11:46:59-0500",
   "host": "arm64",
   "accel": "tcg (software emulation)",
-  "qemu": "qemu-system-x86_64 -machine q35 -cpu max -smp 2 -m 2048 -display none -monitor none -serial stdio -no-reboot -nic user,model=e1000 -drive if=pflash,format=raw,unit=0,readonly=on,file=/opt/homebrew/share/qemu/edk2-x86_64-code.fd -drive if=pflash,format=raw,unit=1,file=/var/folders/yd/g1jy92cd61zg0ry2yjlvrd780000gn/T/tmp8fuekyqb/vars.fd -drive file=/Users/albert/Desktop/build/build/output/NukeOS-x86_64.iso,media=cdrom,readonly=on -boot d",
+  "qemu": "qemu-system-x86_64 -machine q35 -cpu max -smp 2 -m 2048 -display none -monitor none -serial stdio -no-reboot -nic user,model=e1000 -drive if=pflash,format=raw,unit=0,readonly=on,file=/opt/homebrew/share/qemu/edk2-x86_64-code.fd -drive if=pflash,format=raw,unit=1,file=$TMPDIR/tmpwpdhir7q/vars.fd -drive file=./build/output/NukeOS-x86_64.iso,media=cdrom,readonly=on -boot d",
   "t_grub": 2.7,
-  "t_shell": 26.9,
-  "recovery_state": "maint",
-  "seconds": 33.0,
+  "t_shell": 26.8,
+  "recovery_state": "maintenance",
+  "seconds": 32.9,
   "host_slept_s": 0.0,
   "passed": true
 }

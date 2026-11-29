@@ -495,12 +495,10 @@
 /usr/share/mime/application/x-mobipocket-ebook.xml
 /usr/share/mime/application/x-modrinth-modpack+zip.xml
 /usr/share/mime/application/x-mozilla-bookmarks.xml
-/usr/share/mime/application/x-ms-dos-executable.xml
 /usr/share/mime/application/x-ms-ne-executable.xml
 /usr/share/mime/application/x-ms-pdb.xml
 /usr/share/mime/application/x-ms-shortcut.xml
 /usr/share/mime/application/x-ms-wim.xml
-/usr/share/mime/application/x-ms-win-installer.xml
 /usr/share/mime/application/x-msdownload.xml
 /usr/share/mime/application/x-msi.xml
 /usr/share/mime/application/x-mswinurl.xml
@@ -627,7 +625,6 @@
 /usr/share/mime/application/x-tzo.xml
 /usr/share/mime/application/x-ufraw.xml
 /usr/share/mime/application/x-ustar.xml
-/usr/share/mime/application/x-vbscript.xml
 /usr/share/mime/application/x-vdi-disk.xml
 /usr/share/mime/application/x-vhd-disk.xml
 /usr/share/mime/application/x-vhdx-disk.xml

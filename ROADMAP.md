@@ -7,7 +7,7 @@ its current status. A milestone is reached only when its exit criteria are
 | Milestone | Scope | Status |
 |---|---|---|
 | **0.1 Alpha** — bootable base OS | LFS 13.1 base, PAM/sudo/nftables, hardened 6.18 LTS kernel, hybrid live ISO (BIOS/UEFI, CD/USB), 4-entry boot menu, console live session, build system, docs | **reached in QEMU** — all six exit criteria met (2026-11-27); not yet tested on physical hardware |
-| 0.2 Alpha — graphical desktop | Mesa/Vulkan, Wayland + labwc + XWayland, LXQt/Qt 6 shell, PipeWire/WirePlumber, NetworkManager + Wi-Fi, BlueZ, linux-firmware, make-ca, curl, Nuke theme/wallpaper/icons/cursor, SDDM or greetd login, lock screen, Plymouth splash, GRUB theme | **in progress** (see below) |
+| 0.2 Alpha — graphical desktop | Mesa/Vulkan, Wayland + labwc + XWayland, LXQt/Qt 6 shell, PipeWire/WirePlumber, NetworkManager + Wi-Fi, BlueZ, linux-firmware, make-ca, curl, Nuke theme/wallpaper/icons/cursor, SDDM or greetd login, lock screen, Plymouth splash, GRUB theme | **exit criteria met in QEMU** (2026-11-29; see below); not yet released, no real-hardware test |
 | 0.3 Alpha — graphical installer | Calamares (Qt 6) branded as Nuke Installer: GPT/EFI, auto/manual partitioning, ext4 + optional Btrfs, LUKS2, users, hostname, bootloader; tested only on disposable virtual disks | **in progress** — the installer ships (ext4, GPT, UEFI/BIOS, users, GRUB) and is install-tested in QEMU; open: LUKS2 (NUKE-022), Btrfs |
 | 0.4 Alpha — packages & apps | pacman/libalpm, makepkg recipes for every package, signed repositories (stable/testing/development), base rebuilt with full hardening flags, `nuke` CLI, Flatpak + Flathub + portals, Sober/Steam/Discord/Spotify/Firefox via Flatpak | **in progress** — Flatpak, Flathub, portals, the `nuke` command and Nuke Software ship; open: pacman, recipes, signed repositories, base updates (NUKE-023) |
 | 0.5 Beta — integrated system | Nuke Settings, Files, Terminal, Monitor, Software, Update, Security; AppArmor profiles; Btrfs snapshot rollback | planned |
@@ -68,10 +68,14 @@ Progress, by desktop-stage batch (`build/scripts/blfs/`):
 | 98 applications | Flatpak 1.18, OSTree, GnuPG, AppStream (+Qt), gdk-pixbuf, GStreamer, portals, Nuke Software, `nuke` (30) | **tested**: Flathub configured, the store and `nuke` run in the session |
 | 99 storage | udisks2, libblockdev, cryptsetup, LVM2/device-mapper, gvfs (local backends) and their libraries (13) | **tested**: trash, trusted launcher, disks seen by udisks2 |
 
-Status of the exit criteria, in QEMU (`make test-desktop`, 41 checks per run;
+Status of the exit criteria, in QEMU (`make test-desktop`, 54 checks per run;
 the 0.1 boot matrix; `make security`):
 
-1. Clean-checkout `make all`: **open** (last verified for 0.1).
+1. **Met** (2026-11-29): a fresh clone built in a new VM with `make VM=nukeos-verify all`,
+   nothing done by hand. Not in one uninterrupted run: it stopped four times on build faults
+   (two Rosetta problems, resuming after chapter 7, stale shared caches), each fixed in the
+   repository before `make all` was run again. Its ISO passes boot 5/5, desktop 4 × 54/54,
+   install UEFI 29/29 and BIOS 27/27, `make security` 23/23 (BUILD_STATUS.md).
 2. **Met:** each run boots through SDDM (live autologin) into LXQt on labwc
    and checks the panel, pcmanfm-qt as the desktop, a QTerminal window, an
    X11 client through XWayland and the login screen, on standard VGA and

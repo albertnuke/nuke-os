@@ -172,7 +172,7 @@ def main():
             shutil.copy(os.path.join(share, 'edk2-i386-vars.fd'), vars_fd)
             cmd += ['-drive', f'if=pflash,format=raw,unit=0,readonly=on,file={share}/edk2-x86_64-code.fd',
                     '-drive', f'if=pflash,format=raw,unit=1,file={vars_fd}']
-        res['qemu'] = ' '.join(cmd)
+        res['qemu'] = bt.public_cmd(cmd)
         p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         c = bt.Console(p, logf)
         try:

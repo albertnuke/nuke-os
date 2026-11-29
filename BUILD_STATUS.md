@@ -8,20 +8,21 @@ Status words: **planned** · **in progress** · **implemented** (code/config wri
 **failed** · **blocked** · **deferred**. Something is never marked complete just
 because its source files exist.
 
-_Last updated: 2026-11-29 (session 2: native compiler, desktop stage, LXQt desktop with SDDM, audio, networking, Bluetooth, firmware, Nuke branding, broad hardware support, lock screen, darker modern theme, memory safety, installer, applications, storage services)._
+_Last updated: 2026-11-29 (session 2: native compiler, desktop stage, LXQt desktop with SDDM, audio, networking, Bluetooth, firmware, Nuke branding, broad hardware support, lock screen, darker modern theme, memory safety, installer, applications, storage services; clean-checkout verification of 0.2)._
 
 ## Milestone 0.2 Alpha — in progress
 
-**Current artifact:** `build/output/NukeOS-x86_64.iso`, "0.2 Alpha (development)",
-1,555 MiB (1,630,928,896 bytes), checksum in `build/output/SHA256SUMS`.
+**Current artifact:** `NukeOS-x86_64.iso` from the clean-checkout build below,
+"0.2 Alpha (development)", 1,555 MiB (1,630,982,144 bytes), SHA-256
+`d8df44847bd6c1763f824f984ab021c3cffd5c57b1137578129a4cf3e1736359`.
 It boots through the Nuke GRUB menu and Plymouth splash to SDDM (live
 autologin) and into an LXQt 2.4 desktop on labwc/Wayland with the Nuke theme,
 PipeWire sound, NetworkManager, a lock screen, zram swap and systemd-oomd, on a
 kernel with 6,352 driver modules. It **installs**: the Nuke Installer
 (Calamares) puts it on a disk (UEFI/GPT and BIOS/MBR), and the installed system
 boots to a graphical login. Applications come from Flathub through Nuke
-Software or `nuke`. Exit criteria 2–5 of 0.2 are met in QEMU; the clean-checkout
-`make all` for this state and any real-hardware testing are open (see
+Software or `nuke`. All five exit criteria of 0.2 are met in QEMU, including a
+clean-checkout `make all` (below); real-hardware testing is open (see
 [ROADMAP.md](ROADMAP.md) and KNOWN_ISSUES NUKE-020/022/023/024).
 
 | Component | Status | Evidence |
@@ -44,23 +45,59 @@ Software or `nuke`. Exit criteria 2–5 of 0.2 are met in QEMU; the clean-checko
 | Desktop batch 97, installer (Calamares 3.4.3 + a Nuke patch, kpmcore 26.08, KF6 parts, disk tools, os-prober, brightnessctl) | **tested** | `make test-install`, below |
 | Desktop batch 98, applications (Flatpak 1.18.6, OSTree, GnuPG, AppStream+Qt, portals, Nuke Software, `nuke`) | **tested** | Flathub configured; the store opens in the theme; the Flathub catalogue downloads and its signature verifies; `nuke search firefox` finds Firefox |
 | Desktop batch 99, storage (udisks2, libblockdev, cryptsetup, device-mapper, gvfs local backends) | **tested** | a virtual USB stick (FAT32) mounts as the desktop user, takes a file and unmounts; the Trash works; the installer icon is trusted |
-| Installation, UEFI (NVMe disk, GPT) | **tested — PASS** | 29/29: installer runs from the live desktop; GPT with a 512 MiB EFI partition and ext4; GRUB in `EFI/nukeos` and the fallback `EFI/BOOT`; boot entry registered; installed system boots to a login prompt in 24 s; the installer-made user logs in (serial and graphical), is in wheel, sudo asks for the password, root locked, firewall, zram, no failed units, LXQt session with the idle lock |
+| Installation, UEFI (NVMe disk, GPT) | **tested — PASS** | 29/29: installer runs from the live desktop; GPT with a 512 MiB EFI partition and ext4; GRUB in `EFI/nukeos` and the fallback `EFI/BOOT`; boot entry registered; installed system boots to a login prompt in 22 s; the installer-made user logs in (serial and graphical), is in wheel, sudo asks for the password, root locked, firewall, zram, no failed units, LXQt session with the idle lock |
 | Installation, BIOS (SATA disk, MBR) | **tested — PASS** | 27/27, as above without the EFI checks |
 | Kernel: Arch `linux-lts` 6.18.65 configuration as the base + Nuke fragment, 2 amdgpu fixes | **tested** (boots) | 6,352 modules (was 321); all boot and desktop tests pass; built in 11 min |
 | Desktop batch 95, look (Plymouth, fastfetch, Kvantum, Inter, JetBrains Mono, Papirus, Nuke artwork and themes) | **tested** | GRUB theme, boot splash, wallpaper, login and lock screens checked on screen; a QTerminal window started as from the desktop is dark (97 % brand navy, 0.1 % light pixels); `fc-match` gives Inter / JetBrains Mono; `fastfetch` reports "Nuke OS" |
-| LXQt session, standard VGA (BIOS) | **tested — PASS** | 53/53: GRUB theme; SDDM active; LXQt session, panel, pcmanfm-qt desktop with the Nuke wallpaper; QTerminal window in the dark theme; X11 client via XWayland; context menu; PipeWire; NetworkManager; Bluetooth enabled; fastfetch; theme, icons, style, fonts; zram swap and systemd-oomd active; >5,000 kernel modules, lspci/lsusb, VA-API drivers; lock screen (5 checks); app store, Flathub catalogue and search; trash, trusted launcher, USB stick mount/unmount; boot splash; login screen; no failed units; **no error-level messages in the boot log**; 533 MiB in use |
-| LXQt session, virtio-gpu (UEFI) | **tested — PASS** | 53/53 |
-| Safe Graphics Mode, BIOS and UEFI (`nomodeset`, firmware framebuffer) | **tested — PASS** | 53/53 each |
+| LXQt session, standard VGA (BIOS) | **tested — PASS** | 54/54: GRUB theme; SDDM active; LXQt session, panel, pcmanfm-qt desktop with the Nuke wallpaper; QTerminal window in the dark theme; X11 client via XWayland; context menu; PipeWire; NetworkManager; Bluetooth enabled; fastfetch; theme, icons, style, fonts; zram swap and systemd-oomd active; >5,000 kernel modules, lspci/lsusb, VA-API drivers; lock screen (5 checks); app store, Flathub catalogue and search; MIME database complete; trash, trusted launcher, USB stick mount/unmount; boot splash; login screen; no failed units; **no error-level messages in the boot log**; 521 MiB in use |
+| LXQt session, virtio-gpu (UEFI) | **tested — PASS** | 54/54 |
+| Safe Graphics Mode, BIOS and UEFI (`nomodeset`, firmware framebuffer) | **tested — PASS** | 54/54 each |
 | 0.1 boot matrix on the 0.2 ISO (BIOS/UEFI × CD/USB, Recovery) | **tested — PASS** | 5/5 |
 | `make security` on the 0.2 system | **tested — PASS** | 23/23 (polkit's setuid helper allowlisted, `pkexec` without setuid) |
-| SBOM / package manifests | compiled | 360 components, all with a declared license; 347 packages, 235,589 files (Papirus alone is ~88,000) |
+| SBOM / package manifests | compiled | 360 components, all with a declared license; 347 packages, 235,587 files (Papirus alone is ~88,000) |
 
 Screenshots: `tests/results/desktop-*-{0a-grub,1-idle,2-menu,3-terminal,4-greeter,8-splash}.png`.
 The desktop and login-screen checks require the wallpaper's brand navy over
-most of the screen (89–90 % in these runs), so a garbled picture fails. In QEMU
+most of the screen (93–94 % in these runs), so a garbled picture fails. In QEMU
 (no 3D acceleration) wlroots declines OpenGL on llvmpipe and renders with its
 pixman software renderer; the Mesa hardware drivers are untested (no physical
 hardware has been tested).
+
+## Clean-checkout verification, 0.2 (2026-11-29)
+
+`git clone` into `build/cache/clean-checkout`, built in a new VM
+`nukeos-verify` (created by `make vm`) with `make VM=nukeos-verify all`.
+Every stage ran from `make all`; nothing was built or changed by hand. It
+was not one uninterrupted run: it stopped four times, each fault was fixed in
+the repository, the clone pulled the fix, and `make all` was run again
+(finished steps are skipped by their checkpoints):
+
+| Run | Commit | Result |
+|---|---|---|
+| 1 | 86618aa | 2 h 18 min, stopped at `blfs.glib2`: a child of `glib-compile-resources` crashed under Rosetta, and the NUKE-019 retry did not recognise GLib's message. Fixed: 87c8a67 |
+| 2 | 87c8a67 | stopped after 7 s: resuming called `preserve_cross_tools` before defining it. Fixed: 060292c |
+| 3 | 060292c | 1 h 53 min, exit 0, boot tests 5/5. Comparing its file manifests with the development tree's showed the MIME database missing the types libfm-qt and kcoreaddons install after it is built. Fixed: 4535b55 (the configure stage regenerates the shared caches; the desktop test checks the MIME database) |
+| 4 | 4535b55 | configure stopped: Rosetta aborted every program that loads ICU (an empty entry in its translation cache). Fixed: f51aed9 (NUKE-019) |
+| 5 | f51aed9 | configure, ISO, boot tests: 5 min, exit 0 |
+
+Results for the ISO of run 5, all on that one ISO:
+
+| | |
+|---|---|
+| ISO | 1,630,982,144 bytes; SHA-256 `d8df44847bd6c1763f824f984ab021c3cffd5c57b1137578129a4cf3e1736359` |
+| steps | 388/388 compiled; 4 h 0 min summed over steps (4 h 16 min wall clock over the runs) |
+| packages / files in manifest | 347 / 235,587; SBOM 360 components, all licensed |
+| boot tests (BIOS/UEFI × CD/USB, Recovery) | 5/5 PASS |
+| `make test-desktop` | 4 runs (standard VGA BIOS, virtio-gpu UEFI, Safe Graphics BIOS and UEFI) × 54/54; 521–578 MiB in use |
+| `make test-install` | UEFI 29/29, BIOS 27/27; installed system at its login prompt in 21.9 s / 21.5 s |
+| `make security` | 23/23 |
+
+Differences from the development tree's ISO (1,630,926,848 bytes), which had
+rebuilt some packages after their optional dependencies existed:
+HarfBuzz's cairo helper and libva's GLX interface. Nothing uses either; both
+options are now pinned off (8083713), matching what the clean build detected.
+That commit only sets the value the clean build already chose, so it was not
+rebuilt separately. The release ISO is this clean-checkout ISO.
 
 ## Milestone 0.1 Alpha — all exit criteria met (QEMU only)
 
@@ -94,7 +131,7 @@ All boot results come from one ISO (SHA-256 above), on QEMU with TCG software
 emulation on an Apple Silicon Mac. Every run was checked for host sleep (none).
 Details: `build/output/TEST_REPORT.md`, raw results in `tests/results/`.
 
-## Clean-checkout verification (2026-11-27)
+## Clean-checkout verification, 0.1 (2026-11-27)
 
 `git clone` of commit 9b78b68 into `build/cache/clean-checkout`, built in a new
 VM `nukeos-verify` with `make VM=nukeos-verify all`: one invocation, 16:21–18:43
@@ -250,5 +287,10 @@ dependency closure is in `packages/manifests/desktop-0.2-required.tsv`.
     DNS forwarder relies on (the tests now point the VM at a working one).
 - Result: 4 desktop runs × 53/53, install UEFI 29/29 and BIOS 27/27, boot
   matrix 5/5, `make security` 23/23. ISO 1.56 GB.
-- Next: the clean-checkout `make all` for this state; real-hardware testing;
-  disk encryption in the installer; the native package manager (0.4).
+- Clean-checkout verification of 0.2 (2026-11-29): a fresh clone in a new VM;
+  five `make all` runs, with four build faults fixed on the way (a Rosetta
+  crash message the retry missed, resuming after chapter 7, stale shared
+  caches, an empty Rosetta cache entry). The final ISO: boot 5/5, desktop
+  4 × 54/54, install UEFI 29/29 and BIOS 27/27, `make security` 23/23.
+- Next: real-hardware testing; disk encryption in the installer; the native
+  package manager (0.4).

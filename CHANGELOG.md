@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2 Alpha — in development
+## 0.2 Alpha — exit criteria met 2026-11-29 (QEMU only); not yet released
 
 ### Added
 - `make xcc`: a native-speed GCC 16.2 + binutils 2.47 for the chroot, whose
@@ -102,6 +102,17 @@
 - A build step that hits a crash signal is retried once (NUKE-019).
 
 ### Fixed
+- Found by the clean-checkout build of 0.2:
+  - a clean build's MIME database lacked the types that libfm-qt and
+    kcoreaddons install after it is built (a rebuilt tree had them by
+    accident). The configure stage now regenerates the MIME, desktop and
+    GSettings caches, and the desktop test checks the MIME database;
+  - HarfBuzz's cairo helper and libva's GLX interface depended on build
+    order; both are pinned off (nothing uses them);
+  - resuming `make all` after chapter 7 stopped with "command not found";
+  - two Rosetta faults on the build Mac stopped the build: a crashed child
+    of a GLib tool (now retried like other crashes) and an empty entry in
+    Rosetta's translation cache (now deleted before each stage; NUKE-019).
 - `mkiso` died with SIGPIPE once several checkpoints were newer than the cached
   SquashFS (`find | head` under pipefail).
 - Build processes inherited the chroot lock's file descriptor.

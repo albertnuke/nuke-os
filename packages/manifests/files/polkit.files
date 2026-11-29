@@ -1,3 +1,11 @@
+/etc/group
+/etc/group-
+/etc/gshadow
+/etc/gshadow-
+/etc/passwd
+/etc/passwd-
+/etc/shadow
+/etc/shadow-
 /usr/bin/pkaction
 /usr/bin/pkcheck
 /usr/bin/pkexec

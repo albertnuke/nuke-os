@@ -183,7 +183,11 @@
 /usr/lib/cmake/Calamares/CalamaresTargets-none.cmake
 /usr/lib/cmake/Calamares/CalamaresTargets.cmake
 /usr/lib/cmake/Calamares/FindYAMLCPP.cmake
+/usr/lib/libcalamares.so
+/usr/lib/libcalamares.so.3.4
 /usr/lib/libcalamares.so.3.4.3
+/usr/lib/libcalamaresui.so
+/usr/lib/libcalamaresui.so.3.4
 /usr/lib/libcalamaresui.so.3.4.3
 /usr/share/applications/calamares.desktop
 /usr/share/calamares/branding/default/banner.png
