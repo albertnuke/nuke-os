@@ -19,7 +19,9 @@ branch, downloaded from
 | 0008 | `063fdd4c7e034dfc1a0f14dbf3a9718a502033cf`, wide scanf %s/%[ | CVE-2026-115819 | CVE named in the commit subject; GLIBC-SA-2026-0027 has no Fix-Commit line yet |
 | 0009 | `809fd7179d4391debd553459e58c414ef59a32c8`, glob double free (BZ 34993) | CVE-2026-126765 | Assumption: title and description match GLIBC-SA-2026-0032, which has no Fix-Commit line yet |
 
-Not included: CVE-2026-121758 (ISO-2022-CN-EXT, `625054f30f0e7a961519f045f2364aa3ca6c1c6b`)
-does not apply to 2.44 + these patches (NEWS hunk fails); CVE-2026-5435 and
+Re-included in NUKE-013 as 0010: CVE-2026-121758 (ISO-2022-CN-EXT, `625054f30f0e7a961519f045f2364aa3ca6c1c6b`,
+sourceware commit `iconv: ISO-2022-CN-EXT: fix SO handling without a designation`). The
+`NEWS` hunk is dropped (documentation only; its context does not match the 2.44 tarball).
+The code and test hunks are byte-identical to upstream. Not included: CVE-2026-5435 and
 CVE-2026-6238 have no Fix-Commit in GLIBC-SA-2026-0011/0012.
 Advisories: https://sourceware.org/git/?p=glibc.git;a=tree;f=advisories
