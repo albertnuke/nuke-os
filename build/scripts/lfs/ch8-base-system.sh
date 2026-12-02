@@ -592,6 +592,12 @@ b_mpdecimal() {
 b_python() {
   unpack Python-3.14.7.tar.xz
   patch -Np1 -i "$(src Python-3.14.7-openssl_4-1.patch)"
+  # Security fixes backported upstream to the 3.14 branch
+  # (packages/patches/Python-3.14.7/README.md).
+  local p
+  for p in "$NUKE_ROOT"/packages/patches/Python-3.14.7/*.patch; do
+    echo "applying ${p##*/}"; patch -Np1 -i "$p"
+  done
   # No --enable-optimizations (PGO) while building under Rosetta: its profiling
   # run would take ~1 h emulated. Performance-only deviation (NUKE-011).
   local pgo=""; [[ ${NUKE_PYTHON_PGO:-0} == 1 ]] && pgo=--enable-optimizations
