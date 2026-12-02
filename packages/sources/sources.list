@@ -240,7 +240,7 @@ https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/Class-Inspector-1.36.tar.gz  
 https://cpan.metacpan.org/authors/id/E/ET/ETHER/File-ShareDir-Install-0.14.tar.gz  md5:bac4d924f3d863b00648ab56ec0dcbdc  blfs
 https://cpan.metacpan.org/authors/id/R/RE/REHSACK/File-ShareDir-1.118.tar.gz  md5:0084f730f4e3d4d89703d92b3ea82f54  blfs
 https://www.cpan.org/authors/id/T/TO/TODDR/XML-Parser-2.59.tar.gz  md5:f483e6b8541d60a84e4bf50803e476bc  blfs
-http://launchpad.net/intltool/trunk/0.51.0/+download/intltool-0.51.0.tar.gz  md5:12e517cac2b57a0121cda351570f1e63  blfs
+https://launchpad.net/intltool/trunk/0.51.0/+download/intltool-0.51.0.tar.gz  md5:12e517cac2b57a0121cda351570f1e63  blfs
 https://github.com/lxqt/lxqt-build-tools/releases/download/2.4.0/lxqt-build-tools-2.4.0.tar.xz  md5:a480ab7ffadf032340d7b0a705585101  blfs
 https://github.com/lxqt/libqtxdg/releases/download/4.4.0/libqtxdg-4.4.0.tar.xz  md5:ea81dc21611085a6601defb3fe6cce89  blfs
 https://github.com/lxqt/qtxdg-tools/releases/download/4.4.0/qtxdg-tools-4.4.0.tar.xz  md5:e5d4680526ed7751eb2ee8068c14cf50  blfs
@@ -301,7 +301,9 @@ https://gitlab.freedesktop.org/pipewire/wireplumber/-/archive/0.5.15/wireplumber
 https://github.com/lxqt/pavucontrol-qt/releases/download/2.4.0/pavucontrol-qt-2.4.0.tar.xz  md5:79ec4eb4247001df14eca73c437a446c  blfs
 
 # --- Milestone 0.2, desktop stage batch 91 (network) and 92 (Bluetooth): BLFS 13.1 package pages.
-http://libndp.org/files/libndp-1.9.tar.gz  md5:9d486750569e7025e5d0afdcc509b93c  blfs
+# libndp.org is served over plain http only (its https certificate is GitHub Pages'
+# *.github.io); the same file comes from the gh-pages branch of upstream's repository.
+https://raw.githubusercontent.com/jpirko/libndp/gh-pages/files/libndp-1.9.tar.gz  md5:9d486750569e7025e5d0afdcc509b93c  blfs
 https://github.com/thom311/libnl/releases/download/libnl3_12_0/libnl-3.12.0.tar.gz  md5:f9112ca215807fe65eecd583d8f180cc  blfs
 https://ftpmirror.gnu.org/nettle/nettle-4.0.tar.gz  md5:144401453f9f35e53938bcacfc59800e  blfs
 https://ftpmirror.gnu.org/libunistring/libunistring-1.4.2.tar.xz  md5:e033195d90d0803063f3fecc77148124  blfs
