@@ -542,13 +542,13 @@ b_automake() {
 }
 
 b_openssl() {
-  unpack openssl-4.0.1.tar.gz
+  unpack openssl-4.0.4.tar.gz
   ./config --prefix=/usr --openssldir=/etc/ssl --libdir=lib shared zlib-dynamic
   make
   t all make test
   make INSTALL_LIBS= MANSUFFIX=ssl install
-  mv -v /usr/share/doc/openssl /usr/share/doc/openssl-4.0.1
-  cp -vfr doc/* /usr/share/doc/openssl-4.0.1
+  mv -v /usr/share/doc/openssl /usr/share/doc/openssl-4.0.4
+  cp -vfr doc/* /usr/share/doc/openssl-4.0.4
 }
 
 b_libelf() {

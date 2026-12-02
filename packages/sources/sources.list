@@ -64,7 +64,7 @@ https://www.bytereef.org/software/mpdecimal/releases/mpdecimal-4.0.1.tar.gz  md5
 https://ftpmirror.gnu.org/mpfr/mpfr-4.2.2.tar.xz  md5:7c32c39b8b6e3ae85f25156228156061  lfs
 https://invisible-mirror.net/archives/ncurses/ncurses-6.6.tar.gz  md5:dd45bf6854430af403452a7a6a40652c  lfs
 https://github.com/ninja-build/ninja/archive/v1.13.2/ninja-1.13.2.tar.gz  md5:76c00637fde44909cd7d56f8d73f2042  lfs
-https://github.com/openssl/openssl/releases/download/openssl-4.0.1/openssl-4.0.1.tar.gz  md5:07e316afe26b61e72206b81706b497bb  lfs
+https://github.com/openssl/openssl/releases/download/openssl-4.0.4/openssl-4.0.4.tar.gz  sha256:88224ea8adb1e1802465e2c9095decc7ab8b44b55b9bcf734745bfc2acfa4cd2  lfs
 https://files.pythonhosted.org/packages/source/p/packaging/packaging-26.3.tar.gz  md5:c6809ec56986682ceffe573b8778a1ce  lfs
 https://ftpmirror.gnu.org/patch/patch-2.8.tar.xz  md5:149327a021d41c8f88d034eab41c039f  lfs
 https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.47/pcre2-10.47.tar.bz2  md5:aded5840ab5a7d772dd4e16fc294b665  lfs
