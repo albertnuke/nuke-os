@@ -22,6 +22,8 @@ jobs:
         run: python3 -m py_compile $(git ls-files '*.py')
       - name: ISO size gate logic
         run: bash tests/build/iso-size-gate-test.sh
+      - name: Patch loop logic
+        run: bash tests/build/patch-loop-test.sh
       - name: Every source has a declared license
         run: python3 -I tools/check-licenses.py
       - name: No private keys committed

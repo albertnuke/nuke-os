@@ -39,6 +39,8 @@ log()  { printf '%s[nuke %s]%s %s\n' "$(_c '1;36')" "$(date -u +%H:%M:%SZ)" "$(_
 warn() { printf '%s[nuke WARN]%s %s\n' "$(_c '1;33')" "$(_c 0)" "$*" >&2; }
 die()  { printf '%s[nuke FAIL]%s %s\n' "$(_c '1;31')" "$(_c 0)" "$*" >&2; exit 1; }
 
+source "$(dirname "${BASH_SOURCE[0]}")/patches.sh"
+
 build_id() { cat "$ROOTFS/.nukeos-build-id" 2>/dev/null || echo none; }
 
 ckpt_file() { echo "$NUKE_CKPT/$1.done"; }

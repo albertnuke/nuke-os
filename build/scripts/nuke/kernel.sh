@@ -46,10 +46,7 @@ b_build() {
   tar -xf "$(src linux-$KVER_BASE.tar.xz)" -C "$tree" --no-same-owner
   cd "$tree/linux-$KVER_BASE"
   "${KMAKE[@]}" mrproper
-  local p
-  for p in "$NUKE_ROOT"/kernel/patches/*.patch; do
-    echo "applying ${p##*/}"; patch -Np1 -i "$p"
-  done
+  apply_patch_dir "$NUKE_ROOT/kernel/patches" 2
   cp "$NUKE_ROOT/kernel/config/base/$KBASE_CONFIG" .config
   ARCH=x86_64 ./scripts/kconfig/merge_config.sh -m .config "$NUKE_ROOT/kernel/config/nukeos.fragment"
   "${KMAKE[@]}" olddefconfig

@@ -72,10 +72,7 @@ b_nftables() {
 b_sudo() {
   unpack sudo-1.9.17p2.tar.gz
   # CVE-2026-35535 fix from upstream (packages/patches/sudo-1.9.17p2/README.md).
-  local p
-  for p in "$NUKE_ROOT"/packages/patches/sudo-1.9.17p2/*.patch; do
-    echo "applying ${p##*/}"; patch -Np1 -i "$p"
-  done
+  apply_patch_dir "$NUKE_ROOT/packages/patches/sudo-1.9.17p2" 1
   sed -e 's/\([->.a-zA-Z_]*\)->length/ASN1_STRING_length(\1)/' -i lib/iolog/hostcheck.c
   ./configure --prefix=/usr --libexecdir=/usr/lib --with-secure-path --with-env-editor \
     --docdir=/usr/share/doc/sudo-1.9.17p2 --with-passprompt="[sudo] password for %p: "

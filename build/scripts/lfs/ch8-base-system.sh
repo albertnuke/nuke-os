@@ -39,10 +39,7 @@ b_glibc() {
   patch -Np1 -i "$(src glibc-2.44-upstream_fixes-1.patch)"
   # Security fixes from upstream's release/2.44/master branch, in branch order
   # (packages/patches/glibc-2.44/README.md).
-  local p
-  for p in "$NUKE_ROOT"/packages/patches/glibc-2.44/*.patch; do
-    echo "applying ${p##*/}"; patch -Np1 -i "$p"
-  done
+  apply_patch_dir "$NUKE_ROOT/packages/patches/glibc-2.44" 10
   mkdir -v build && cd build
   echo "rootsbindir=/usr/sbin" > configparms
   ../configure --prefix=/usr --disable-werror --disable-nscd libc_cv_slibdir=/usr/lib \
@@ -594,10 +591,7 @@ b_python() {
   patch -Np1 -i "$(src Python-3.14.7-openssl_4-1.patch)"
   # Security fixes backported upstream to the 3.14 branch
   # (packages/patches/Python-3.14.7/README.md).
-  local p
-  for p in "$NUKE_ROOT"/packages/patches/Python-3.14.7/*.patch; do
-    echo "applying ${p##*/}"; patch -Np1 -i "$p"
-  done
+  apply_patch_dir "$NUKE_ROOT/packages/patches/Python-3.14.7" 12
   # No --enable-optimizations (PGO) while building under Rosetta: its profiling
   # run would take ~1 h emulated. Performance-only deviation (NUKE-011).
   local pgo=""; [[ ${NUKE_PYTHON_PGO:-0} == 1 ]] && pgo=--enable-optimizations
