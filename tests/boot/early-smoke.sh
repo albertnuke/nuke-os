@@ -10,7 +10,7 @@
 # Output: build/output/smoke/{vmlinuz,initrd.img,smoke.iso}; boot it with
 # tests/boot/early-smoke-qemu.py on the host.
 set -euo pipefail
-LFS=/mnt/lfs KVER=6.18.65-nukeos OUT=/nukeos/build/output/smoke
+LFS=/mnt/lfs KVER=6.18.66-nukeos OUT=/nukeos/build/output/smoke
 STAGE=$LFS/work/kernel-stage W=/var/lib/nukeos/smoke
 [[ -f $STAGE/boot/vmlinuz-$KVER ]] || { echo "kernel stage missing"; exit 1; }
 for p in squashfs-tools xorriso; do dpkg -s $p >/dev/null 2>&1 || apt-get install -y -qq $p >/dev/null; done

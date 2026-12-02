@@ -6,7 +6,7 @@
 #   GRUB 2.14  : hybrid image — BIOS (El Torito + MBR), UEFI x86_64 and IA32
 source "$(dirname "$0")/../lib/common.sh"
 [[ -f /.nukeos-chroot ]] || die "must run inside the chroot"
-KVER=6.18.65-nukeos
+KVER=6.18.66-nukeos
 VERSION="$NUKE_VERSION"           # from the project VERSION file
 LABEL=NUKEOS_01
 ISO=$NUKE_BUILD/output/NukeOS-x86_64.iso

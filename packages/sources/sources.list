@@ -98,7 +98,7 @@ https://www.linuxfromscratch.org/patches/lfs/13.1/kbd-2.10.0-backspace-1.patch  
 https://www.linuxfromscratch.org/patches/lfs/13.1/Python-3.14.7-openssl_4-1.patch  md5:597d7737df1b4ea4e184c193da523050  lfs
 https://www.linuxfromscratch.org/patches/lfs/13.1/tar-1.35-acl_fix-1.patch  md5:dbab49e317105539611866dac5dd54f6  lfs
 
-https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.65.tar.xz  sha256:c92606f956f09dc50b5a0e2af9e86763fce27ada1647de97f8d1ac8cfc95801d  kernel
+https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.66.tar.xz  sha256:ec20b4abccab56c0656ae93aa869d650b3436edb6a88cf557b66fb44911811a9  kernel
 
 https://github.com/linux-pam/linux-pam/releases/download/v1.7.2/Linux-PAM-1.7.2.tar.xz  md5:934c26eca3fada956356a30489e86291  extra
 https://www.sudo.ws/dist/sudo-1.9.17p2.tar.gz  md5:dcbf46f739ae06b076e1a11cbb271a10  extra

@@ -13,3 +13,6 @@ SHA-256 (identical to the checksums in Arch's PKGBUILD):
 `a5497e9e0a47a581cf7d259419b1ede98096512d2e671222caf59a06816c9167` (0001),
 `44caa7c6a79055539f16ab118bece58934cdf93557643a50017634366c864b91` (0002).
 License: GPL-2.0-only, like the kernel.
+
+NUKE-010 (2026-12-02): both patches still apply to linux-6.18.66 in order
+(`git apply --check` and `patch -Np1 --dry-run`, offsets only, no fuzz).

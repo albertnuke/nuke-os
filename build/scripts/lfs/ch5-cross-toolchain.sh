@@ -41,7 +41,7 @@ b_gcc_pass1() {
 }
 
 b_linux_headers() {
-  unpack linux-6.18.65.tar.xz
+  unpack linux-6.18.66.tar.xz
   make ARCH=x86_64 mrproper            # ARCH is explicit: the build host is aarch64
   make ARCH=x86_64 headers
   find usr/include -type f ! -name '*.h' -delete

@@ -114,7 +114,7 @@ def main():
            '## Environment', '',
            '- Host: Apple Silicon Mac (arm64), macOS; build VM: Lima (Virtualization.framework), Debian 13 aarch64',
            '- Target: x86_64; chapter 5-6 cross-compiled natively on aarch64, chapter 7+ in an x86_64 chroot run by Rosetta 2 for Linux',
-           '- Foundation: Linux From Scratch 13.1 (systemd) + BLFS 13.1; kernel Linux 6.18.65 LTS', '',
+           '- Foundation: Linux From Scratch 13.1 (systemd) + BLFS 13.1; kernel Linux 6.18.66 LTS', '',
            '## Steps', '', f'- compiled steps: {len(done)} of {len(st)}',
            f'- total recorded build time: {total // 3600}h {total % 3600 // 60}m', '',
            '| step | seconds |', '|---|---:|']
