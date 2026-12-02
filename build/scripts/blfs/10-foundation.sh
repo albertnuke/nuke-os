@@ -99,6 +99,11 @@ b_fontconfig() {
 b_glib2() {
   unpack glib-2.88.3.tar.xz
   patch -Np1 -i "$(src glib-skip_warnings-1.patch)"
+  # CVE-2026-58016 fix from upstream (packages/patches/glib-2.88.3/README.md).
+  local p
+  for p in "$NUKE_ROOT"/packages/patches/glib-2.88.3/*.patch; do
+    echo "applying ${p##*/}"; patch -Np1 -i "$p"
+  done
   # Deviation: no GObject introspection yet (nothing in 0.2's LXQt stack needs
   # it) and no man pages (rst2man is not in the base system).
   meson_build -D introspection=disabled -D glib_debug=disabled -D man-pages=disabled \
