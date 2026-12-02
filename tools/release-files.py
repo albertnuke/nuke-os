@@ -69,7 +69,7 @@ def main():
     for l in open(os.path.join(ROOT, 'packages', 'sources', 'sources.list')):
         if not l.startswith('http'):
             continue
-        url, spec, group = l.split()
+        url, spec, group = l.split()[:3]
         fname = os.path.basename(url)
         name, ver = parse_name(fname)
         c = {'type': 'library' if name.startswith('lib') else 'application', 'name': name, 'version': ver,

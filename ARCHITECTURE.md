@@ -114,12 +114,13 @@ becomes invalid automatically, so a stage can never be skipped against a tree
 that does not contain its output. A failed step stops the build and prints the
 log tail. `make status` reports progress from the checkpoints.
 
-**Sources.** `sources.list` pins every tarball with the MD5 published in the
-LFS/BLFS 13.1 books, or the SHA-256 published upstream (kernel). Four extra
-packages have no upstream checksum. Every file's SHA-256 is pinned in the
-committed `packages/manifests/sources.sha256`, and every verification compares
-against that pin as well; `download.sh` fails when a pin is missing and never
-creates one (no trust-on-first-use).
+**Sources.** `sources.list` records each file's upstream integrity data: the
+MD5 published in the LFS/BLFS 13.1 books, a SHA-256 published upstream, `gpg:`
+(the upstream detached signature, checked with the signing key pinned by
+fingerprint in `packages/keys/`), or `tofu` where there is none. Every file's
+SHA-256 is also pinned in the committed `packages/manifests/sources.sha256`,
+and every verification compares against that pin, the only check for `tofu`
+entries; `download.sh` fails when a pin is missing and never creates one.
 
 **Package file manifests.** For every chroot step, all files whose inode
 changed during the step (ctime scan) are written to

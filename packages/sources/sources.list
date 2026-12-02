@@ -1,7 +1,10 @@
-# Nuke OS source manifest.  Format: URL  HASH  [GROUP]
+# Nuke OS source manifest.  Format: URL  HASH  [GROUP]  [SIG_URL]
 # HASH is md5:<hex> (from the LFS/BLFS 13.1 books), sha256:<hex> (upstream-published),
-# or tofu (no upstream checksum in this list; the file is verified only against its committed
-# SHA-256 pin in packages/manifests/sources.sha256, which must already exist; download fails otherwise).
+# gpg:<40-hex primary key fingerprint> (upstream detached signature, downloaded from SIG_URL,
+# default URL.sig, and checked with the public key packages/keys/<FPR>.asc), or tofu (no upstream
+# checksum or signature: the file is verified only against its SHA-256 pin). SIG_URL is allowed
+# only for gpg: entries. Every file, gpg: ones included, must also match its committed SHA-256 pin
+# in packages/manifests/sources.sha256, which must already exist; download fails otherwise.
 # Groups: lfs = LFS 13.1 systemd book, kernel = Linux LTS, extra = BLFS/upstream additions to the
 # 0.1 base, blfs = BLFS 13.1 packages of the desktop stage (0.2+).
 
@@ -100,14 +103,14 @@ https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.65.tar.xz  sha256:c92606
 https://github.com/linux-pam/linux-pam/releases/download/v1.7.2/Linux-PAM-1.7.2.tar.xz  md5:934c26eca3fada956356a30489e86291  extra
 https://www.sudo.ws/dist/sudo-1.9.17p2.tar.gz  md5:dcbf46f739ae06b076e1a11cbb271a10  extra
 https://netfilter.org/projects/libmnl/files/libmnl-1.0.5.tar.bz2  md5:0bbb70573119ec5d49435114583e7a49  extra
-https://www.netfilter.org/projects/libnftnl/files/libnftnl-1.3.2.tar.xz  tofu  extra
-https://www.netfilter.org/projects/nftables/files/nftables-1.1.7.tar.xz  tofu  extra
+https://www.netfilter.org/projects/libnftnl/files/libnftnl-1.3.2.tar.xz  sha256:c97abc3409f8fa396b4462b2bb7f147a3a47a4ddc97cfa0b2f18890c9cfde8b0  extra
+https://www.netfilter.org/projects/nftables/files/nftables-1.1.7.tar.xz  sha256:a6fbf060d8d4fff001517a2b94f356bb4366bfbf0ba366366f9d27cc38caa58f  extra
 https://ftpmirror.gnu.org/cpio/cpio-2.15.tar.bz2  md5:3394d444ca1905ea56c94b628b706a0b  extra
 https://files.libburnia-project.org/releases/libburn-1.5.8.tar.gz  md5:4c8c786e88eb3e9f7c1d0ddc4d4a39e7  extra
 https://files.libburnia-project.org/releases/libisofs-1.5.8.pl02.tar.gz  md5:48150014510f8e65de66cb687ff63957  extra
 https://files.libburnia-project.org/releases/libisoburn-1.5.8.pl02.tar.gz  md5:008b9adc9ab3545e167495220b453413  extra
-https://github.com/plougher/squashfs-tools/releases/download/4.7.5/squashfs-tools-4.7.5.tar.gz  tofu  extra
-https://ftpmirror.gnu.org/mtools/mtools-4.0.50.tar.gz  tofu  extra
+https://github.com/plougher/squashfs-tools/releases/download/4.7.5/squashfs-tools-4.7.5.tar.gz  sha256:547b7b7f4d2e44bf91b6fc554664850c69563701deab9fd9cd7e21f694c88ea6  extra
+https://ftpmirror.gnu.org/mtools/mtools-4.0.50.tar.gz  gpg:51A23D9D7C4DF41AA48FA893E99CF5537790B839  extra  https://ftp.gnu.org/gnu/mtools/mtools-4.0.50.tar.gz.sig
 https://www.nano-editor.org/dist/v9/nano-9.2.tar.xz  md5:9bb0f37945afa964d16bffd9e4da3106  extra
 https://ftpmirror.gnu.org/which/which-2.25.tar.gz  md5:60140cb2637634e4f4e68c2e98c6a07b  extra
 https://github.com/dosfstools/dosfstools/releases/download/v4.2/dosfstools-4.2.tar.gz  md5:49c8e457327dc61efab5b115a27b087a  extra
@@ -286,7 +289,7 @@ https://www.freedesktop.org/software/desktop-file-utils/releases/desktop-file-ut
 
 # --- Milestone 0.2, desktop stage batch 90 (audio): BLFS 13.1 package pages.
 https://www.alsa-project.org/files/pub/lib/alsa-lib-1.2.16.1.tar.bz2  md5:c14c9f94f78f76924c13668954997a33  blfs
-https://www.alsa-project.org/files/pub/lib/alsa-ucm-conf-1.2.16.1.tar.bz2  tofu  blfs
+https://www.alsa-project.org/files/pub/lib/alsa-ucm-conf-1.2.16.1.tar.bz2  gpg:F04DF50737AC1A884C4B3D718380596DA6E59C91  blfs
 https://www.alsa-project.org/files/pub/utils/alsa-utils-1.2.16.tar.bz2  md5:570a1627d47b70ad683ef9f2429ddfca  blfs
 https://www.lua.org/ftp/lua-5.4.8.tar.gz  md5:81cf5265b8634967d8a7480d238168ce  blfs
 https://www.linuxfromscratch.org/patches/blfs/13.1/lua-5.4.8-shared_library-1.patch  tofu  blfs
@@ -333,7 +336,7 @@ https://github.com/fastfetch-cli/fastfetch/archive/2.71.0/fastfetch-2.71.0.tar.g
 # Open Firmware (laptop audio DSPs, BLFS "About Firmware"), VA-API video drivers,
 # tablets, PCI/USB tools.
 https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files/archive/microcode-20261110/intel-microcode-20261110.tar.gz  tofu  blfs
-https://github.com/thesofproject/sof-bin/releases/download/v2026.09.2/sof-bin-2026.09.2.tar.gz  tofu  blfs
+https://github.com/thesofproject/sof-bin/releases/download/v2026.09.2/sof-bin-2026.09.2.tar.gz  sha256:5f7bc30b2b5c1e6b0da55a33fc44e2b7f56ae9b06952edcde614f51ef6b943e1  blfs
 https://github.com/intel/libva/archive/2.24.1/libva-2.24.1.tar.gz  md5:6de86c7c9d47963108c52a51af9ac191  blfs
 https://github.com/lfs-book/gmmlib/archive/v22.10.0/gmmlib-22.10.0.tar.gz  md5:f94f6903e7df944c7a064f85b1b4a99b  blfs
 https://github.com/lfs-book/intel-media-driver/archive/v26.2.4/intel-media-driver-26.2.4.tar.gz  md5:507c81a204cbb38da19ac915ec16a618  blfs
@@ -345,14 +348,14 @@ https://kernel.org/pub/linux/utils/usb/usbutils/usbutils-019.tar.xz  md5:67a8eb4
 # --- Milestone 0.2, lock screen (not in BLFS 13.1). Release signatures verified
 # 2026-11-28 before pinning: Simon Ser, key 34FF9526CFEF0E97A340E2E40FDE7BE0E88F5E48
 # (same key on github.com/emersion.gpg and keys.openpgp.org).
-https://github.com/swaywm/swaylock/releases/download/v1.8.6/swaylock-1.8.6.tar.gz  tofu  blfs
-https://github.com/swaywm/swayidle/releases/download/v1.9.1/swayidle-1.9.1.tar.gz  tofu  blfs
+https://github.com/swaywm/swaylock/releases/download/v1.8.6/swaylock-1.8.6.tar.gz  sha256:a15154348fef852fdb224112d137c393c826478b777f63479beb15e8d3812eaf  blfs
+https://github.com/swaywm/swayidle/releases/download/v1.9.1/swayidle-1.9.1.tar.gz  sha256:6e1655ecba30db14de3df1652ef9dd1db72784946fa65cb222404a87ac825d57  blfs
 
 # --- Milestone 0.2, desktop look (not in BLFS 13.1): Qt theme engine, UI and
 # monospace fonts, icon theme.
 # Kvantum: signature verified 2026-11-28, Pedram Pourang, key
 # 19DFDF3A579BD509DBB572D8BE793007AD22DF7E (github.com/tsujan.gpg, keys.openpgp.org).
-https://github.com/tsujan/Kvantum/releases/download/V1.1.9/Kvantum-1.1.9.tar.xz  tofu  blfs
+https://github.com/tsujan/Kvantum/releases/download/V1.1.9/Kvantum-1.1.9.tar.xz  sha256:a9ca7d108b73e932227c10e435dc6c46b53306d752a8720f91813039770513df  blfs
 https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip  tofu  blfs
 https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip  tofu  blfs
 https://github.com/PapirusDevelopmentTeam/papirus-icon-theme/archive/20260801/papirus-icon-theme-20260801.tar.gz  tofu  blfs
@@ -376,9 +379,9 @@ https://github.com/tuxera/ntfs-3g/archive/2026.7.7/ntfs-3g-2026.7.7.tar.gz  md5:
 #   kpmcore: Heiko Becker, key D81C0CB38EB725EF6691C385BB463350D6EF31EF (KDE
 #     release keyring, invent.kde.org/sysadmin/release-keyring).
 https://codeberg.org/Calamares/calamares/releases/download/v3.4.3/calamares-3.4.3.tar.gz  sha256:144cbbf6bdcebfb21685950db4f0777218519df095f62f4aa392f28348110d18  blfs
-https://download.kde.org/stable/release-service/26.08.3/src/kpmcore-26.08.3.tar.xz  tofu  blfs
-https://github.com/jbeder/yaml-cpp/releases/download/yaml-cpp-0.9.0/yaml-cpp-yaml-cpp-0.9.0.tar.gz  tofu  blfs
-https://deb.debian.org/debian/pool/main/o/os-prober/os-prober_1.85.tar.xz  tofu  blfs
+https://download.kde.org/stable/release-service/26.08.3/src/kpmcore-26.08.3.tar.xz  sha256:de84307a2233e761a9d37ac1ab411363613312a5abc2ce348b366ae081da644b  blfs
+https://github.com/jbeder/yaml-cpp/releases/download/yaml-cpp-0.9.0/yaml-cpp-yaml-cpp-0.9.0.tar.gz  sha256:298593d9c440fd9034b8b193d96318b76d49bc97c6ceadb7b0836edf0b6d7539  blfs
+https://deb.debian.org/debian/pool/main/o/os-prober/os-prober_1.85.tar.xz  sha256:f06094db841a214f975e79d66e2a79ea8c2b39b0f762e9d384b2feffd4ae7447  blfs
 # Laptop brightness keys without setuid helpers (uses logind).
 https://github.com/Hummer12007/brightnessctl/archive/0.5.1/brightnessctl-0.5.1.tar.gz  tofu  blfs
 
@@ -412,7 +415,7 @@ https://github.com/lxqt/xdg-desktop-portal-lxqt/releases/download/1.4.0/xdg-desk
 # Not in BLFS 13.1: Flatpak (sha256 published with the release) and OSTree.
 https://files.pythonhosted.org/packages/source/p/pyparsing/pyparsing-3.3.2.tar.gz  md5:ca3bea68cd1a84584b68cd7bed679464  blfs
 https://github.com/flatpak/flatpak/releases/download/1.18.6/flatpak-1.18.6.tar.xz  sha256:a822afacfc3a36196dbf7fa567f8d366114779564146903fceef0805b5147a14  blfs
-https://github.com/ostreedev/ostree/releases/download/v2026.7/libostree-2026.7.tar.xz  tofu  blfs
+https://github.com/ostreedev/ostree/releases/download/v2026.7/libostree-2026.7.tar.xz  sha256:43e0295e869927edfd41e7cb9cdf5ca8f8515a6f1460af4b381f1f701168494c  blfs
 # Flathub's repository description (its URL and signing key), shipped in the
 # image so that adding Flathub needs no extra download.
 https://dl.flathub.org/repo/flathub.flatpakrepo  tofu  blfs
@@ -437,9 +440,9 @@ https://github.com/linux-nvme/libnvme/archive/v1.16.2/libnvme-1.16.2.tar.gz  md5
 # --- Milestone 0.2, display configuration (not in BLFS 13.1). Release
 # signatures verified 2026-11-29 before pinning: Simon Ser, key
 # 34FF9526CFEF0E97A340E2E40FDE7BE0E88F5E48 (as for swaylock above).
-https://codeberg.org/emersion/libscfg/releases/download/v0.2.0/libscfg-0.2.0.tar.gz  tofu  blfs
-https://gitlab.freedesktop.org/-/project/24427/uploads/f8962ddf6214513fcb3da76c05ce2ef9/wlr-randr-0.5.0.tar.gz  tofu  blfs
-https://gitlab.freedesktop.org/-/project/24496/uploads/9894f79951b3c31fa2509b99900b7604/kanshi-1.9.0.tar.gz  tofu  blfs
+https://codeberg.org/emersion/libscfg/releases/download/v0.2.0/libscfg-0.2.0.tar.gz  gpg:34FF9526CFEF0E97A340E2E40FDE7BE0E88F5E48  blfs
+https://gitlab.freedesktop.org/-/project/24427/uploads/f8962ddf6214513fcb3da76c05ce2ef9/wlr-randr-0.5.0.tar.gz  gpg:34FF9526CFEF0E97A340E2E40FDE7BE0E88F5E48  blfs  https://gitlab.freedesktop.org/-/project/24427/uploads/7cafc1158c06562e65fbb72585f94650/wlr-randr-0.5.0.tar.gz.sig
+https://gitlab.freedesktop.org/-/project/24496/uploads/9894f79951b3c31fa2509b99900b7604/kanshi-1.9.0.tar.gz  gpg:34FF9526CFEF0E97A340E2E40FDE7BE0E88F5E48  blfs  https://gitlab.freedesktop.org/-/project/24496/uploads/ee09d7e63ec2f9f1cb2f519a86b476f1/kanshi-1.9.0.tar.gz.sig
 
 # --- Milestone 0.2, nmtui (NetworkManager's text UI, opened by nm-tray's
 # "Edit connections"): BLFS 13.1. newt's book URL (releases.pagure.org) is

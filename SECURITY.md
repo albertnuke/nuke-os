@@ -95,10 +95,13 @@ Machine-id is regenerated on every live boot. See [docs/PRIVACY.md](docs/PRIVACY
 
 ## 7. Supply chain
 
-- Every source tarball is verified against the checksum published by LFS/BLFS
-  13.1 (MD5) or upstream (SHA-256), then pinned by SHA-256
-  (`packages/manifests/sources.sha256`). Four sources without an upstream
-  checksum are pinned trust-on-first-use (KNOWN_ISSUES NUKE-009).
+- Every source file is checked against its upstream integrity data in
+  `packages/sources/sources.list`: the MD5 from the LFS/BLFS 13.1 books, a
+  SHA-256 published upstream, or the upstream detached signature (`gpg:`,
+  signing key pinned by fingerprint in `packages/keys/`), and against its
+  SHA-256 pin in the committed `packages/manifests/sources.sha256`. `tofu`
+  entries have no upstream integrity data and are verified only against the
+  pin. A missing pin fails the download.
 - `build/output/SBOM.json` (CycloneDX) lists every source package with its
   version, URL, SHA-256 and declared license.
 - Signing keys: no production signing key exists yet. Private keys must never
