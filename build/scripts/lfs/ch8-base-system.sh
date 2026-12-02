@@ -37,6 +37,12 @@ b_glibc() {
   unpack glibc-2.44.tar.xz
   patch -Np1 -i "$(src glibc-fhs-1.patch)"
   patch -Np1 -i "$(src glibc-2.44-upstream_fixes-1.patch)"
+  # Security fixes from upstream's release/2.44/master branch, in branch order
+  # (packages/patches/glibc-2.44/README.md).
+  local p
+  for p in "$NUKE_ROOT"/packages/patches/glibc-2.44/*.patch; do
+    echo "applying ${p##*/}"; patch -Np1 -i "$p"
+  done
   mkdir -v build && cd build
   echo "rootsbindir=/usr/sbin" > configparms
   ../configure --prefix=/usr --disable-werror --disable-nscd libc_cv_slibdir=/usr/lib \
