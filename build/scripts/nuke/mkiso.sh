@@ -5,6 +5,7 @@
 #   microcode.img : early CPU microcode (nuke-mkmicrocode), loaded before it
 #   GRUB 2.14  : hybrid image — BIOS (El Torito + MBR), UEFI x86_64 and IA32
 source "$(dirname "$0")/../lib/common.sh"
+source "$(dirname "$0")/../lib/iso-size.sh"
 [[ -f /.nukeos-chroot ]] || die "must run inside the chroot"
 KVER=6.18.66-nukeos
 VERSION="$NUKE_VERSION"           # from the project VERSION file
@@ -59,6 +60,18 @@ b_iso() {
   # and its fonts are in /boot/grub/themes/nuke.)
   grub-mkrescue --compress=xz --fonts= --themes= --locales= -o "$ISO" "$STAGE" -- -volid "$LABEL" \
     -publisher "Nuke OS project" -application_id "Nuke OS $VERSION live medium"
+  if ! iso_size_gate "$ISO"; then
+    local rejection="ISO size gate failed for $ISO"
+    if [[ -f $ISO ]]; then
+      if mv -fT "$ISO" "$ISO.OVERSIZE"; then
+        rejection="ISO size gate failed. Rejected image moved to $ISO.OVERSIZE"
+      else
+        rejection="ISO size gate failed. Could not move rejected image to $ISO.OVERSIZE"
+      fi
+    fi
+    rm -f "$(dirname "$ISO")/SHA256SUMS" || die "$rejection. Could not remove stale SHA256SUMS"
+    die "$rejection"
+  fi
   ( cd "$(dirname "$ISO")" && sha256sum "$(basename "$ISO")" > SHA256SUMS )
   xorriso -indev "$ISO" -report_el_torito plain 2>&1 | tee "$NUKE_BUILD/output/iso-boot-report.txt"
   ls -l "$ISO"
