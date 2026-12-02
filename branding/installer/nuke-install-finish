@@ -35,4 +35,16 @@ fi
 
 # The installer is not needed on the installed system.
 rm -f /usr/share/applications/nuke-installer.desktop /etc/xdg/autostart/nuke-installer-autostart.desktop
+
+# Live-session setup must never run on the installed system, even if it is
+# booted with 'nuke.live': it would create a passwordless sudo account
+# (live-setup.sh). The installer copies the read-only image, so these files
+# should not exist here; removing them is a backstop (SENTINEL NUKE-008).
+# Disable and mask the unit and the autologin generator with plain links
+# (what systemctl disable/mask do), so this works inside the installer chroot.
+rm -f /etc/sudoers.d/90-nukeos-live /etc/sddm.conf.d/20-nukeos-live.conf
+rm -f /etc/systemd/system/*.wants/nuke-live-setup.service
+install -d /etc/systemd/system /etc/systemd/system-generators
+ln -sfn /dev/null /etc/systemd/system/nuke-live-setup.service
+ln -sfn /dev/null /etc/systemd/system-generators/nukeos-live-generator
 echo "nuke-install-finish: kernel $kver, initramfs and microcode written"
