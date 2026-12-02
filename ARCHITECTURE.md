@@ -138,6 +138,7 @@ deviations:
 |---|---|
 | Linux **6.18.66 LTS** instead of the book's 7.1.8 | the spec requires an LTS kernel |
 | OpenSSL **4.0.4** instead of the book's 4.0.1 | security fixes (NUKE-007/NUKE-010); same 4.0 series |
+| curl **8.23.0** instead of BLFS 13.1's 8.21.0 | security fixes (NUKE-007/NUKE-010) |
 | glibc `--enable-kernel=5.4` (book: 5.10) | keeps glibc's faccessat2 fallback, required under Rosetta (NUKE-001); no effect on real kernels |
 | GMP `--enable-fat`, libffi `--with-gcc-arch=x86-64` | the image must run on any x86-64 CPU, not just the build CPU |
 | Linux-PAM built after Meson; shadow rebuilt with PAM; systemd built with `-D pam=enabled` | PAM from the start (BLFS 13.1 instructions), no later rebuild |

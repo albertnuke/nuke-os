@@ -127,7 +127,7 @@ https://github.com/p11-glue/p11-kit/releases/download/0.26.5/p11-kit-0.26.5.tar.
 https://github.com/lfs-book/make-ca/archive/v1.16.1/make-ca-1.16.1.tar.gz  md5:bf9cea2d24fc5344d4951b49f275c595  blfs
 https://github.com/unicode-org/icu/releases/download/release-78.3/icu4c-78.3-sources.tgz  md5:a7b736b570ef0e180c96a31715a00c78  blfs
 https://download.gnome.org/sources/libxml2/2.15/libxml2-2.15.3.tar.xz  md5:b7b0123654f86ebf630a5cbedaafdece  blfs
-https://curl.se/download/curl-8.21.0.tar.xz  md5:230131079987135cbe1eadb77a04af57  blfs
+https://curl.se/download/curl-8.23.0.tar.xz  sha256:8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5  blfs
 https://downloads.sourceforge.net/libpng/libpng-1.6.58.tar.xz  md5:c6c372a9d7754c66e0b77a8d34987a3b  blfs
 https://downloads.sourceforge.net/sourceforge/libpng-apng/libpng-1.6.58-apng.patch.gz  tofu  blfs
 https://downloads.sourceforge.net/freetype/freetype-2.14.3.tar.xz  md5:5e78e6fdce5a61d3075e4c25e9852f84  blfs

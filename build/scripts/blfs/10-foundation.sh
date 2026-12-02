@@ -61,7 +61,7 @@ b_libxml2() {
 }
 
 b_curl() {
-  unpack curl-8.21.0.tar.xz
+  unpack curl-8.23.0.tar.xz
   # Deviation: --without-libpsl until libpsl is packaged (cookie domain checks
   # fall back to curl's built-in rules).
   ./configure --prefix=/usr --disable-static --with-openssl --without-libpsl \
