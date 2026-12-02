@@ -116,10 +116,10 @@ log tail. `make status` reports progress from the checkpoints.
 
 **Sources.** `sources.list` pins every tarball with the MD5 published in the
 LFS/BLFS 13.1 books, or the SHA-256 published upstream (kernel). Four extra
-packages have no upstream checksum; those are pinned trust-on-first-use. After
-the first download, every file's SHA-256 is pinned in
-`packages/manifests/sources.sha256`, and later verifications compare against
-that pin as well.
+packages have no upstream checksum. Every file's SHA-256 is pinned in the
+committed `packages/manifests/sources.sha256`, and every verification compares
+against that pin as well; `download.sh` fails when a pin is missing and never
+creates one (no trust-on-first-use).
 
 **Package file manifests.** For every chroot step, all files whose inode
 changed during the step (ctime scan) are written to

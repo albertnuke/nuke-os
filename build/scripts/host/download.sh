@@ -3,12 +3,16 @@
 # into build/cache/sources and verify it. Runs on the build VM (any user).
 #   download.sh            fetch missing files, verify all
 #   download.sh --verify   verify only (no network)
+# Every file must match its committed SHA-256 pin in packages/manifests/sources.sha256
+# as well as any md5:/sha256: hash given in sources.list. tofu means no upstream checksum
+# in the list: the file is verified only against its pin. Pins must already exist; a
+# missing pin fails both modes, and this script never creates or rewrites pins.
 source "$(dirname "$0")/../lib/common.sh"
 
 LIST=$NUKE_ROOT/packages/sources/sources.list
 PIN=$NUKE_MANIFESTS/sources.sha256
-mkdir -p "$NUKE_SOURCES" "$NUKE_MANIFESTS"
-touch "$PIN"
+mkdir -p "$NUKE_SOURCES"
+[[ -f $PIN ]] || die "missing $PIN"
 verify_only=0; [[ ${1:-} == --verify ]] && verify_only=1
 
 # Official LFS package mirror: every LFS 13.1 tarball and patch, used when the
@@ -59,11 +63,12 @@ while read -r url hash _; do
   esac
   pinned=$(awk -v f="$f" '$2==f {print $1}' "$PIN")
   if [[ -z $pinned ]]; then
-    echo "$sha  $f" >> "$PIN"
+    warn "NO SHA256 PIN for $f (add it to packages/manifests/sources.sha256 from upstream release data; pins are never created automatically)"; bad=1
+  elif [[ $pinned == *$'\n'* ]]; then
+    warn "MULTIPLE SHA256 PINS for $f in packages/manifests/sources.sha256 (keep exactly one)"; bad=1
   elif [[ $pinned != "$sha" ]]; then
     warn "SHA256 differs from pinned value: $f"; bad=1
   fi
 done < "$LIST"
-LC_ALL=C sort -k2 -u -o "$PIN" "$PIN"
-(( bad == 0 )) || die "source verification failed — corrupted files must be deleted and re-downloaded"
+(( bad == 0 )) || die "source verification failed (see warnings above): delete corrupted files and re-download; add missing pins from upstream data"
 log "all $n sources verified (sha256 pins: packages/manifests/sources.sha256)"

@@ -1,6 +1,7 @@
 # Nuke OS source manifest.  Format: URL  HASH  [GROUP]
 # HASH is md5:<hex> (from the LFS/BLFS 13.1 books), sha256:<hex> (upstream-published),
-# or tofu (no upstream checksum; sha256 pinned in packages/manifests/sources.sha256 on first fetch).
+# or tofu (no upstream checksum in this list; the file is verified only against its committed
+# SHA-256 pin in packages/manifests/sources.sha256, which must already exist; download fails otherwise).
 # Groups: lfs = LFS 13.1 systemd book, kernel = Linux LTS, extra = BLFS/upstream additions to the
 # 0.1 base, blfs = BLFS 13.1 packages of the desktop stage (0.2+).
 
