@@ -1,11 +1,22 @@
-
-/* Nuke OS: notification cards (appended; later rules win). */
+/* Nuke OS "Ion": notification cards (appended; later rules win). Graphite
+ * glass with a thin light border and the large radius used by the dock and
+ * launcher; the application name in Halo. Original work, MIT. */
 Notification {
-    color: #E6EDF7;
-    background: rgba(11, 17, 29, 96%);
-    border: 1px solid #22304A;
-    border-radius: 12px;
-    margin: 2px;
+    color: #E8ECF4;
+    background: rgba(28, 31, 38, 94%);
+    border: 1px solid rgba(255, 255, 255, 24);
+    border-radius: 16px;
+    margin: 4px;
 }
-#appLabel { color: #22D3EE; font-weight: bold; }
-#closeButton:hover { border: none; border-radius: 6px; background: rgba(148, 163, 184, 40); }
+#appLabel { color: #9FE6FF; font-weight: 600; }
+#summaryLabel { font-weight: 600; }
+#bodyLabel { color: #C9CFDA; }
+#closeButton:hover { border: none; border-radius: 8px; background: rgba(229, 72, 77, 160); }
+Notification QPushButton {
+    background: #252A33;
+    color: #E8ECF4;
+    border: 1px solid #343A46;
+    border-radius: 8px;
+    padding: 5px 12px;
+}
+Notification QPushButton:hover { background: #1F6BFF; border-color: #1F6BFF; }
