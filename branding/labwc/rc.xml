@@ -21,7 +21,8 @@
 <labwc_config>
   <core>
     <decoration>server</decoration>
-    <gap>0</gap>
+    <!-- Snapped windows keep a 10 px gap to each other and the screen edges. -->
+    <gap>10</gap>
     <adaptiveSync>no</adaptiveSync>
     <allowTearing>no</allowTearing>
     <autoEnableOutputs>yes</autoEnableOutputs>
@@ -30,8 +31,9 @@
     <primarySelection>yes</primarySelection>
   </core>
 
+  <!-- New windows open centred (they float; cascading stacks them in a corner). -->
   <placement>
-    <policy>cascade</policy>
+    <policy>center</policy>
   </placement>
 
   <!-- Window theme "Nuke" (/usr/share/themes/Nuke/openbox-3/themerc). labwc is
@@ -45,7 +47,7 @@
       <layout>:iconify,max,close</layout>
       <showTitle>yes</showTitle>
     </titlebar>
-    <cornerRadius>8</cornerRadius>
+    <cornerRadius>12</cornerRadius>
     <keepBorder>yes</keepBorder>
     <maximizedDecoration>titlebar</maximizedDecoration>
     <dropShadows>yes</dropShadows>
@@ -54,13 +56,13 @@
       <name>Inter</name>
       <size>10</size>
       <slant>normal</slant>
-      <weight>bold</weight>
+      <weight>normal</weight>
     </font>
     <font place="InActiveWindow">
       <name>Inter</name>
       <size>10</size>
       <slant>normal</slant>
-      <weight>bold</weight>
+      <weight>normal</weight>
     </font>
     <font place="MenuHeader">
       <name>Inter</name>
@@ -363,7 +365,7 @@
   </libinput>
 
   <!-- The welcome window and the installer open in the middle of the screen
-       (other windows cascade from the top left). -->
+       (also the default placement policy; kept explicit for these two). -->
   <windowRules>
     <windowRule identifier="nuke-welcome">
       <action name="AutoPlace" policy="center" />

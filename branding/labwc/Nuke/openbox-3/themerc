@@ -1,46 +1,57 @@
-# Nuke OS window theme "Nuke" for labwc: dark, flat, rounded (corner radius
-# and fonts are set in rc.xml). Original work, MIT.
+# Nuke OS window theme "Nuke" for labwc (palette "Ion", branding/README.md):
+# the title bar is the window's own Graphite surface, so it reads as part of
+# the window; a small centred title; flat minimize/maximize/close glyphs on
+# the right with a soft rounded hover; a thin light border and a large soft
+# shadow so windows float. Corner radius, gap and fonts are set in rc.xml.
+# Original work, MIT.
 border.width: 1
-window.titlebar.padding.width: 8
-window.titlebar.padding.height: 6
+window.titlebar.padding.width: 10
+window.titlebar.padding.height: 9
 window.label.text.justify: center
 
-window.active.border.color: #1F2C44
-window.inactive.border.color: #121A29
-window.active.indicator.toggled-keybind.color: #F59E0B
-window.active.title.bg.color: #0C1322
-window.inactive.title.bg.color: #080D17
-window.active.label.text.color: #E6EDF7
-window.inactive.label.text.color: #64748B
+window.active.border.color: #343A46
+window.inactive.border.color: #262A33
+window.active.indicator.toggled-keybind.color: #F5A524
+window.active.title.bg.color: #1C1F26
+window.inactive.title.bg.color: #17191F
+window.active.label.text.color: #E8ECF4
+window.inactive.label.text.color: #6B7280
 
-window.button.width: 30
-window.button.height: 24
+window.button.width: 34
+window.button.height: 26
 window.button.spacing: 4
-window.button.hover.bg.color: #94A3B830
-window.button.hover.bg.corner-radius: 8
-window.active.button.unpressed.image.color: #CBD5E1
-window.inactive.button.unpressed.image.color: #475569
+window.button.hover.bg.color: #FFFFFF1A
+window.button.hover.bg.corner-radius: 9
+window.active.button.unpressed.image.color: #C9CFDA
+window.inactive.button.unpressed.image.color: #555C69
 window.active.button.hover.image.color: #FFFFFF
+# The close glyph turns Flare Red on hover (the destructive colour).
+window.active.button.close.hover.image.color: #FF6B6F
 
-window.active.shadow.size: 28
-window.inactive.shadow.size: 14
-window.active.shadow.color: #000000A0
-window.inactive.shadow.color: #00000060
+window.active.shadow.size: 40
+window.inactive.shadow.size: 20
+window.active.shadow.color: #00000099
+window.inactive.shadow.color: #00000055
 
 menu.border.width: 1
-menu.border.color: #22304A
-menu.items.bg.color: #0B111D
-menu.items.text.color: #E6EDF7
-menu.items.active.bg.color: #164E63
+menu.border.color: #343A46
+menu.items.bg.color: #1C1F26
+menu.items.text.color: #E8ECF4
+menu.items.active.bg.color: #1F6BFF
 menu.items.active.text.color: #FFFFFF
-menu.items.padding.x: 12
-menu.items.padding.y: 6
-menu.title.bg.color: #080D17
-menu.title.text.color: #22D3EE
-menu.separator.color: #1E293B
+menu.items.padding.x: 14
+menu.items.padding.y: 7
+menu.title.bg.color: #1C1F26
+menu.title.text.color: #9AA3B2
+menu.separator.color: #2C313B
+menu.separator.padding.width: 8
 
-osd.bg.color: #0B111D
-osd.border.color: #22304A
+osd.bg.color: #1C1F26
+osd.border.color: #343A46
 osd.border.width: 1
-osd.label.text.color: #E6EDF7
-osd.window-switcher.style-classic.item.active.border.color: #22D3EE
+osd.label.text.color: #E8ECF4
+osd.window-switcher.style-classic.item.active.bg.color: #1F6BFF40
+osd.window-switcher.style-classic.item.active.border.color: #1F6BFF
+osd.window-switcher.style-classic.padding: 8
+osd.window-switcher.style-classic.item.padding.x: 12
+osd.window-switcher.style-classic.item.padding.y: 6
