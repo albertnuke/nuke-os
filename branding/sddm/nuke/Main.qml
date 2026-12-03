@@ -25,6 +25,9 @@ Rectangle {
     readonly property color hover: "#2C313B"
     readonly property color danger: "#FF8A8E"
     readonly property string uiFont: config.font || "Inter"
+    // The stacked clock follows the screen: about 15 % of its height
+    // (120 px at 800 lines, 162 px at 1080), never smaller than 96 px.
+    readonly property int clockSize: Math.max(96, Math.round(height * 0.15))
     property int sessionIndex: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
     property int userIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
 
@@ -59,32 +62,35 @@ Rectangle {
     // ---- stacked clock: the date small, hours over minutes ------------------
     Column {
         id: clockBox
-        anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: parent.height * 0.07 }
+        anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: parent.height * 0.06 }
         spacing: 0
         Text {
             id: date
             anchors.horizontalCenter: parent.horizontalCenter
+            bottomPadding: Math.round(root.clockSize * 0.08)
             color: root.text
-            opacity: 0.9
-            font { family: root.uiFont; pixelSize: 22; weight: Font.Medium }
+            opacity: 0.88
+            font { family: root.uiFont; pixelSize: Math.max(17, Math.round(root.clockSize * 0.14)); weight: Font.Medium; letterSpacing: 0.3 }
             text: Qt.formatDate(new Date(), "dddd, d MMMM")
         }
+        // Light digits, tightly stacked (the line box is a little smaller
+        // than the font size, as the digits have no descenders).
         Text {
             id: hours
             anchors.horizontalCenter: parent.horizontalCenter
             color: root.text
-            font { family: root.uiFont; pixelSize: 150; weight: Font.Light }
+            font { family: root.uiFont; pixelSize: root.clockSize; weight: Font.Light; letterSpacing: -2 }
             lineHeightMode: Text.FixedHeight
-            lineHeight: 140
+            lineHeight: Math.round(root.clockSize * 0.9)
             text: Qt.formatTime(new Date(), "hh")
         }
         Text {
             id: minutes
             anchors.horizontalCenter: parent.horizontalCenter
             color: root.text
-            font { family: root.uiFont; pixelSize: 150; weight: Font.Light }
+            font { family: root.uiFont; pixelSize: root.clockSize; weight: Font.Light; letterSpacing: -2 }
             lineHeightMode: Text.FixedHeight
-            lineHeight: 140
+            lineHeight: Math.round(root.clockSize * 0.9)
             text: Qt.formatTime(new Date(), "mm")
         }
         Timer {
@@ -102,14 +108,14 @@ Rectangle {
     // The glass card behind the user and password.
     Rectangle {
         anchors { fill: login; margins: -28 }
-        radius: 24
+        radius: 18
         color: root.glass
         border { color: "#24FFFFFF"; width: 1 }
     }
 
     ColumnLayout {
         id: login
-        anchors { horizontalCenter: parent.horizontalCenter; top: clockBox.bottom; topMargin: Math.max(48, parent.height * 0.06) }
+        anchors { horizontalCenter: parent.horizontalCenter; top: clockBox.bottom; topMargin: Math.max(44, parent.height * 0.055) }
         width: 360
         spacing: 14
 
@@ -228,6 +234,7 @@ Rectangle {
         Text {
             id: errorText
             Layout.fillWidth: true
+            visible: text.length > 0          // no empty line at the card's foot
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             color: root.danger
@@ -261,7 +268,7 @@ Rectangle {
         id: sessionButton
         fontFamily: root.uiFont
         anchors { left: parent.left; bottom: parent.bottom; margins: 32 }
-        label: "▣  " + (sessionModel.data(sessionModel.index(root.sessionIndex, 0), Qt.UserRole + 4) || "Session")
+        label: (sessionModel.data(sessionModel.index(root.sessionIndex, 0), Qt.UserRole + 4) || "Session")
         onClicked: sessionMenu.open()
         Popup {
             id: sessionMenu
