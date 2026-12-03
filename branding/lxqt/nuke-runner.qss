@@ -1,0 +1,37 @@
+/* ===========================================================================
+ * Nuke OS "Ion": the run dialog (lxqt-runner, Super+Space / Alt+F2) as a
+ * Spotlight-style search: one large rounded field and a rounded result list
+ * on Graphite. Appended to the runner stylesheet of the theme derived from
+ * LXQt's "dark" (later rules win). Original work, MIT.
+ * Selectors follow the names in lxqt-runner's dialog.ui (panel, commandEd,
+ * commandList); not checked against the 2.4 sources (assumption).
+ * =========================================================================== */
+#panel {
+    background: #1C1F26;
+    border: 1px solid #343A46;
+    border-radius: 18px;
+    padding: 8px;
+}
+#commandEd {
+    background: #252A33 url(nuke-search.svg) no-repeat left center;
+    border: 1px solid #343A46;
+    border-radius: 12px;
+    padding: 10px 12px 10px 38px;
+    font-size: 13pt;
+    color: #E8ECF4;
+    selection-background-color: #1F6BFF;
+    selection-color: #FFFFFF;
+}
+#commandEd:focus { border: 1px solid #1F6BFF; }
+#commandList {
+    background: transparent;
+    border: none;
+    color: #E8ECF4;
+}
+#commandList::item {
+    border: none;
+    border-radius: 10px;
+    padding: 6px 8px;
+}
+#commandList::item:hover { background: #252A33; }
+#commandList::item:selected { background: #1F6BFF; color: #FFFFFF; }
