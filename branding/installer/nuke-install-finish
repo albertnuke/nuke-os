@@ -33,6 +33,8 @@ if [[ -f $kbd ]]; then
   fi
 fi
 
+[[ -x /usr/lib/nukeos/nuke-power-defaults ]] && /usr/lib/nukeos/nuke-power-defaults || true   # no "No battery!" on desktops
+
 # The installer is not needed on the installed system.
 rm -f /usr/share/applications/nuke-installer.desktop /etc/xdg/autostart/nuke-installer-autostart.desktop
 

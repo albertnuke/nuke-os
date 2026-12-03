@@ -1,0 +1,18 @@
+#!/bin/bash
+# nuke-power-defaults: on a machine without a system battery (a desktop, a
+# virtual machine), turn LXQt Power Management's battery watcher off in the
+# system-wide defaults, so the session does not greet the user with
+# "No battery!" at every login. Laptops keep it on (low-battery warnings).
+# Run by live-setup.sh (live session) and nuke-install-finish (installed
+# system). Peripheral batteries (mice, headsets: scope "Device") don't count.
+# Without /sys (e.g. a chroot that has none) nothing changes.
+set -eu
+conf=/etc/xdg/lxqt/lxqt-powermanagement.conf
+[[ -f $conf && -d /sys/class/power_supply ]] || exit 0
+for dev in /sys/class/power_supply/*; do
+  [[ -r $dev/type && $(<"$dev/type") == Battery ]] || continue
+  [[ -r $dev/scope && $(<"$dev/scope") == Device ]] && continue
+  exit 0
+done
+sed -i 's/^enableBatteryWatcher=.*/enableBatteryWatcher=false/' "$conf"
+echo "nuke-power-defaults: no system battery, battery watcher off"

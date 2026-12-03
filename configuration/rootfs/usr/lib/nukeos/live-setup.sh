@@ -29,6 +29,8 @@ Session=lxqt-wayland.desktop
 SDDM
 fi
 
+[ -x /usr/lib/nukeos/nuke-power-defaults ] && /usr/lib/nukeos/nuke-power-defaults || true   # no "No battery!" on desktops
+
 # "Install Nuke OS" on the live user's desktop: a link to the system's menu
 # entry. pcmanfm-qt treats desktop launchers as untrusted until marked; the
 # installer's autostart entry marks this one (gvfs metadata) when the session
