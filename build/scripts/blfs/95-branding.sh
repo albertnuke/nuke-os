@@ -237,6 +237,7 @@ b_nuke-branding() {
       -e 's/^button.text.color=.*/button.text.color=#e6edf7/' -e 's/^disabled.text.color=.*/disabled.text.color=#64748b/' \
       -e 's/^link.color=.*/link.color=#22d3ee/' -e 's/^link.visited.color=.*/link.visited.color=#7dd3fc/' \
       /usr/share/Kvantum/KvAdaptaDark/KvAdaptaDark.kvconfig > $K/KvNuke.kvconfig
+  sed -i -f "$B/kvantum/kvnuke-ion.sed" $K/KvNuke.kvconfig; grep -q '^highlight.color=#1f6bff' $K/KvNuke.kvconfig
   install -vDm644 /dev/stdin /etc/xdg/Kvantum/kvantum.kvconfig <<< $'[General]\ntheme=KvNuke'
 
   # LXQt theme "nuke" (derived from LXQt's "dark", then the Nuke overrides

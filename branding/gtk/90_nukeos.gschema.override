@@ -1,12 +1,12 @@
 # Nuke OS defaults for programs that read GSettings (GTK and GNOME
-# applications on the host): dark colour scheme, teal accent (the nearest to
-# the Nuke cyan), the same icons, cursor and fonts as the LXQt session.
+# applications on the host): dark colour scheme, blue accent (the nearest to
+# Ion Blue), the same icons, cursor and fonts as the LXQt session.
 # Compiled by glib-compile-schemas in the configure stage (finalize.sh), after
 # gsettings-desktop-schemas (batch 99) has installed the schemas.
 [org.gnome.desktop.interface]
 color-scheme='prefer-dark'
 gtk-theme='Adwaita-dark'
-accent-color='teal'
+accent-color='blue'
 icon-theme='Papirus-Dark'
 cursor-theme='Adwaita'
 cursor-size=24
