@@ -119,11 +119,12 @@ EOF
       sed -i '/^\[Desktop Entry\]/a NoDisplay=true' /usr/share/applications/lxqt-config-monitor.desktop
   fi
   rmdir /usr/share/xsessions 2>/dev/null || true
-  # Every panel launcher (95-branding's panel.conf) points at an installed
-  # application: the panel silently shows nothing for a missing one.
+  # Every panel launcher and menu favorite (95-branding's panel.conf) points
+  # at an installed application: the panel silently shows nothing for a
+  # missing one.
   if [[ -f /etc/xdg/lxqt/panel.conf ]]; then
     local launcher
-    for launcher in $(grep '^apps\\[0-9]*\\desktop=' /etc/xdg/lxqt/panel.conf | cut -d= -f2-); do
+    for launcher in $(grep -E '^(apps\\[0-9]+\\desktop|favorites\\[0-9]+\\desktopFile)=' /etc/xdg/lxqt/panel.conf | cut -d= -f2-); do
       [[ -f $launcher ]] || die "panel launcher $launcher missing"
     done
   fi

@@ -1,22 +1,29 @@
-
 /* ===========================================================================
- * Nuke OS: dark, flat, rounded. Appended to the panel stylesheet of the theme
- * derived from LXQt's "dark" (later rules win). Original work, MIT.
+ * Nuke OS "Ion": the panel as a floating dock, the application menu as a
+ * floating launcher. Appended to the panel stylesheet of the theme derived
+ * from LXQt's "dark" (later rules win). Original work, MIT.
+ *
+ * The dock: panel.conf makes the panel 1000 px wide and centred at the bottom
+ * (not anchored to the left/right edges); the panel window is translucent, so
+ * the margin below leaves a gap to the screen edge and the glass is drawn
+ * only inside it. No blur: labwc 0.20 has none, so the glass is a dark tint.
  * =========================================================================== */
 LXQtPanel #BackgroundWidget {
-    background: rgba(5, 9, 16, 94%);
-    border-top: 1px solid rgba(148, 163, 184, 26);
+    background: rgba(22, 25, 31, 84%);
+    border: 1px solid rgba(255, 255, 255, 22);
+    border-radius: 18px;
+    margin: 4px 0px 10px 0px;
+    padding: 0px 8px;
 }
 
 LXQtPanelPlugin > QToolButton,
 #QuickLaunch QToolButton,
 #TaskBar QToolButton,
-#FancyMenu,
-#ShowDesktop QToolButton {
+#FancyMenu {
     border: none;
-    border-radius: 8px;
-    margin: 4px 2px;
-    padding: 2px 6px;
+    border-radius: 12px;
+    margin: 3px 2px;
+    padding: 3px;
     background: transparent;
 }
 
@@ -24,84 +31,142 @@ LXQtPanelPlugin > QToolButton:hover,
 #QuickLaunch QToolButton:hover,
 #TaskBar QToolButton:hover,
 #FancyMenu:hover {
-    background: rgba(148, 163, 184, 28);
+    background: rgba(255, 255, 255, 24);
 }
 
 LXQtPanelPlugin > QToolButton:pressed,
 #QuickLaunch QToolButton:pressed,
-#TaskBar QToolButton:pressed {
-    background: rgba(34, 211, 238, 50);
+#TaskBar QToolButton:pressed,
+#FancyMenu:pressed {
+    background: rgba(31, 107, 255, 90);
 }
 
+/* Running applications: icon only; the active one sits on a soft blue tile
+ * with an Ion Blue bar under it. */
 #TaskBar QToolButton {
-    color: #CBD5E1;
+    color: #C9CFDA;
 }
 #TaskBar QToolButton:on {
     color: #FFFFFF;
-    background: rgba(34, 211, 238, 30);
-    border-bottom: 2px solid #22D3EE;
+    background: rgba(31, 107, 255, 45);
+    border-bottom: 3px solid #1F6BFF;
 }
 #TaskBar QToolButton[urgent="true"] {
-    background: rgba(251, 146, 60, 70);
+    background: rgba(245, 165, 36, 80);
 }
 
-#Clock #TimeLabel { color: #E6EDF7; font-weight: 600; }
-#Clock #DateLabel { color: #94A3B8; }
+/* The thin separator after the logo button (the "lined" spacer plugin; it is
+ * drawn by the theme through its type/orientation properties). */
+SpacerWidget[type="lined"][orientation="horizontal"] {
+    background: transparent;
+    background-image: none;
+    border-image: none;
+    border: none;
+    border-left: 1px solid rgba(255, 255, 255, 46);
+    margin: 14px 5px;
+}
 
-/* Application menu (fancy menu): search field, categories, applications. */
-LXQtFancyMenuWindow {
-    background: #0B111D;
-    border: 1px solid #22304A;
+#Clock #TimeLabel { color: #E8ECF4; font-weight: 600; }
+#Clock #DateLabel { color: #9AA3B2; }
+
+/* ---------------------------------------------------------------------------
+ * Launcher (the fancy menu's popup window, objectName "TopLevelFancyMenu"):
+ * a large "Search anything" field, the categories as a sidebar of pills
+ * (categoriesAtRight=false in panel.conf), applications as an icon grid with
+ * labels under the icons, the about/settings/power buttons at the bottom.
+ * (A Wayland popup cannot be translucent here, so its corners stay square;
+ * the rounding is on everything inside it.)
+ * --------------------------------------------------------------------------- */
+#TopLevelFancyMenu {
+    background: #1C1F26;
+    border: 1px solid #343A46;
+    min-width: 820px;
+    min-height: 580px;
+    color: #E8ECF4;
 }
-#FancyMenu QLineEdit {
-    background: #090E19;
-    border: 1px solid #22304A;
-    border-radius: 8px;
-    padding: 7px 10px;
-    margin: 4px 4px 6px 4px;
-    color: #E6EDF7;
-    selection-background-color: #0E7490;
+#TopLevelFancyMenu QLineEdit {
+    qproperty-placeholderText: "Search anything";
+    background: #252A33 url(nuke-search.svg) no-repeat left center;
+    background-origin: padding;
+    border: 1px solid #343A46;
+    border-radius: 12px;
+    padding: 9px 12px 9px 38px;
+    margin: 6px 6px 10px 6px;
+    font-size: 11pt;
+    color: #E8ECF4;
+    selection-background-color: #1F6BFF;
+    selection-color: #FFFFFF;
 }
-#FancyMenu QLineEdit:focus { border: 1px solid #22D3EE; }
-#FancyMenu #AppView {
+#TopLevelFancyMenu QLineEdit:focus { border: 1px solid #1F6BFF; }
+
+#TopLevelFancyMenu #AppView {
+    qproperty-viewMode: IconMode;
+    qproperty-movement: Snap;
+    qproperty-resizeMode: Adjust;
+    qproperty-wordWrap: false;
+    qproperty-textElideMode: ElideRight;
+    qproperty-iconSize: 40px 40px;
+    qproperty-gridSize: 112px 92px;
+    qproperty-spacing: 0;
     border: none;
     background: transparent;
-    color: #E6EDF7;
+    color: #E8ECF4;
 }
-#FancyMenu QListView::item {
-    color: #E6EDF7;
+#TopLevelFancyMenu #AppView::item {
+    color: #E8ECF4;
     border: none;
-    border-radius: 6px;
-    padding: 6px 4px 6px 10px;
+    border-radius: 12px;
+    padding: 6px 2px;
 }
-#FancyMenu QListView::item:hover { background: rgba(148, 163, 184, 30); }
-#FancyMenu QListView::item:selected { background: rgba(34, 211, 238, 45); color: #FFFFFF; }
-#FancyMenu QToolButton {
+#TopLevelFancyMenu #AppView::item:hover { background: rgba(255, 255, 255, 20); }
+#TopLevelFancyMenu #AppView::item:selected { background: rgba(31, 107, 255, 70); color: #FFFFFF; }
+
+#TopLevelFancyMenu #CategoryView {
     border: none;
-    border-radius: 8px;
+    background: transparent;
+    color: #C9CFDA;
+    qproperty-iconSize: 18px 18px;
+}
+#TopLevelFancyMenu #CategoryView::item {
+    border: none;
+    border-radius: 15px;
+    padding: 7px 12px;
+    margin: 1px 6px;
+}
+#TopLevelFancyMenu #CategoryView::item:hover { background: #252A33; color: #FFFFFF; }
+#TopLevelFancyMenu #CategoryView::item:selected { background: #1F6BFF; color: #FFFFFF; }
+
+#TopLevelFancyMenu QLabel { color: #9AA3B2; }
+#TopLevelFancyMenu QToolButton {
+    border: none;
+    border-radius: 10px;
+    padding: 6px;
     background: transparent;
 }
-#FancyMenu QToolButton:hover, #FancyMenu QToolButton:focus { background: rgba(148, 163, 184, 30); border: none; }
-#FancyMenu QToolButton:pressed { background: rgba(34, 211, 238, 50); }
-#FancyMenu QScrollBar::handle:vertical, #FancyMenu QScrollBar::handle:horizontal {
-    background-color: #283752;
+#TopLevelFancyMenu QToolButton:hover, #TopLevelFancyMenu QToolButton:focus { background: #252A33; border: none; }
+#TopLevelFancyMenu QToolButton:pressed { background: rgba(31, 107, 255, 90); }
+#TopLevelFancyMenu QScrollBar:vertical { background: transparent; width: 8px; }
+#TopLevelFancyMenu QScrollBar::handle:vertical {
+    background-color: #3A404C;
     border: none;
-    border-radius: 3px;
+    border-radius: 4px;
+    min-height: 32px;
 }
+#TopLevelFancyMenu QScrollBar::add-line, #TopLevelFancyMenu QScrollBar::sub-line { height: 0px; }
 
 /* Menus and tooltips opened from the panel. */
 QMenu {
-    background: #0B111D;
-    border: 1px solid #22304A;
-    padding: 5px;
-    color: #E6EDF7;
+    background: #1C1F26;
+    border: 1px solid #343A46;
+    padding: 6px;
+    color: #E8ECF4;
 }
-QMenu::item { padding: 6px 26px 6px 10px; border-radius: 6px; }
-QMenu::item:selected { background: rgba(34, 211, 238, 45); color: #FFFFFF; }
-QMenu::separator { height: 1px; background: #1E293B; margin: 4px 8px; }
+QMenu::item { padding: 7px 28px 7px 12px; border-radius: 8px; }
+QMenu::item:selected { background: #1F6BFF; color: #FFFFFF; }
+QMenu::separator { height: 1px; background: #2C313B; margin: 5px 8px; }
 QToolTip {
-    background: #0E1524;
-    color: #E6EDF7;
-    border: 1px solid #22304A;
-    padding: 4px 8px;
+    background: #252A33;
+    color: #E8ECF4;
+    border: 1px solid #343A46;
+    padding: 5px 9px;
 }
