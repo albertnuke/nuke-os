@@ -1,0 +1,369 @@
+<?xml version="1.0"?>
+<!--
+  Nuke OS: labwc configuration for the LXQt session. Installed as
+  /usr/share/lxqt/wayland/labwc/rc.xml; startlxqtwayland copies it to
+  ~/.config/labwc/ on a user's first login (edit that copy, then Ctrl+Shift+R
+  or "Reconfigure" to apply). Based on LXQt's labwc defaults
+  (lxqt-wayland-session 0.4.1, LGPL-2.1-or-later); Nuke OS changes are MIT.
+  Options: labwc-config(5), actions: labwc-actions(5) (labwc 0.20).
+
+  Keyboard (W = Super/logo key):
+    Super                 application menu     Alt+F1 also
+    Super+E               files                Super+T, Ctrl+Alt+T, Super+Return: terminal
+    Super+Space, Alt+F2   run a command        Super+I: settings, Super+P: displays
+    Super+L, Ctrl+Alt+L   lock the screen      Super+D: show the desktop
+    Super+Left/Right      snap to half screen  Super+Up/Down: maximize/restore
+    Super+Shift+Left/Right  move the window to the next screen
+    Alt+Tab, Alt+Shift+Tab  switch windows     Alt+F4: close, Alt+Space: window menu
+    Volume, mute, microphone mute and brightness keys work as labelled.
+  (No screenshot key: the image has no screenshot tool yet.)
+-->
+<labwc_config>
+  <core>
+    <decoration>server</decoration>
+    <gap>0</gap>
+    <adaptiveSync>no</adaptiveSync>
+    <allowTearing>no</allowTearing>
+    <autoEnableOutputs>yes</autoEnableOutputs>
+    <reuseOutputMode>no</reuseOutputMode>
+    <xwaylandPersistence>no</xwaylandPersistence>
+    <primarySelection>yes</primarySelection>
+  </core>
+
+  <placement>
+    <policy>cascade</policy>
+  </placement>
+
+  <!-- Window theme "Nuke" (/usr/share/themes/Nuke/openbox-3/themerc). labwc is
+       built without window icons (-D icon=disabled), so the title bar has no
+       icon slot; the window menu is on a right click on the title or Alt+Space. -->
+  <theme>
+    <name>Nuke</name>
+    <icon>Papirus-Dark</icon>
+    <fallbackAppIcon>nukeos</fallbackAppIcon>
+    <titlebar>
+      <layout>:iconify,max,close</layout>
+      <showTitle>yes</showTitle>
+    </titlebar>
+    <cornerRadius>8</cornerRadius>
+    <keepBorder>yes</keepBorder>
+    <maximizedDecoration>titlebar</maximizedDecoration>
+    <dropShadows>yes</dropShadows>
+    <dropShadowsOnTiled>no</dropShadowsOnTiled>
+    <font place="ActiveWindow">
+      <name>Inter</name>
+      <size>10</size>
+      <slant>normal</slant>
+      <weight>bold</weight>
+    </font>
+    <font place="InActiveWindow">
+      <name>Inter</name>
+      <size>10</size>
+      <slant>normal</slant>
+      <weight>bold</weight>
+    </font>
+    <font place="MenuHeader">
+      <name>Inter</name>
+      <size>10</size>
+      <slant>normal</slant>
+      <weight>bold</weight>
+    </font>
+    <font place="MenuItem">
+      <name>Inter</name>
+      <size>10</size>
+      <slant>normal</slant>
+      <weight>normal</weight>
+    </font>
+    <font place="OnScreenDisplay">
+      <name>Inter</name>
+      <size>11</size>
+      <slant>normal</slant>
+      <weight>normal</weight>
+    </font>
+  </theme>
+
+  <windowSwitcher preview="yes" outlines="yes" unshade="yes">
+    <osd show="yes" style="classic" output="all" thumbnailLabelFormat="%T" />
+    <fields>
+      <field content="desktop_entry_name" width="30%" />
+      <field content="title" width="70%" />
+    </fields>
+  </windowSwitcher>
+
+  <resistance>
+    <screenEdgeStrength>20</screenEdgeStrength>
+    <windowEdgeStrength>20</windowEdgeStrength>
+    <unSnapThreshold>20</unSnapThreshold>
+    <unMaximizeThreshold>150</unMaximizeThreshold>
+  </resistance>
+
+  <resize>
+    <popupShow>Never</popupShow>
+    <drawContents>yes</drawContents>
+    <minimumArea>8</minimumArea>
+  </resize>
+
+  <focus>
+    <followMouse>no</followMouse>
+    <followMouseRequiresMovement>yes</followMouseRequiresMovement>
+    <raiseOnFocus>no</raiseOnFocus>
+  </focus>
+
+  <!-- Drag a window to a screen edge to snap it to that half, to the top edge
+       to maximize it; a preview shows where it will go. -->
+  <snapping>
+    <range inner="10" outer="10" />
+    <cornerRange>50</cornerRange>
+    <overlay enabled="yes">
+      <delay inner="400" outer="400" />
+    </overlay>
+    <topMaximize>yes</topMaximize>
+    <notifyClient>always</notifyClient>
+  </snapping>
+
+  <desktops>
+    <popupTime>1000</popupTime>
+    <names>
+      <name>Default</name>
+    </names>
+  </desktops>
+
+  <keyboard>
+    <layoutScope>global</layoutScope>
+    <repeatRate>25</repeatRate>
+    <repeatDelay>600</repeatDelay>
+    <keybind key="C-S-r">
+      <action name="Reconfigure" />
+    </keybind>
+
+    <!-- Applications and LXQt (lxqt-qdbus talks to the running session). -->
+    <keybind key="Super_L" onRelease="yes">
+      <action name="Execute" command="lxqt-qdbus openmenu" />
+    </keybind>
+    <keybind key="A-F1">
+      <action name="Execute" command="lxqt-qdbus openmenu" />
+    </keybind>
+    <keybind key="W-e">
+      <action name="Execute" command="pcmanfm-qt" />
+    </keybind>
+    <keybind key="W-t">
+      <action name="Execute" command="lxqt-qdbus run qterminal" />
+    </keybind>
+    <keybind key="C-A-t">
+      <action name="Execute" command="lxqt-qdbus run qterminal" />
+    </keybind>
+    <keybind key="W-Return">
+      <action name="Execute" command="lxqt-qdbus run qterminal" />
+    </keybind>
+    <keybind key="W-space">
+      <action name="Execute" command="lxqt-runner" />
+    </keybind>
+    <keybind key="A-F2">
+      <action name="Execute" command="lxqt-runner" />
+    </keybind>
+    <keybind key="W-i">
+      <action name="Execute" command="lxqt-config" />
+    </keybind>
+    <keybind key="W-p">
+      <action name="Execute" command="nuke-displays" />
+    </keybind>
+    <keybind key="W-l">
+      <action name="Execute" command="lxqt-leave --lockscreen" />
+    </keybind>
+    <keybind key="C-A-l">
+      <action name="Execute" command="lxqt-leave --lockscreen" />
+    </keybind>
+    <keybind key="W-d">
+      <action name="Execute" command="lxqt-qdbus showdesktop" />
+    </keybind>
+
+    <!-- Power keys: LXQt's leave dialog, suspend, hibernate. -->
+    <keybind key="XF86PowerOff">
+      <action name="Execute" command="lxqt-leave" />
+    </keybind>
+    <keybind key="XF86Suspend">
+      <action name="Execute" command="lxqt-leave --suspend" />
+    </keybind>
+    <keybind key="XF86Sleep">
+      <action name="Execute" command="lxqt-leave --hibernate" />
+    </keybind>
+
+    <!-- Windows. -->
+    <keybind key="A-Tab">
+      <action name="NextWindow" />
+    </keybind>
+    <keybind key="A-S-Tab">
+      <action name="PreviousWindow" />
+    </keybind>
+    <keybind key="A-F4">
+      <action name="Close" />
+    </keybind>
+    <keybind key="A-Space">
+      <action name="ShowMenu" menu="client-menu" atCursor="no" />
+    </keybind>
+    <keybind key="W-Left">
+      <action name="SnapToEdge" direction="left" combine="yes" />
+    </keybind>
+    <keybind key="W-Right">
+      <action name="SnapToEdge" direction="right" combine="yes" />
+    </keybind>
+    <keybind key="W-Up">
+      <action name="Maximize" />
+    </keybind>
+    <keybind key="W-Down">
+      <action name="UnMaximize" />
+    </keybind>
+    <keybind key="W-S-Left">
+      <action name="MoveToOutput" direction="left" wrap="yes" />
+    </keybind>
+    <keybind key="W-S-Right">
+      <action name="MoveToOutput" direction="right" wrap="yes" />
+    </keybind>
+
+    <!-- Volume through the panel's volume control (shows the level);
+         microphone through PipeWire; brightness through logind
+         (brightnessctl: no setuid helper). -->
+    <keybind key="XF86_AudioLowerVolume">
+      <action name="Execute" command="lxqt-qdbus volume down" />
+    </keybind>
+    <keybind key="XF86_AudioRaiseVolume">
+      <action name="Execute" command="lxqt-qdbus volume up" />
+    </keybind>
+    <keybind key="XF86_AudioMute">
+      <action name="Execute" command="lxqt-qdbus volume mute" />
+    </keybind>
+    <keybind key="XF86_AudioMicMute">
+      <action name="Execute" command="wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle" />
+    </keybind>
+    <keybind key="XF86_MonBrightnessUp">
+      <action name="Execute" command="brightnessctl -q set +5%" />
+    </keybind>
+    <keybind key="XF86_MonBrightnessDown">
+      <action name="Execute" command="brightnessctl -q set 5%-" />
+    </keybind>
+  </keyboard>
+
+  <mouse>
+    <doubleClickTime>500</doubleClickTime>
+
+    <context name="Frame">
+      <mousebind button="W-Left" action="Press">
+        <action name="Focus" />
+        <action name="Raise" />
+      </mousebind>
+      <mousebind button="W-Left" action="Drag">
+        <action name="Move" />
+      </mousebind>
+      <mousebind button="W-Right" action="Press">
+        <action name="Focus" />
+        <action name="Raise" />
+      </mousebind>
+      <mousebind button="W-Right" action="Drag">
+        <action name="Resize" />
+      </mousebind>
+    </context>
+
+    <context name="Border">
+      <mousebind button="Left" action="Press">
+        <action name="Focus" />
+        <action name="Raise" />
+      </mousebind>
+      <mousebind button="Left" action="Drag">
+        <action name="Resize" />
+      </mousebind>
+    </context>
+
+    <context name="TitleBar">
+      <mousebind button="Left" action="Press">
+        <action name="Focus" />
+        <action name="Raise" />
+      </mousebind>
+      <mousebind button="Right" action="Click">
+        <action name="Focus" />
+        <action name="Raise" />
+      </mousebind>
+    </context>
+
+    <context name="Title">
+      <mousebind button="Left" action="Drag">
+        <action name="Move" />
+      </mousebind>
+      <mousebind button="Left" action="DoubleClick">
+        <action name="ToggleMaximize" />
+      </mousebind>
+      <mousebind button="Right" action="Click">
+        <action name="ShowMenu" menu="client-menu" />
+      </mousebind>
+    </context>
+
+    <context name="Maximize">
+      <mousebind button="Left" action="Click">
+        <action name="ToggleMaximize" />
+      </mousebind>
+      <mousebind button="Right" action="Click">
+        <action name="ToggleMaximize" direction="horizontal" />
+      </mousebind>
+      <mousebind button="Middle" action="Click">
+        <action name="ToggleMaximize" direction="vertical" />
+      </mousebind>
+    </context>
+
+    <context name="Iconify">
+      <mousebind button="Left" action="Click">
+        <action name="Iconify" />
+      </mousebind>
+    </context>
+
+    <context name="Close">
+      <mousebind button="Left" action="Click">
+        <action name="Close" />
+      </mousebind>
+    </context>
+
+    <context name="Client">
+      <mousebind button="Left" action="Press">
+        <action name="Focus" />
+        <action name="Raise" />
+      </mousebind>
+      <mousebind button="Middle" action="Press">
+        <action name="Focus" />
+        <action name="Raise" />
+      </mousebind>
+      <mousebind button="Right" action="Press">
+        <action name="Focus" />
+        <action name="Raise" />
+      </mousebind>
+    </context>
+
+    <!-- Only reachable where the LXQt desktop does not cover the screen. -->
+    <context name="Root">
+      <mousebind button="Left" action="Press">
+        <action name="ShowMenu" menu="root-menu" />
+      </mousebind>
+      <mousebind button="Right" action="Press">
+        <action name="ShowMenu" menu="root-menu" />
+      </mousebind>
+      <mousebind button="Middle" action="Press">
+        <action name="ShowMenu" menu="root-menu" />
+      </mousebind>
+    </context>
+  </mouse>
+
+  <touch>
+    <mouseEmulation>no</mouseEmulation>
+  </touch>
+
+  <!-- Touchpads: tap to click, scrolling and other settings as the device
+       defaults (libinput). Change them under <device> in your own copy. -->
+  <libinput>
+    <device category="default">
+      <tap>yes</tap>
+      <scrollFactor>1.0</scrollFactor>
+    </device>
+  </libinput>
+
+  <menu>
+    <ignoreButtonReleasePeriod>250</ignoreButtonReleasePeriod>
+    <showIcons>yes</showIcons>
+  </menu>
+</labwc_config>

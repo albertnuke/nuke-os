@@ -1,0 +1,12 @@
+# Nuke OS: labwc autostart for the LXQt session (/usr/share/lxqt/wayland/labwc/,
+# copied to ~/.config/labwc/ on first login).
+#
+# LXQt itself starts the panel, the desktop and wallpaper (pcmanfm-qt), the
+# notifications, the network applet, the display layout (nuke-kanshi) and
+# screen locking on idle/suspend (nuke-idle) from /etc/xdg/autostart. LXQt's
+# upstream version of this file also ran swaybg and "swayidle ... wlopm"; Nuke OS
+# ships neither tool (and nuke-idle already runs swayidle), so they are left out.
+
+# Let D-Bus and systemd activated services (portals, Flatpak apps) reach this
+# Wayland display.
+dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY XDG_CURRENT_DESKTOP >/dev/null 2>&1 &

@@ -288,6 +288,7 @@ b_nuke-branding() {
       /usr/share/lxqt/session.conf > /etc/xdg/lxqt/session.conf
   grep -q '^cursor_size=24' /etc/xdg/lxqt/session.conf
   install -vm644 "$B/lxqt/panel.conf" /etc/xdg/lxqt/panel.conf
+  # (The Nuke Software launcher is built later, in batch 98; finalize.sh checks it.)
   for s in pcmanfm-qt qterminal lxqt-config; do
     [[ -f /usr/share/applications/$s.desktop ]] || die "panel launcher $s.desktop missing"
   done
@@ -297,17 +298,17 @@ b_nuke-branding() {
       -e 's/^Font=.*/Font="Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"/' \
       /usr/share/pcmanfm-qt/lxqt/settings.conf > /etc/xdg/pcmanfm-qt/lxqt/settings.conf
   # LXQt's labwc defaults (copied to each user's ~/.config/labwc on first
-  # login): Nuke theme, Papirus icons, smaller titles, Ctrl+Alt+L also locks.
-  local X=/usr/share/lxqt/wayland/labwc/rc.xml
-  sed -i -e 's|<name>Vent</name>|<name>Nuke</name>|' \
-         -e 's|<icon>breeze\(-dark\)\{0,1\}</icon>|<icon>Papirus-Dark</icon>|' \
-         -e 's|<size>1[23]</size>|<size>11</size>|' \
-         -e 's|command="lxqt-config-brightness -i"|command="brightnessctl -q set +5%"|' \
-         -e 's|command="lxqt-config-brightness -d"|command="brightnessctl -q set 5%-"|' $X
-  # (Brightness keys: brightnessctl sets the backlight through logind; LXQt's
-  # own tool needs the setuid pkexec, which Nuke OS ships without.)
-  grep -q 'key="C-A-l"' $X || sed -i 's|^\(\s*\)<keybind key="W-l">|\1<keybind key="C-A-l">\n\1  <action name="Execute" command="lxqt-leave --lockscreen" />\n\1</keybind>\n\1<keybind key="W-l">|' $X
-  grep -q 'key="C-A-l"' $X
+  # login), replaced by Nuke OS's own: theme Nuke, Inter titles, keyboard
+  # shortcuts (Super opens the menu, Super+E files, Super+T terminal, Super+L
+  # lock, Super+arrows snap; list at the top of rc.xml), a root menu that
+  # leaves through LXQt, and an autostart without the swaybg/wlopm calls of
+  # upstream's (neither tool is in the image). Brightness keys use
+  # brightnessctl (through logind; LXQt's own tool needs the setuid pkexec,
+  # which Nuke OS ships without).
+  local X=/usr/share/lxqt/wayland/labwc
+  [[ -f $X/rc.xml ]] || die "LXQt's labwc configuration is missing (lxqt-wayland-session)"
+  install -vm644 "$B/labwc/rc.xml" "$B/labwc/menu.xml" "$B/labwc/autostart" $X/
+  grep -q '<name>Nuke</name>' $X/rc.xml
   # Cursor theme and size for the compositor itself (title bars, desktop
   # edges): the same as LXQt (session.conf), GTK and the login screen.
   grep -q 'XCURSOR_THEME=Adwaita' /usr/share/lxqt/wayland/labwc/environment ||

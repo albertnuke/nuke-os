@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Nuke OS: labwc menus for the LXQt session (/usr/share/lxqt/wayland/labwc/,
+  copied to ~/.config/labwc/ on first login). The window menu is LXQt's; the
+  root menu (only where the LXQt desktop does not cover the screen) opens the
+  everyday tools and leaves through LXQt, so the session ends cleanly.
+-->
+<openbox_menu>
+<menu id="client-menu">
+  <item label="Minimize">
+    <action name="Iconify" />
+  </item>
+  <item label="Maximize">
+    <action name="ToggleMaximize" />
+  </item>
+  <item label="Fullscreen">
+    <action name="ToggleFullscreen" />
+  </item>
+  <item label="Roll Up/Down">
+    <action name="ToggleShade" />
+  </item>
+  <item label="Decorations">
+    <action name="ToggleDecorations" />
+  </item>
+  <item label="Always on Top">
+    <action name="ToggleAlwaysOnTop" />
+  </item>
+  <menu id="workspaces" label="Workspace">
+    <item label="Move Left">
+      <action name="SendToDesktop" to="left" />
+    </item>
+    <item label="Move Right">
+      <action name="SendToDesktop" to="right" />
+    </item>
+    <separator />
+    <item label="Always on Visible Workspace">
+      <action name="ToggleOmnipresent" />
+    </item>
+  </menu>
+  <item label="Close">
+    <action name="Close" />
+  </item>
+</menu>
+
+<menu id="root-menu">
+  <item label="Terminal" icon="utilities-terminal"><action name="Execute" command="lxqt-qdbus run qterminal" /></item>
+  <item label="Files" icon="system-file-manager"><action name="Execute" command="pcmanfm-qt" /></item>
+  <item label="Nuke Software" icon="system-software-install"><action name="Execute" command="nuke-software" /></item>
+  <separator />
+  <item label="Settings" icon="preferences-system"><action name="Execute" command="lxqt-config" /></item>
+  <item label="Displays" icon="preferences-desktop-display"><action name="Execute" command="nuke-displays" /></item>
+  <item label="Wi-Fi" icon="network-wireless"><action name="Execute" command="nuke-wifi" /></item>
+  <separator />
+  <item label="Lock Screen" icon="system-lock-screen"><action name="Execute" command="lxqt-leave --lockscreen" /></item>
+  <item label="Log Out…" icon="system-log-out"><action name="Execute" command="lxqt-leave" /></item>
+</menu>
+</openbox_menu>

@@ -55,7 +55,9 @@
 /usr/share/lxqt/wallpapers/nukeos-centre.png
 /usr/share/lxqt/wallpapers/nukeos-midnight.png
 /usr/share/lxqt/wallpapers/nukeos.png
+/usr/share/lxqt/wayland/labwc/autostart
 /usr/share/lxqt/wayland/labwc/environment
+/usr/share/lxqt/wayland/labwc/menu.xml
 /usr/share/lxqt/wayland/labwc/rc.xml
 /usr/share/nukeos/artwork/nukeos-logo.png
 /usr/share/nukeos/artwork/nukeos-logo.svg
