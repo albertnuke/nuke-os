@@ -10,13 +10,29 @@
   Ctrl+Alt+T terminal, Super+Space run, Super+I settings, Super+P displays,
   Super+L lock, Super+arrows snap/maximize, Super+Shift+arrows move to the
   next screen, microphone mute key.
-- Wallpapers "Nucleus Centre" and "Midnight"; **Text Editor** (nano) as the
-  default for text files; GTK and GSettings dark defaults.
+- **New look "Ion"**: dark graphite glass on a luminous electric-blue
+  wallpaper (original artwork: an orb holding the Nuke core cell, light
+  ribbons; variants "Ion Centre" and "Ion Night"). Ion Blue accent
+  everywhere: selections, primary buttons, focus, progress.
+- **Floating dock**: the panel is a rounded, centred bar with a gap to the
+  screen edge: the Nuke logo (application menu), a separator, pinned apps,
+  running apps as icons, tray, volume and clock.
+- **Launcher**: "Search anything", categories as pills, apps as an icon
+  grid, pre-filled favourites; the run dialog (Super+Space) restyled as a
+  large centred search field.
+- **Login screen** with a big stacked clock (hours over minutes) on a
+  glass card layout; lock screen, boot menu, boot splash, installer,
+  notifications, terminal and Welcome window in the same palette.
+- **Text Editor** (nano) as the default for text files; GTK and GSettings
+  dark defaults (blue accent).
 - Installer: two more slides; each slide now stays 6 s instead of 2 s.
 
 ### Changed
-- Default wallpaper without the faint "NUKE OS" text; panel clock shows the
-  date; window titles in Inter; the Nuke Software launcher in the panel.
+- Windows: 12 px rounded corners, title bar in the window colour with a
+  small centred title, flat minimize/maximize/close on the right, a larger
+  soft shadow; new windows open centred; snapped windows keep a 10 px gap.
+- Panel clock: 24-hour with a leading zero and the date; the terminal opens
+  at 980x600 (was 600x400).
 
 ### Fixed
 - LXQt's labwc autostart ran swaybg and wlopm, which are not installed, and
@@ -26,6 +42,10 @@
   elementary icon theme, lxqt-archiver and lxsudo, none of them installed;
   the title bar layout asked for a window icon although labwc is built
   without window icons. KNOWN_ISSUES still said nmtui was missing.
+- No more "running for the first time" and (on machines without a battery)
+  "No battery!" notifications from Power Management at the first login.
+- The application menu's own styling never applied (its rules targeted the
+  panel button, not the menu window).
 
 ## 0.2.1 Alpha (development build)
 

@@ -56,7 +56,7 @@ hardened base, and an installer.
 - **Desktop services:** **Wi-Fi** (click the network icon in the panel),
   **Displays** for several monitors (arrange, resolution, scale, rotation;
   the layout comes back when the monitors are plugged in again), USB drives
-  from the file manager or the panel (udisks2), Trash, Bluetooth
+  from the file manager (udisks2), Trash, Bluetooth
   (`bluetoothctl`), sound, a lock screen.
 - **Stability:** compressed swap in RAM (zram) and systemd-oomd; every build
   is boot-, desktop- and install-tested in QEMU.

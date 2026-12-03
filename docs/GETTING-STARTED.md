@@ -1,8 +1,9 @@
 # Getting started with Nuke OS
 
-Nuke OS runs the LXQt desktop on the labwc Wayland compositor. The panel at
-the bottom holds the menu (the Nuke OS mark), quick launchers, open windows,
-status icons (network, volume, removable drives) and the clock.
+Nuke OS runs the LXQt desktop on the labwc Wayland compositor. The dock at
+the bottom holds the menu (the Nuke OS mark), pinned apps, open windows,
+status icons (network, volume) and the clock. USB drives and other
+removable media appear in the Files side pane.
 
 ## First steps
 

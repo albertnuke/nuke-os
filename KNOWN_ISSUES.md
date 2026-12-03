@@ -91,6 +91,11 @@ does differently from a mature distribution:
   not the initramfs, and hands over to SDDM; under emulation it is visible for
   about 2 s. On hardware it covers most of the boot. The test renders it on
   demand.
+- **No blur behind the dock, launcher and menus.** labwc 0.20 has no
+  blur, so the "glass" is a dark translucent tint. The launcher is a Wayland
+  popup without transparency, so its outer corners stay square; Kvantum's
+  widget corners keep KvAdaptaDark's radii. The lock screen (swaylock) shows
+  a one-line clock in its ring; the stacked clock is on the login screen.
 - **No screenshot tool.** Nothing like grim or screengrab is in the image
   yet, so the Print key does nothing (it is deliberately not bound).
 - **GTK apps and the dark theme.** GTK and GSettings defaults ask for the
