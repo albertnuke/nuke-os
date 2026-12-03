@@ -40,6 +40,7 @@ warn() { printf '%s[nuke WARN]%s %s\n' "$(_c '1;33')" "$(_c 0)" "$*" >&2; }
 die()  { printf '%s[nuke FAIL]%s %s\n' "$(_c '1;31')" "$(_c 0)" "$*" >&2; exit 1; }
 
 source "$(dirname "${BASH_SOURCE[0]}")/patches.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/guards.sh"
 
 build_id() { cat "$ROOTFS/.nukeos-build-id" 2>/dev/null || echo none; }
 

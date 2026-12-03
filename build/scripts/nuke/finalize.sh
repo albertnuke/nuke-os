@@ -123,8 +123,10 @@ EOF
   # at an installed application: the panel silently shows nothing for a
   # missing one.
   if [[ -f /etc/xdg/lxqt/panel.conf ]]; then
-    local launcher
-    for launcher in $(grep -E '^(apps\\[0-9]+\\desktop|favorites\\[0-9]+\\desktopFile)=' /etc/xdg/lxqt/panel.conf | cut -d= -f2-); do
+    local launchers launcher
+    launchers=$(require_matches /etc/xdg/lxqt/panel.conf '^(apps\\[0-9]+\\desktop|favorites\\[0-9]+\\desktopFile)=.*')
+    for launcher in $launchers; do
+      launcher=${launcher#*=}
       [[ -f $launcher ]] || die "panel launcher $launcher missing"
     done
   fi

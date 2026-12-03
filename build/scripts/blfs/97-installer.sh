@@ -132,7 +132,7 @@ b_nuke-installer() {
       "$I/branding/branding.desc" > /etc/calamares/branding/nuke/branding.desc
   # Images: the Nuke OS logo and icon, a welcome banner and the slides shown
   # while the system is copied (rendered from branding/installer/*.svg).
-  local R=/usr/lib/nukeos/nuke-svg2png s
+  local R=/usr/lib/nukeos/nuke-svg2png s slides
   install -v -m644 /usr/share/icons/hicolor/256x256/apps/nukeos.png /etc/calamares/branding/nuke/logo.png
   install -v -m644 /usr/share/icons/hicolor/64x64/apps/nukeos.png /etc/calamares/branding/nuke/icon.png
   $R /usr/share/nukeos/artwork/nukeos-logo.svg /etc/calamares/branding/nuke/welcome.png 800 194
@@ -140,7 +140,8 @@ b_nuke-installer() {
     $R "$s" "/etc/calamares/branding/nuke/$(basename "${s%.svg}").png" 960 540
   done
   # Calamares refuses to start when a slide named in branding.desc is missing.
-  for s in $(grep -o 'slide-[0-9]*\.png' /etc/calamares/branding/nuke/branding.desc | sort -u); do
+  slides=$(require_matches /etc/calamares/branding/nuke/branding.desc 'slide-[0-9]+\.png')
+  for s in $slides; do
     [[ -f /etc/calamares/branding/nuke/$s ]] || die "branding.desc names $s, which was not rendered"
   done
   # Launcher (menu and the live user's desktop), and the post-install steps.
