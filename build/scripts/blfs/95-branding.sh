@@ -178,6 +178,14 @@ b_nuke-branding() {
   $R "$A/nukeos-wallpaper.svg" /usr/share/backgrounds/nukeos/nukeos-wallpaper.png 3840 2160
   $R "$A/nukeos-wallpaper.svg" /usr/share/backgrounds/nukeos/nukeos-wallpaper-1920x1080.png 1920 1080
   ln -sfv ../../backgrounds/nukeos/nukeos-wallpaper.png /usr/share/lxqt/wallpapers/nukeos.png
+  # Variants (4K only: the desktop scales them; PNG does not shrink in the
+  # squashfs, so no extra 1080p copies).
+  for s in centre midnight; do
+    install -vm644 "$A/nukeos-wallpaper-$s.svg" /usr/share/backgrounds/nukeos/
+    $R "$A/nukeos-wallpaper-$s.svg" /usr/share/backgrounds/nukeos/nukeos-wallpaper-$s.png 3840 2160
+    ln -sfv ../../backgrounds/nukeos/nukeos-wallpaper-$s.png /usr/share/lxqt/wallpapers/nukeos-$s.png
+  done
+  ls -la /usr/share/backgrounds/nukeos/
 
   # Boot splash (Plymouth "nuke" theme).
   local P=/usr/share/plymouth/themes/nuke

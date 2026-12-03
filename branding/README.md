@@ -36,8 +36,9 @@ artwork's wordmark (bold "NUKE", regular cyan "OS") and the GRUB menu.
 |---|---|
 | `artwork/nukeos-mark*.svg` | icon theme `hicolor` (`nukeos`, 16–512 px + scalable), `/usr/share/pixmaps/nukeos.png`, os-release `LOGO=nukeos` |
 | `artwork/nukeos-logo.svg`, `nukeos-wordmark.svg` | `/usr/share/nukeos/artwork/` |
-| `artwork/nukeos-wallpaper.svg` | `/usr/share/backgrounds/nukeos/` (SVG, 3840×2160 and 1920×1080 PNG); default desktop and login background |
-| `artwork/grub-background.svg` | GRUB menu and login screen background (the wallpaper without its wordmark) |
+| `artwork/nukeos-wallpaper.svg` | `/usr/share/backgrounds/nukeos/` (SVG, 3840×2160 and 1920×1080 PNG); default desktop wallpaper "Nucleus" (no text) |
+| `artwork/nukeos-wallpaper-{centre,midnight}.svg` | variants "Nucleus Centre" and "Midnight" (SVG + 3840×2160 PNG), listed in LXQt's wallpaper picker (`/usr/share/lxqt/wallpapers/nukeos-*.png`) |
+| `artwork/grub-background.svg` | GRUB menu and login screen background (the default wallpaper) |
 | `artwork/lock-background.svg` | lock screen background (darkened wallpaper with the mark) |
 | `plymouth/nuke/`, `artwork/splash-*.svg` | boot splash, `/usr/share/plymouth/themes/nuke` |
 | `grub/nuke/theme.txt` | boot menu theme on the ISO (`/boot/grub/themes/nuke`) |

@@ -14,6 +14,10 @@
 /usr/share/Kvantum/KvNuke/KvNuke.kvconfig
 /usr/share/Kvantum/KvNuke/KvNuke.svg
 /usr/share/backgrounds/nukeos/nukeos-wallpaper-1920x1080.png
+/usr/share/backgrounds/nukeos/nukeos-wallpaper-centre.png
+/usr/share/backgrounds/nukeos/nukeos-wallpaper-centre.svg
+/usr/share/backgrounds/nukeos/nukeos-wallpaper-midnight.png
+/usr/share/backgrounds/nukeos/nukeos-wallpaper-midnight.svg
 /usr/share/backgrounds/nukeos/nukeos-wallpaper.png
 /usr/share/backgrounds/nukeos/nukeos-wallpaper.svg
 /usr/share/fontconfig/conf.avail/56-nukeos-fonts.conf
@@ -48,6 +52,8 @@
 /usr/share/lxqt/themes/nuke/spacer-plugin/spacer-line.svg
 /usr/share/lxqt/themes/nuke/unchecked.svg
 /usr/share/lxqt/themes/nuke/wallpaper.cfg
+/usr/share/lxqt/wallpapers/nukeos-centre.png
+/usr/share/lxqt/wallpapers/nukeos-midnight.png
 /usr/share/lxqt/wallpapers/nukeos.png
 /usr/share/lxqt/wayland/labwc/environment
 /usr/share/lxqt/wayland/labwc/rc.xml

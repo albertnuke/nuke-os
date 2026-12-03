@@ -125,6 +125,4 @@
   <circle cx="2620" cy="980" r="420" fill="url(#halo)"/>
   <circle cx="2620" cy="980" r="100" fill="url(#core)" fill-opacity="0.92"/>
   <circle cx="1579" cy="1789" r="22" fill="#E0FCFF" fill-opacity="0.7"/>
-  <text x="700" y="1800" font-family="DejaVu Sans" font-weight="bold" font-size="76" fill="#E6EDF7" fill-opacity="0.22">NUKE</text>
-  <text x="978" y="1800" font-family="DejaVu Sans" font-size="76" fill="#22D3EE" fill-opacity="0.38">OS</text>
 </svg>
