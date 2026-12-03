@@ -249,6 +249,7 @@ b_nuke-branding() {
 
   # labwc window theme "Nuke".
   install -vDm644 "$B/labwc/Nuke/openbox-3/themerc" /usr/share/themes/Nuke/openbox-3/themerc
+  bash "$B/tools/nuke-ion-extras.sh" "$B"   # window button glyphs, dock marks, Kvantum Ion radii
 
   # GTK applications (Flatpak apps, anything GTK-based a user adds): the same
   # dark look, icons, cursor and fonts as the Qt side. GSettings defaults are

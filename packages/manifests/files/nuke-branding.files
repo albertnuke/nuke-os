@@ -47,6 +47,8 @@
 /usr/share/lxqt/themes/nuke/lxqt-runner/close.svg
 /usr/share/lxqt/themes/nuke/lxqt-runner/down-arrow.svg
 /usr/share/lxqt/themes/nuke/mainmenu.svg
+/usr/share/lxqt/themes/nuke/nuke-dock-active.svg
+/usr/share/lxqt/themes/nuke/nuke-dock-running.svg
 /usr/share/lxqt/themes/nuke/nuke-search.svg
 /usr/share/lxqt/themes/nuke/preview.png
 /usr/share/lxqt/themes/nuke/spacer-plugin/spacer-dots.svg
@@ -86,6 +88,10 @@
 /usr/share/sddm/themes/nuke/logo.svg
 /usr/share/sddm/themes/nuke/metadata.desktop
 /usr/share/sddm/themes/nuke/theme.conf
+/usr/share/themes/Nuke/openbox-3/close.xbm
+/usr/share/themes/Nuke/openbox-3/iconify.xbm
+/usr/share/themes/Nuke/openbox-3/max.xbm
+/usr/share/themes/Nuke/openbox-3/max_toggled.xbm
 /usr/share/themes/Nuke/openbox-3/themerc
 /var/cache/fontconfig/12b26b760a24f8b4feb03ad48a333a72-le64.cache-10
 /var/cache/fontconfig/12b26b760a24f8b4feb03ad48a333a72-le64.cache-11
