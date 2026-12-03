@@ -12,7 +12,7 @@
       <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.6" stop-color="#FFFFFF" stop-opacity="0.32"/>
       <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
-    <radialGradient id="orb" gradientUnits="userSpaceOnUse" cx="826" cy="186" r="140">
+    <radialGradient id="orb" gradientUnits="userSpaceOnUse" cx="836" cy="198" r="128">
       <stop offset="0" stop-color="#2A63FF"/><stop offset="0.62" stop-color="#1238E8"/>
       <stop offset="0.86" stop-color="#3FA0FF"/><stop offset="0.95" stop-color="#9FE6FF"/><stop offset="1" stop-color="#F4FBFF"/>
     </radialGradient>

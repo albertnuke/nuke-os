@@ -103,7 +103,7 @@ def wallpaper(CX=2500, CY=1080, night=False):
       <stop offset="0.55" stop-color="#7FD4FF" stop-opacity="{round(0.22 * rib, 3)}"/>
       <stop offset="1" stop-color="#7FD4FF" stop-opacity="0"/>
     </linearGradient>
-    <radialGradient id="orb" gradientUnits="userSpaceOnUse" cx="{CX - 120}" cy="{CY - 140}" r="{R + 140}">
+    <radialGradient id="orb" gradientUnits="userSpaceOnUse" cx="{CX - 60}" cy="{CY - 70}" r="{R + 60}">
       <stop offset="0" stop-color="#2A63FF"/><stop offset="0.62" stop-color="#1238E8"/>
       <stop offset="0.86" stop-color="#3FA0FF"/><stop offset="0.95" stop-color="#9FE6FF"/>
       <stop offset="1" stop-color="#F4FBFF"/>
