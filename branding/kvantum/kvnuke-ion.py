@@ -138,10 +138,22 @@ def f(v):
     return ("%.3f" % v).rstrip("0").rstrip(".")
 
 
+# PIECE_BOUNDS: Kvantum draws a piece with QSvgRenderer::render(painter, id,
+# box) (rendering.cpp:143, corners :616-660), which maps the element's
+# boundsOnElement() onto the box. QtSvg takes a stroked path's bounds from
+# its stroke outline with square caps, so a 1 px stroked corner arc reached
+# 0.5 px past its 8 px box: the piece measured 8.5 px and was drawn at 8/8.5,
+# leaving its inner pixel column and row about half covered. That was the
+# square "seam" inside every push-button corner in the 0.2.1 preview
+# (#242831 = Slate fill at ~53 % over the window; the corner pixel ~28 %).
+# So pieces use fills only, all inside the box (checked in svg_elements()).
+
+
 def pieces(name, state, spec, x0, y0):
     """SVG for one state of a frame element: nine pieces plus the interior,
     laid out in a row from (x0, y0). Each piece's box is fixed by an invisible
-    rectangle, so its bounds never depend on what is drawn inside."""
+    rectangle, and everything drawn inside is a fill within that box, so its
+    bounds are exactly the box (PIECE_BOUNDS)."""
     out = []
     w = R  # edge pieces are R x R too; Kvantum stretches them
 
@@ -168,9 +180,12 @@ def pieces(name, state, spec, x0, y0):
                 f(cx), f(cy), f(cx + sx * R), f(cy + sy * R), R, R,
                 f(cx + ex * R), f(cy + ey * R), fa)
         if edge:
-            r = R - h
-            inner += '<path d="M %s %s A %s %s 0 0 1 %s %s" fill="none" stroke="%s" stroke-width="1"/>' % (
-                f(cx + sx * r), f(cy + sy * r), f(r), f(r), f(cx + ex * r), f(cy + ey * r), edge)
+            # the 1 px edge as a filled quarter ring (R-1 .. R), not a
+            # stroke: see PIECE_BOUNDS
+            r = R - 2 * h
+            inner += ('<path d="M %s %s A %d %d 0 0 1 %s %s L %s %s A %s %s 0 0 0 %s %s Z" fill="%s"/>' % (
+                f(cx + sx * R), f(cy + sy * R), R, R, f(cx + ex * R), f(cy + ey * R),
+                f(cx + ex * r), f(cy + ey * r), f(r), f(r), f(cx + sx * r), f(cy + sy * r), edge))
         box("%s-%s" % (base, part), x, y0, inner)
         x += R + 2
     for part in ("top", "bottom", "left", "right"):
@@ -238,7 +253,10 @@ def svg_elements():
     for name, states in ELEMENTS.items():
         for prefix in ("", "expand-") if name in EXPANDED else ("",):
             for st in STATES:
-                out += pieces(prefix + name, st, states[st], 0, y)
+                p = pieces(prefix + name, st, states[st], 0, y)
+                if any("stroke" in s for s in p):  # PIECE_BOUNDS
+                    sys.exit("kvnuke-ion: %s-%s: frame pieces must not use strokes" % (prefix + name, st))
+                out += p
                 y += R + 4
     for st in STATES:
         out.append(knob(st, 0, y))
