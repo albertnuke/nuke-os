@@ -17,5 +17,6 @@ window at every login" is ticked; the state is kept in
 `~/.config/nukeos/welcome.conf` (delete it to see the window again). In the
 live system (`/run/nukeos/live`) `--first-run` exits at once.
 
-Qt 6 Widgets only (no other libraries); built by
+Qt 6 Widgets, plus Qt 6 Network for `QLocalServer` (the single-instance
+socket in `$XDG_RUNTIME_DIR`); no other libraries. Built by
 `build/scripts/blfs/98-apps.sh`. MIT.

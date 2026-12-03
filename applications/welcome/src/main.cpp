@@ -12,6 +12,7 @@
 #include <QtWidgets>
 #include <QLocalServer>
 #include <QLocalSocket>
+#include <cstdio>
 #include <cstring>
 #include <functional>
 #include <unistd.h>
@@ -43,6 +44,49 @@ static QString settingsPath()
 static bool isLive()
 {
     return QFileInfo::exists(QStringLiteral("/run/nukeos/live"));
+}
+
+// Single instance: the socket lives in the user's own runtime directory
+// ($XDG_RUNTIME_DIR, else Qt's RuntimeLocation), never under a shared /tmp
+// name another user could take. A directory that is not ours or is writable
+// by others is not used; then there is simply no single-instance check.
+static QString instanceSocketPath()
+{
+    const auto usable = [](const QString &dir) {
+        const QFileInfo fi(dir);
+        return !dir.isEmpty() && fi.isAbsolute() && fi.isDir() && fi.ownerId() == getuid()
+            && !(fi.permissions() & (QFileDevice::WriteGroup | QFileDevice::WriteOther));
+    };
+    QString dir = qEnvironmentVariable("XDG_RUNTIME_DIR");
+    if (!usable(dir))
+        dir = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+    return usable(dir) ? dir + QStringLiteral("/nuke-welcome.socket") : QString();
+}
+
+// Returns false only when another instance answered (it raises its window).
+// Any failure to listen is logged and the window is shown anyway.
+static bool claimSingleInstance(QLocalServer &server, const QString &path)
+{
+    if (path.isEmpty()) {
+        std::fputs("nuke-welcome: no private runtime directory, single-instance check skipped\n", stderr);
+        return true;
+    }
+    {
+        QLocalSocket probe;
+        probe.connectToServer(path);
+        if (probe.waitForConnected(300))
+            return false;
+    }
+    server.setSocketOptions(QLocalServer::UserAccessOption);
+    if (server.listen(path))
+        return true;
+    // Nobody answered the probe, so a socket file left there is stale.
+    if (server.serverError() == QAbstractSocket::AddressInUseError && QLocalServer::removeServer(path)
+        && server.listen(path))
+        return true;
+    std::fprintf(stderr, "nuke-welcome: cannot listen on %s: %s\n", qPrintable(path),
+                 qPrintable(server.errorString()));
+    return true;
 }
 
 static bool has(const QString &program)
@@ -172,6 +216,8 @@ protected:
         s.setValue(QStringLiteral("shown"), true);
         s.setValue(QStringLiteral("showAtLogin"), m_again->isChecked());
         s.sync();
+        if (s.status() != QSettings::NoError)
+            std::fprintf(stderr, "nuke-welcome: could not save %s\n", qPrintable(settingsPath()));
         QWidget::closeEvent(e);
     }
 
@@ -227,15 +273,9 @@ int main(int argc, char **argv)
     QApplication::setApplicationDisplayName(QStringLiteral("Welcome"));
     QGuiApplication::setDesktopFileName(QStringLiteral("nuke-welcome"));
     // One window: a second start (the menu entry) raises it.
-    const QString name = QStringLiteral("nuke-welcome-%1").arg(getuid());
-    {
-        QLocalSocket probe;
-        probe.connectToServer(name);
-        if (probe.waitForConnected(300)) return 0;
-    }
-    QLocalServer::removeServer(name);
     QLocalServer server;
-    server.listen(name);
+    if (!claimSingleInstance(server, instanceSocketPath()))
+        return 0;
     app.setStyleSheet(QString::fromLatin1(STYLE));
     Window w;
     QObject::connect(&server, &QLocalServer::newConnection, &w, [&] {
