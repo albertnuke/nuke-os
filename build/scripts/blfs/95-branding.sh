@@ -261,6 +261,7 @@ b_nuke-branding() {
   ln -sfv /usr/share/fontconfig/conf.avail/56-nukeos-fonts.conf /etc/fonts/conf.d/56-nukeos-fonts.conf
   fc-cache -f
   [[ $(fc-match sans-serif) == Inter* && $(fc-match monospace) == JetBrainsMono* ]]
+  [[ $(fc-match system-ui) == Inter* ]]
 
   # Terminal: Nuke colour scheme, JetBrains Mono, no tab bar for one tab.
   install -vm644 "$B/qterminal/Nuke.colorscheme" /usr/share/qtermwidget6/color-schemes/
@@ -285,6 +286,7 @@ b_nuke-branding() {
   sed -e 's|^Wallpaper=.*|Wallpaper=/usr/share/backgrounds/nukeos/nukeos-wallpaper.png|' \
       -e 's/^WallpaperMode=.*/WallpaperMode=zoom/' -e 's/^BgColor=.*/BgColor=#03060C/' \
       -e 's/^DesktopShortcuts=.*/DesktopShortcuts=Home, Trash/' \
+      -e 's/^Font=.*/Font="Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"/' \
       /usr/share/pcmanfm-qt/lxqt/settings.conf > /etc/xdg/pcmanfm-qt/lxqt/settings.conf
   # LXQt's labwc defaults (copied to each user's ~/.config/labwc on first
   # login): Nuke theme, Papirus icons, smaller titles, Ctrl+Alt+L also locks.
