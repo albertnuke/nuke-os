@@ -12,8 +12,10 @@ LXQtPanel #BackgroundWidget {
     background: rgba(22, 25, 31, 84%);
     border: 1px solid rgba(255, 255, 255, 22);
     border-radius: 18px;
-    margin: 4px 0px 10px 0px;
-    padding: 0px 8px;
+    /* panelSize=72 in panel.conf: a 50 px bar floating 16 px above the
+       screen edge (the reserved strip below it stays transparent). */
+    margin: 6px 0px 16px 0px;
+    padding: 0px 10px;
 }
 
 LXQtPanelPlugin > QToolButton,
@@ -24,35 +26,42 @@ LXQtPanelPlugin > QToolButton,
     border-radius: 12px;
     margin: 3px 2px;
     padding: 3px;
-    background: transparent;
+    background-color: transparent;
 }
 
 LXQtPanelPlugin > QToolButton:hover,
 #QuickLaunch QToolButton:hover,
 #TaskBar QToolButton:hover,
 #FancyMenu:hover {
-    background: rgba(255, 255, 255, 24);
+    background-color: rgba(255, 255, 255, 24);
 }
 
 LXQtPanelPlugin > QToolButton:pressed,
 #QuickLaunch QToolButton:pressed,
 #TaskBar QToolButton:pressed,
 #FancyMenu:pressed {
-    background: rgba(31, 107, 255, 90);
+    background-color: rgba(31, 107, 255, 90);
 }
 
-/* Running applications: icon only; the active one sits on a soft blue tile
- * with an Ion Blue bar under it. */
+/* Running applications: icon only, a small dot under each one (as a dock
+ * shows them), the active window on a soft blue tile with a short Ion Blue
+ * pill instead of the dot. The marks are SVGs of this theme, drawn as the
+ * button's background image (LXQt resolves url() against the theme). */
 #TaskBar QToolButton {
     color: #C9CFDA;
+    background-image: url(nuke-dock-running.svg);
+    background-position: bottom center;
+    background-repeat: no-repeat;
+    background-origin: border;
 }
 #TaskBar QToolButton:on {
     color: #FFFFFF;
-    background: rgba(31, 107, 255, 45);
-    border-bottom: 3px solid #1F6BFF;
+    background-color: rgba(31, 107, 255, 45);
+    background-image: url(nuke-dock-active.svg);
 }
+#TaskBar QToolButton:on:hover { background-color: rgba(31, 107, 255, 70); }
 #TaskBar QToolButton[urgent="true"] {
-    background: rgba(245, 165, 36, 80);
+    background-color: rgba(245, 165, 36, 80);
 }
 
 /* The thin separator after the logo button (the "lined" spacer plugin; it is
@@ -71,17 +80,24 @@ SpacerWidget[type="lined"][orientation="horizontal"] {
 
 /* ---------------------------------------------------------------------------
  * Launcher (the fancy menu's popup window, objectName "TopLevelFancyMenu"):
- * a large "Search anything" field, the categories as a sidebar of pills
- * (categoriesAtRight=false in panel.conf), applications as an icon grid with
- * labels under the icons, the about/settings/power buttons at the bottom.
- * (A Wayland popup cannot be translucent here, so its corners stay square;
- * the rounding is on everything inside it.)
+ * a large "Search anything" field, the categories as pill-shaped chips, the
+ * applications as an icon grid with labels under the icons, the about /
+ * settings / power buttons at the bottom.
+ *
+ * Chips: lxqt-panel 2.4.1 puts the category list (a QListView, "CategoryView")
+ * beside the grid, never above it (plugin-fancymenu/lxqtfancymenuwindow.cpp:
+ * an QHBoxLayout, left or right). Its flow is switched here from a column to
+ * rows that wrap, so the categories read as a block of chips in the left
+ * column. The list's three separators stay (the plugin paints them itself,
+ * as a faint line above the row they fall in).
+ * A Wayland popup cannot be translucent here, so the window's own corners
+ * stay square; the rounding is on everything inside it.
  * --------------------------------------------------------------------------- */
 #TopLevelFancyMenu {
     background: #1C1F26;
-    border: 1px solid #343A46;
-    min-width: 820px;
-    min-height: 580px;
+    border: 1px solid #3A404C;
+    min-width: 860px;
+    min-height: 600px;
     color: #E8ECF4;
 }
 #TopLevelFancyMenu QLineEdit {
@@ -90,8 +106,8 @@ SpacerWidget[type="lined"][orientation="horizontal"] {
     background-origin: padding;
     border: 1px solid #343A46;
     border-radius: 12px;
-    padding: 9px 12px 9px 38px;
-    margin: 6px 6px 10px 6px;
+    padding: 10px 12px 10px 38px;
+    margin: 8px 8px 12px 8px;
     font-size: 11pt;
     color: #E8ECF4;
     selection-background-color: #1F6BFF;
@@ -99,48 +115,63 @@ SpacerWidget[type="lined"][orientation="horizontal"] {
 }
 #TopLevelFancyMenu QLineEdit:focus { border: 1px solid #1F6BFF; }
 
+/* Grid: 5 columns at the minimum width, 48 px icons, two text lines' room
+ * (labels still end in "..." when longer than a cell, like the reference). */
 #TopLevelFancyMenu #AppView {
     qproperty-viewMode: IconMode;
     qproperty-movement: Snap;
     qproperty-resizeMode: Adjust;
     qproperty-wordWrap: false;
     qproperty-textElideMode: ElideRight;
-    qproperty-iconSize: 40px 40px;
-    qproperty-gridSize: 112px 92px;
+    qproperty-uniformItemSizes: true;
+    qproperty-iconSize: 48px 48px;
+    qproperty-gridSize: 116px 104px;
     qproperty-spacing: 0;
     border: none;
     background: transparent;
     color: #E8ECF4;
+    font-size: 9pt;
 }
 #TopLevelFancyMenu #AppView::item {
     color: #E8ECF4;
     border: none;
     border-radius: 12px;
-    padding: 6px 2px;
+    padding: 8px 4px 6px 4px;
+    margin: 2px;
 }
 #TopLevelFancyMenu #AppView::item:hover { background: rgba(255, 255, 255, 20); }
 #TopLevelFancyMenu #AppView::item:selected { background: rgba(31, 107, 255, 70); color: #FFFFFF; }
 
+/* Category chips: pill-shaped, Slate, the current one filled Ion Blue. */
 #TopLevelFancyMenu #CategoryView {
+    qproperty-flow: LeftToRight;
+    qproperty-isWrapping: true;
+    qproperty-resizeMode: Adjust;
+    qproperty-spacing: 3;
+    qproperty-iconSize: 16px 16px;
     border: none;
     background: transparent;
     color: #C9CFDA;
-    qproperty-iconSize: 18px 18px;
+    max-width: 330px;
+    margin: 0px 6px 0px 2px;
 }
 #TopLevelFancyMenu #CategoryView::item {
-    border: none;
+    border: 1px solid #343A46;
     border-radius: 15px;
-    padding: 7px 12px;
-    margin: 1px 6px;
+    background: #252A33;
+    padding: 5px 12px 5px 9px;
+    margin: 3px 1px;
 }
-#TopLevelFancyMenu #CategoryView::item:hover { background: #252A33; color: #FFFFFF; }
-#TopLevelFancyMenu #CategoryView::item:selected { background: #1F6BFF; color: #FFFFFF; }
+#TopLevelFancyMenu #CategoryView::item:hover { background: #2C313B; border-color: #4A5263; color: #FFFFFF; }
+#TopLevelFancyMenu #CategoryView::item:selected { background: #1F6BFF; border-color: #1F6BFF; color: #FFFFFF; }
 
 #TopLevelFancyMenu QLabel { color: #9AA3B2; }
+/* Footer buttons (about, settings, power): round, quiet until hovered. */
 #TopLevelFancyMenu QToolButton {
     border: none;
-    border-radius: 10px;
+    border-radius: 18px;
     padding: 6px;
+    margin: 4px 2px 2px 2px;
     background: transparent;
 }
 #TopLevelFancyMenu QToolButton:hover, #TopLevelFancyMenu QToolButton:focus { background: #252A33; border: none; }
@@ -152,7 +183,9 @@ SpacerWidget[type="lined"][orientation="horizontal"] {
     border-radius: 4px;
     min-height: 32px;
 }
+#TopLevelFancyMenu QScrollBar::handle:vertical:hover { background-color: #4A5263; }
 #TopLevelFancyMenu QScrollBar::add-line, #TopLevelFancyMenu QScrollBar::sub-line { height: 0px; }
+#TopLevelFancyMenu QScrollBar::add-page, #TopLevelFancyMenu QScrollBar::sub-page { background: transparent; }
 
 /* Menus and tooltips opened from the panel. */
 QMenu {
@@ -161,7 +194,7 @@ QMenu {
     padding: 6px;
     color: #E8ECF4;
 }
-QMenu::item { padding: 7px 28px 7px 12px; border-radius: 8px; }
+QMenu::item { padding: 7px 28px 7px 12px; border-radius: 8px; margin: 1px 0px; }
 QMenu::item:selected { background: #1F6BFF; color: #FFFFFF; }
 QMenu::separator { height: 1px; background: #2C313B; margin: 5px 8px; }
 QToolTip {
