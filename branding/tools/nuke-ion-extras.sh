@@ -31,4 +31,6 @@ K=/usr/share/Kvantum/KvNuke
 python3 -I "$B/kvantum/kvnuke-ion.py" $K
 grep -q '^frame.element=ion-button' $K/KvNuke.kvconfig
 grep -q 'id="ion-button-normal-topleft"' $K/KvNuke.svg
+grep -q 'id="expand-ion-button-normal-topleft"' $K/KvNuke.svg
+grep -q 'id="ion-focus-topleft"' $K/KvNuke.svg
 [[ -s $O/close_hover-active.png && -s $O/close_hover-inactive.png ]]

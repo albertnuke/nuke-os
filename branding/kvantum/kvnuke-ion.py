@@ -15,7 +15,7 @@ kvconfig sections of the controls the Ion look cares about at them:
   scroll bar handles          thin round pills, Ion Blue while dragged
   scroll-area frames          one quiet Seam line, focused or not (no accent
                               frame around a whole file view)
-  keyboard focus              a rounded Ion Hover ring instead of dots
+  keyboard focus              a thin solid Ion Hover ring instead of dots
 
 Kvantum draws a frame from nine pieces, "<element>-<state>-<part>" (part:
 top, bottom, left, right, topleft, topright, bottomleft, bottomright), and
@@ -81,10 +81,7 @@ ELEMENTS = {
         "normal": ("none", "#2C313B"), "focused": ("none", "#2C313B"),
         "pressed": ("none", "#2C313B"), "toggled": ("none", "#2C313B"),
         "disabled": ("none", "#262A31")},
-    "ion-focus": {    # keyboard focus ring
-        "normal": ("none", "#3A6FD8"), "focused": ("none", "#3A6FD8"),
-        "pressed": ("none", "#3A6FD8"), "toggled": ("none", "#3A6FD8"),
-        "disabled": ("none", "#3A6FD8")},
+    # (the keyboard focus ring, "ion-focus", has no states: focus_ring())
 }
 
 # 8 px elements that also get "expand-" copies (see the docstring). The pill
@@ -127,6 +124,8 @@ SECTIONS = {
     "Focus": {"frame": "true", "frame.element": "ion-focus", "interior": "false",
               "frame.expansion": "16"},
 }
+
+FOCUS = "#3A6FD8"  # Ion Hover: the keyboard focus ring
 
 KNOB = {  # slider handle: state -> (fill, ring)
     "normal": ("#FFFFFF", "#1F6BFF"), "focused": ("#FFFFFF", "#3D82FF"),
@@ -190,6 +189,40 @@ def pieces(name, state, spec, x0, y0):
     return out
 
 
+def focus_ring(x0, y0):
+    """The keyboard focus ring. PE_FrameFocusRect draws the Focus section's
+    element with no state ("ion-focus-<part>"), expansion 0 and the frame
+    capped at 2 px (Kvantum.cpp:3059-3071), so each piece is filled
+    edge to edge: a solid ring as thick as Focus' frame (1 px)."""
+    out, x = [], x0
+    for part in ("topleft", "topright", "bottomright", "bottomleft", "top", "bottom", "left", "right"):
+        out.append('<g id="ion-focus-%s"><rect x="%d" y="%d" width="4" height="4" fill="%s"/></g>'
+                   % (part, x, y0, FOCUS))
+        x += 6
+    return out
+
+
+# KvAdaptaDark's own focused scroll-area frame, "common-focused" (a 1.5 px
+# accent line; the blue frame around pcmanfm-qt's file view in the 0.2.1
+# preview): its accent becomes Seam, so no process, state or fallback can
+# draw an accent frame around a view.
+COMMON_FOCUSED = re.compile(r'(<g id="common-focused-(?:left|topleft)"[^>]*>)(.*?)(</g>)', re.S)
+
+
+def quiet_common_focused(svg):
+    n = 0
+
+    def sub(m):
+        nonlocal n
+        body, k = re.subn(r"fill:#1f6bff", "fill:#2c313b", m.group(2), flags=re.I)
+        n += k
+        return m.group(1) + body + m.group(3)
+    svg = COMMON_FOCUSED.sub(sub, svg)
+    if n != 2:
+        sys.exit("kvnuke-ion: expected 2 accent fills in common-focused-{left,topleft}, found %d" % n)
+    return svg
+
+
 def knob(state, x0, y0):
     fill, ring = KNOB[state]
     s = 20
@@ -210,6 +243,7 @@ def svg_elements():
     for st in STATES:
         out.append(knob(st, 0, y))
         y += 24
+    out += focus_ring(0, y)
     out.append('</g>')
     return "\n".join(out) + "\n"
 
@@ -253,7 +287,7 @@ def main():
     cut = s.rstrip().rfind("</svg>")
     if cut < 0:
         sys.exit("kvnuke-ion: no </svg> in %s" % svg)
-    s = s[:cut] + svg_elements() + s[cut:]
+    s = quiet_common_focused(s[:cut]) + svg_elements() + s[cut:]
     c = cfg.read_text()
     done = {}
     for sec, keys in SECTIONS.items():
@@ -278,6 +312,8 @@ def main():
                 need += ["expand-" + n for n in need]
                 if keys.get("frame.expansion") != "%d" % (2 * R):
                     sys.exit("kvnuke-ion: [%s] needs frame.expansion=%d for %d px corners" % (sec, 2 * R, R))
+            if sec == "Focus":  # drawn without a state (PE_FrameFocusRect)
+                need = ["%s-%s" % (el, p) for p in ("top", "topleft", "bottomright")]
             for n in need:
                 if 'id="%s"' % n not in s:
                     sys.exit("kvnuke-ion: [%s] %s names %s, which is not in the SVG" % (sec, k, n))
