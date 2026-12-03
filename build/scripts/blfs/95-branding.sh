@@ -122,21 +122,13 @@ b_jetbrains-mono() {
 }
 
 b_papirus() {
-  # Icon theme (Papirus-Dark; Papirus holds the shared icons). Folders in the
-  # Nuke cyan: point the folder links at the -cyan variants, as the upstream
-  # papirus-folders tool does.
+  # Icon theme (Papirus-Dark; Papirus holds the shared icons). Folders keep
+  # Papirus' own blue, which matches the Ion accent (Albert, 2026-12-02; until
+  # then they were relinked to the -cyan variants).
   unpack papirus-icon-theme-20260801.tar.gz
   rm -rf /usr/share/icons/{Papirus,Papirus-Dark}
   cp -a Papirus Papirus-Dark /usr/share/icons/
   install -v -Dm644 LICENSE /usr/share/licenses/papirus-icon-theme/LICENSE
-  local l t n=0
-  while IFS= read -r -d '' l; do
-    t=$(readlink "$l"); [[ $t == *-blue* ]] || continue
-    [[ -e $(dirname "$l")/${t/-blue/-cyan} ]] || continue
-    ln -sfn "${t/-blue/-cyan}" "$l"; n=$((n + 1))
-  done < <(find /usr/share/icons/Papirus /usr/share/icons/Papirus-Dark -path '*/places/*' -type l -print0)
-  echo "folder links recoloured: $n"
-  (( n > 100 ))
   gtk-update-icon-cache -q -f /usr/share/icons/Papirus 2>/dev/null || true
 }
 
