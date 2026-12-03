@@ -13,18 +13,32 @@ one tilted orbit with its electron, and a glowing nucleus where the N's
 diagonal crosses the centre. Use `nukeos-mark-small.svg` (no orbit, heavier
 strokes) at 16–48 px.
 
-| Colour | Hex | Use |
+Palette **"Ion"** (NUKE-016): dark graphite glass on a luminous electric-blue
+field. One bright accent (Ion Blue) marks the current thing everywhere: the
+selected sidebar pill, the primary button, the focused field, progress.
+
+| Name | Hex | Use |
 |---|---|---|
-| Night | `#03060C` | deepest background: wallpaper corner, splash, login |
-| Navy | `#0B111D` | windows (Qt palette, KvNuke) |
-| Base | `#090E19` | text fields, lists |
-| Surface | `#0C1322` | title bars, cards, menus |
-| Line | `#22304A` | borders, separators |
-| Cyan | `#22D3EE` | accent, focus, highlights |
-| Sky | `#0EA5E9` | gradients |
-| Ice | `#A5F3FC` | nucleus, light accents |
-| Text | `#E6EDF7` | text on dark |
-| Highlight | `#0E7490` | selection behind white text |
+| Ion Deep | `#04105E` | darkest blue: wallpaper corner, boot splash, GRUB |
+| Ion Field | `#0A2BD6` | the wallpaper's blue field |
+| Ion Glow | `#1E4DFF` | the wallpaper's bright corner and bloom |
+| Ion Blue | `#1F6BFF` | accent: selection pills, primary buttons, focus, progress |
+| Ion Hover | `#3D82FF` | accent hover / pressed-light |
+| Halo | `#9FE6FF` | orb rim, links, light accents |
+| Graphite | `#1C1F26` | window surfaces, title bars, menus |
+| Slate | `#252A33` | cards, raised rows, hover |
+| Abyss | `#15181F` | text fields, lists, terminal background |
+| Seam | `#343A46` | borders and separators (about white at 8%) |
+| Dock Glass | `#16191F` at 82% | dock, launcher, notifications (translucent, no blur) |
+| Frost | `#E8ECF4` | text |
+| Mist | `#9AA3B2` | secondary text |
+| Flare Red | `#E5484D` | destructive actions, errors |
+| Reactor Cyan | `#22D3EE` | the logo mark's edge only |
+
+Why: graphite surfaces stay neutral, so the colourful Papirus icons and the
+blue wallpaper carry the colour; a single saturated accent keeps the
+"current item" obvious; radii are 8 px (buttons, fields), 12 px (cards,
+windows' content), 14 px (window corners) and 18 px (dock, launcher).
 
 Typefaces: Inter for the interface, JetBrains Mono for terminals and code
 (fontconfig defaults, `fonts/56-nukeos-fonts.conf`); DejaVu Sans in the
@@ -36,10 +50,10 @@ artwork's wordmark (bold "NUKE", regular cyan "OS") and the GRUB menu.
 |---|---|
 | `artwork/nukeos-mark*.svg` | icon theme `hicolor` (`nukeos`, 16–512 px + scalable), `/usr/share/pixmaps/nukeos.png`, os-release `LOGO=nukeos` |
 | `artwork/nukeos-logo.svg`, `nukeos-wordmark.svg` | `/usr/share/nukeos/artwork/` |
-| `artwork/nukeos-wallpaper.svg` | `/usr/share/backgrounds/nukeos/` (SVG, 3840×2160 and 1920×1080 PNG); default desktop wallpaper "Nucleus" (no text) |
-| `artwork/nukeos-wallpaper-{centre,midnight}.svg` | variants "Nucleus Centre" and "Midnight" (SVG + 3840×2160 PNG), listed in LXQt's wallpaper picker (`/usr/share/lxqt/wallpapers/nukeos-*.png`) |
-| `artwork/grub-background.svg` | GRUB menu and login screen background (the default wallpaper) |
-| `artwork/lock-background.svg` | lock screen background (darkened wallpaper with the mark) |
+| `artwork/nukeos-wallpaper.svg` | `/usr/share/backgrounds/nukeos/` (SVG, 3840×2160 and 1920×1080 PNG); default desktop wallpaper "Ion" (no text) |
+| `artwork/nukeos-wallpaper-{centre,midnight}.svg` | variants "Ion Centre" and "Ion Night" (SVG + 3840×2160 PNG), listed in LXQt's wallpaper picker (`/usr/share/lxqt/wallpapers/nukeos-*.png`) |
+| `artwork/grub-background.svg` | GRUB menu and login screen background (the "Ion" wallpaper) |
+| `artwork/lock-background.svg` | lock and login screen background ("Ion Centre", dimmed) |
 | `plymouth/nuke/`, `artwork/splash-*.svg` | boot splash, `/usr/share/plymouth/themes/nuke` |
 | `grub/nuke/theme.txt` | boot menu theme on the ISO (`/boot/grub/themes/nuke`) |
 | `sddm/nuke/` | login screen theme, `/usr/share/sddm/themes/nuke` |
