@@ -172,7 +172,8 @@ b_nuke-branding() {
   done
   install -vDm644 /usr/share/icons/hicolor/128x128/apps/nukeos.png /usr/share/pixmaps/nukeos.png
 
-  # Wallpaper (also listed in LXQt's wallpaper picker).
+  # Wallpapers (all listed in LXQt's wallpaper picker). The default is
+  # "Ion Night" (nukeos-wallpaper-midnight; Albert, 2026-12-02).
   install -vd /usr/share/backgrounds/nukeos
   install -vm644 "$A/nukeos-wallpaper.svg" /usr/share/backgrounds/nukeos/
   $R "$A/nukeos-wallpaper.svg" /usr/share/backgrounds/nukeos/nukeos-wallpaper.png 3840 2160
@@ -250,8 +251,8 @@ b_nuke-branding() {
   cat "$B/lxqt/nuke-runner.qss" >> $L/lxqt-runner.qss
   install -vm644 "$B/lxqt/nuke-search.svg" $L/nuke-search.svg
   install -vm644 "$A/nukeos-mark-small.svg" $L/mainmenu.svg
-  printf 'wallpapers/size=1\nwallpapers/1/file=../../../backgrounds/nukeos/nukeos-wallpaper.png\n' > $L/wallpaper.cfg
-  $R "$A/nukeos-wallpaper.svg" $L/preview.png 400 225
+  printf 'wallpapers/size=1\nwallpapers/1/file=../../../backgrounds/nukeos/nukeos-wallpaper-midnight.png\n' > $L/wallpaper.cfg
+  $R "$A/nukeos-wallpaper-midnight.svg" $L/preview.png 400 225
   install -vm644 "$B/lxqt/Nuke.palette" /usr/share/lxqt/palettes/Nuke
 
   # labwc window theme "Nuke".
@@ -295,7 +296,7 @@ b_nuke-branding() {
   for s in pcmanfm-qt qterminal lxqt-config; do
     [[ -f /usr/share/applications/$s.desktop ]] || die "panel launcher $s.desktop missing"
   done
-  sed -e 's|^Wallpaper=.*|Wallpaper=/usr/share/backgrounds/nukeos/nukeos-wallpaper.png|' \
+  sed -e 's|^Wallpaper=.*|Wallpaper=/usr/share/backgrounds/nukeos/nukeos-wallpaper-midnight.png|' \
       -e 's/^WallpaperMode=.*/WallpaperMode=zoom/' -e 's/^BgColor=.*/BgColor=#03060C/' \
       -e 's/^DesktopShortcuts=.*/DesktopShortcuts=Home, Trash/' \
       -e 's/^Font=.*/Font="Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"/' \

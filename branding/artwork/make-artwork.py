@@ -6,9 +6,9 @@ Usage: python3 make-artwork.py      (writes the SVG files next to this script)
   nukeos-mark.svg        logo mark: hexagonal core cell, "N", one orbit, nucleus
   nukeos-mark-small.svg  the mark for 16-48 px (no orbit, heavier strokes)
   nukeos-logo.svg        mark + "NUKE OS" wordmark
-  nukeos-wallpaper.svg   default wallpaper "Ion", 3840x2160 (no text)
+  nukeos-wallpaper.svg   wallpaper "Ion", 3840x2160 (no text)
   nukeos-wallpaper-centre.svg    variant "Ion Centre" (orb centred)
-  nukeos-wallpaper-midnight.svg  variant "Ion Night" (darker, calmer)
+  nukeos-wallpaper-midnight.svg  DEFAULT wallpaper "Ion Night" (darker, calmer)
 
 Palette "Ion" (branding/README.md): Ion Field #0A2BD6, Ion Glow #1E4DFF,
 Ion Blue #1F6BFF (accent), Halo #9FE6FF, Graphite #1C1F26 (surfaces).
@@ -153,10 +153,11 @@ if __name__ == '__main__':
           wallpaper(CX=1920, CY=1080))
     write('nukeos-wallpaper-midnight.svg', 'Nuke OS wallpaper "Ion Night", 3840x2160.', 3840, 2160,
           wallpaper(night=True))
-    # GRUB menu and login screen background: the default wallpaper (GRUB draws
-    # its menu on a dark translucent box; the greeter draws its own glass card).
-    write('grub-background.svg', 'GRUB menu and login screen background: the Ion wallpaper.', 3840, 2160,
-          wallpaper())
+    # GRUB menu and login screen background: the default wallpaper, Ion Night
+    # (GRUB draws its menu on a dark translucent box; the greeter draws its own
+    # glass card).
+    write('grub-background.svg', 'GRUB menu and login screen background: the Ion Night wallpaper.', 3840, 2160,
+          wallpaper(night=True))
     # Lock and login screen background: Ion Centre, lightly dimmed, so the
     # clock (greeter) and the ring (swaylock) sit on the orb and stay readable.
     write('lock-background.svg', 'Lock and login screen background: Ion Centre, dimmed.', 3840, 2160,

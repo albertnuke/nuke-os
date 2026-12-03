@@ -12,7 +12,8 @@
   next screen, microphone mute key.
 - **New look "Ion"**: dark graphite glass on a luminous electric-blue
   wallpaper (original artwork: an orb holding the Nuke core cell, light
-  ribbons; variants "Ion Centre" and "Ion Night"). Ion Blue accent
+  ribbons; three variants, the darker "Ion Night" is the default, also
+  behind GRUB and the login screen). Ion Blue accent
   everywhere: selections, primary buttons, focus, progress.
 - **Floating dock**: the panel is a rounded, centred bar with a gap to the
   screen edge: the Nuke logo (application menu), a separator, pinned apps,
