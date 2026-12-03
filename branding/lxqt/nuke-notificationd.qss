@@ -1,22 +1,35 @@
 /* Nuke OS "Ion": notification cards (appended; later rules win). Graphite
  * glass with a thin light border and the large radius used by the dock and
- * launcher; the application name in Halo. Original work, MIT. */
+ * launcher (18 px); the application name small in Halo, the summary in
+ * medium weight, the body in Mist. Placement, width and spacing are in
+ * /etc/xdg/lxqt/notifications.conf. Original work, MIT. */
 Notification {
     color: #E8ECF4;
     background: rgba(28, 31, 38, 94%);
-    border: 1px solid rgba(255, 255, 255, 24);
-    border-radius: 16px;
-    margin: 4px;
+    border: 1px solid rgba(255, 255, 255, 26);
+    border-radius: 18px;
+    margin: 0px;
+    padding: 6px 4px;
 }
-#appLabel { color: #9FE6FF; font-weight: 600; }
-#summaryLabel { font-weight: 600; }
+Notification:hover { background: rgba(37, 42, 51, 96%); }
+#appLabel { color: #9FE6FF; font-size: 8pt; font-weight: 600; }
+#summaryLabel { color: #FFFFFF; font-weight: 600; }
 #bodyLabel { color: #C9CFDA; }
-#closeButton:hover { border: none; border-radius: 8px; background: rgba(229, 72, 77, 160); }
+#iconLabel { margin: 2px 4px 0px 2px; }
+#closeButton { border: none; border-radius: 10px; background: transparent; }
+#closeButton:hover { background: rgba(229, 72, 77, 170); }
 Notification QPushButton {
     background: #252A33;
     color: #E8ECF4;
     border: 1px solid #343A46;
     border-radius: 8px;
-    padding: 5px 12px;
+    padding: 5px 14px;
 }
-Notification QPushButton:hover { background: #1F6BFF; border-color: #1F6BFF; }
+Notification QPushButton:hover { background: #2C313B; border-color: #4A5263; }
+Notification QPushButton:default, Notification QPushButton:focus { background: #1F6BFF; border-color: #1F6BFF; color: #FFFFFF; }
+Notification QComboBox {
+    background: #252A33;
+    border: 1px solid #343A46;
+    border-radius: 8px;
+    padding: 4px 10px;
+}
