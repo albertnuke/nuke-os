@@ -1,5 +1,32 @@
 # Changelog
 
+## Unreleased (NUKE-016 desktop overhaul)
+
+### Added
+- **Welcome window** at the first login (live and installed): install (live
+  only), Wi-Fi, Displays, Software, Settings, a getting-started guide with
+  the keyboard shortcuts (`/usr/share/doc/nukeos/GETTING-STARTED.md`).
+- **Keyboard shortcuts**: Super opens the menu, Super+E files, Super+T /
+  Ctrl+Alt+T terminal, Super+Space run, Super+I settings, Super+P displays,
+  Super+L lock, Super+arrows snap/maximize, Super+Shift+arrows move to the
+  next screen, microphone mute key.
+- Wallpapers "Nucleus Centre" and "Midnight"; **Text Editor** (nano) as the
+  default for text files; GTK and GSettings dark defaults.
+- Installer: two more slides; each slide now stays 6 s instead of 2 s.
+
+### Changed
+- Default wallpaper without the faint "NUKE OS" text; panel clock shows the
+  date; window titles in Inter; the Nuke Software launcher in the panel.
+
+### Fixed
+- LXQt's labwc autostart ran swaybg and wlopm, which are not installed, and
+  a second swayidle; its root menu could start a second LXQt session; the
+  window keys for featherpad and screengrab pointed at missing programs.
+- The panel loaded the X11-only system tray; pcmanfm-qt named the
+  elementary icon theme, lxqt-archiver and lxsudo, none of them installed;
+  the title bar layout asked for a window icon although labwc is built
+  without window icons. KNOWN_ISSUES still said nmtui was missing.
+
 ## 0.2.1 Alpha (development build)
 
 Fixes for problems found on the first real computer that ran Nuke OS.

@@ -91,7 +91,13 @@ does differently from a mature distribution:
   not the initramfs, and hands over to SDDM; under emulation it is visible for
   about 2 s. On hardware it covers most of the boot. The test renders it on
   demand.
-- **No `nmtui`.** It needs newt; `nmcli` and the nm-tray applet are installed.
+- **No screenshot tool.** Nothing like grim or screengrab is in the image
+  yet, so the Print key does nothing (it is deliberately not bound).
+- **GTK apps and the dark theme.** GTK and GSettings defaults ask for the
+  dark Adwaita look (`/etc/xdg/gtk-*/settings.ini`, a GSettings override).
+  Flatpak apps read the colour scheme through the desktop portal instead;
+  whether LXQt's portal passes "dark" on is not verified, so some Flatpak
+  GTK apps may still open light.
 - **Live session is not locked.** The live user has no password, so the lock
   screen would have no way back in: `nuke-lock` refuses and says so. Set a
   password with `passwd` to use it. Installed systems (0.3) have passwords.
