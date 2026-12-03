@@ -1,7 +1,9 @@
 // Nuke OS login screen (SDDM greeter theme). Original work for Nuke OS, MIT.
 // Uses SDDM's greeter API: sddm (login/powerOff/reboot/suspend, loginFailed),
 // userModel, sessionModel, config (theme.conf). Qt Quick + Qt Quick Controls,
-// every control drawn by this theme (dark, flat, rounded).
+// every control drawn by this theme. Look: palette "Ion" (branding/README.md):
+// the blue wallpaper, a big stacked clock (hours over minutes, the date small
+// above), a Graphite glass card with the user and password, Ion Blue accent.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -10,27 +12,30 @@ Rectangle {
     id: root
     width: 1920
     height: 1080
-    color: "#03060C"
+    color: "#04105E"
 
-    readonly property color accent: config.accent || "#22D3EE"
-    readonly property color accentDim: "#0E7490"
-    readonly property color text: "#E6EDF7"
-    readonly property color muted: "#94A3B8"
-    readonly property color field: "#0C1322"
-    readonly property color fieldBorder: "#22304A"
-    readonly property color danger: "#FCA5A5"
+    readonly property color accent: config.accent || "#1F6BFF"
+    readonly property color accentDim: "#1A56D6"
+    readonly property color accentHover: "#3D82FF"
+    readonly property color text: "#E8ECF4"
+    readonly property color muted: "#9AA3B2"
+    readonly property color glass: "#C71C1F26"      // Graphite at 78 %
+    readonly property color field: "#252A33"
+    readonly property color fieldBorder: "#343A46"
+    readonly property color hover: "#2C313B"
+    readonly property color danger: "#FF8A8E"
     readonly property string uiFont: config.font || "Inter"
     property int sessionIndex: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
     property int userIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
 
-    // ---- background: the wallpaper, darkened -------------------------------
+    // ---- background: the wallpaper, lightly dimmed ---------------------------
     Image {
         anchors.fill: parent
         source: config.background
         fillMode: Image.PreserveAspectCrop
         asynchronous: false
     }
-    Rectangle { anchors.fill: parent; color: "#02040A"; opacity: 0.5 }
+    Rectangle { anchors.fill: parent; color: "#020726"; opacity: 0.28 }
 
     Connections {
         target: sddm
@@ -51,47 +56,73 @@ Rectangle {
         return r && r.length ? r : (userData(Qt.UserRole + 1) || "")
     }
 
-    // ---- clock and date --------------------------------------------------
+    // ---- stacked clock: the date small, hours over minutes ------------------
     Column {
-        anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: parent.height * 0.09 }
-        spacing: 4
-        Text {
-            id: clock
-            anchors.horizontalCenter: parent.horizontalCenter
-            color: root.text
-            font { family: root.uiFont; pixelSize: 96; weight: Font.Light }
-            text: Qt.formatTime(new Date(), "hh:mm")
-        }
+        id: clockBox
+        anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: parent.height * 0.07 }
+        spacing: 0
         Text {
             id: date
             anchors.horizontalCenter: parent.horizontalCenter
-            color: root.muted
-            font { family: root.uiFont; pixelSize: 22 }
+            color: root.text
+            opacity: 0.9
+            font { family: root.uiFont; pixelSize: 22; weight: Font.Medium }
             text: Qt.formatDate(new Date(), "dddd, d MMMM")
+        }
+        Text {
+            id: hours
+            anchors.horizontalCenter: parent.horizontalCenter
+            color: root.text
+            font { family: root.uiFont; pixelSize: 150; weight: Font.Light }
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 140
+            text: Qt.formatTime(new Date(), "hh")
+        }
+        Text {
+            id: minutes
+            anchors.horizontalCenter: parent.horizontalCenter
+            color: root.text
+            font { family: root.uiFont; pixelSize: 150; weight: Font.Light }
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 140
+            text: Qt.formatTime(new Date(), "mm")
         }
         Timer {
             interval: 1000; running: true; repeat: true
-            onTriggered: { clock.text = Qt.formatTime(new Date(), "hh:mm"); date.text = Qt.formatDate(new Date(), "dddd, d MMMM") }
+            onTriggered: {
+                var now = new Date()
+                hours.text = Qt.formatTime(now, "hh")
+                minutes.text = Qt.formatTime(now, "mm")
+                date.text = Qt.formatDate(now, "dddd, d MMMM")
+            }
         }
     }
 
     // ---- user and password -------------------------------------------------
+    // The glass card behind the user and password.
+    Rectangle {
+        anchors { fill: login; margins: -28 }
+        radius: 24
+        color: root.glass
+        border { color: "#24FFFFFF"; width: 1 }
+    }
+
     ColumnLayout {
         id: login
-        anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: parent.verticalCenter; verticalCenterOffset: parent.height * 0.06 }
-        width: 380
-        spacing: 16
+        anchors { horizontalCenter: parent.horizontalCenter; top: clockBox.bottom; topMargin: Math.max(48, parent.height * 0.06) }
+        width: 360
+        spacing: 14
 
         // Avatar: the first letter of the name in a ringed circle.
         Rectangle {
             Layout.alignment: Qt.AlignHCenter
-            width: 112; height: 112; radius: 56
-            color: "#0F1A2E"
-            border { color: root.accent; width: 2 }
+            width: 88; height: 88; radius: 44
+            color: root.accent
+            border { color: "#40FFFFFF"; width: 2 }
             Text {
                 anchors.centerIn: parent
                 color: root.text
-                font { family: root.uiFont; pixelSize: 48; weight: Font.DemiBold }
+                font { family: root.uiFont; pixelSize: 38; weight: Font.DemiBold }
                 text: root.displayName().length ? root.displayName().charAt(0).toUpperCase() : "?"
             }
         }
@@ -106,7 +137,7 @@ Rectangle {
                 spacing: 8
                 Text {
                     color: root.text
-                    font { family: root.uiFont; pixelSize: 24; weight: Font.DemiBold }
+                    font { family: root.uiFont; pixelSize: 21; weight: Font.DemiBold }
                     text: root.displayName()
                 }
                 Text {
@@ -129,7 +160,7 @@ Rectangle {
                 x: (parent.width - width) / 2
                 width: 280
                 padding: 6
-                background: Rectangle { color: root.field; radius: 12; border.color: root.fieldBorder }
+                background: Rectangle { color: "#1C1F26"; radius: 14; border.color: root.fieldBorder }
                 contentItem: ListView {
                     implicitHeight: contentHeight
                     model: userModel
@@ -140,7 +171,7 @@ Rectangle {
                             color: root.text
                             font { family: root.uiFont; pixelSize: 16 }
                         }
-                        background: Rectangle { radius: 8; color: hovered ? "#16233A" : "transparent" }
+                        background: Rectangle { radius: 9; color: hovered ? root.hover : "transparent" }
                         onClicked: { root.userIndex = index; userMenu.close(); password.forceActiveFocus() }
                     }
                 }
@@ -151,7 +182,7 @@ Rectangle {
         Item {
             id: fieldBox
             Layout.fillWidth: true
-            implicitHeight: 52
+            implicitHeight: 50
             SequentialAnimation {
                 id: shake
                 loops: 2
@@ -163,32 +194,32 @@ Rectangle {
                 id: password
                 anchors.fill: parent
                 placeholderText: "Password"
-                placeholderTextColor: "#64748B"
+                placeholderTextColor: "#6B7280"
                 echoMode: TextInput.Password
                 color: root.text
                 selectionColor: root.accentDim
-                font { family: root.uiFont; pixelSize: 17 }
-                leftPadding: 22
+                font { family: root.uiFont; pixelSize: 16 }
+                leftPadding: 18
                 rightPadding: 60
                 focus: true
                 Keys.onReturnPressed: root.doLogin()
                 Keys.onEnterPressed: root.doLogin()
                 background: Rectangle {
-                    radius: 26
+                    radius: 12
                     color: root.field
                     border { width: password.activeFocus ? 2 : 1; color: password.activeFocus ? root.accent : root.fieldBorder }
                 }
             }
             Rectangle {
                 id: go
-                width: 40; height: 40; radius: 20
+                width: 38; height: 38; radius: 9
                 anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
-                color: goArea.pressed ? root.accentDim : (goArea.containsMouse ? "#67E8F9" : root.accent)
+                color: goArea.pressed ? root.accentDim : (goArea.containsMouse ? root.accentHover : root.accent)
                 Text {
                     anchors.centerIn: parent
                     text: "→"
-                    color: "#03060C"
-                    font { family: root.uiFont; pixelSize: 22; weight: Font.Bold }
+                    color: "#FFFFFF"
+                    font { family: root.uiFont; pixelSize: 20; weight: Font.Bold }
                 }
                 MouseArea { id: goArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.doLogin() }
             }
@@ -215,12 +246,12 @@ Rectangle {
         implicitWidth: fbText.implicitWidth + 32
         implicitHeight: 38
         radius: 19
-        color: fbArea.pressed ? "#1E2B44" : (fbArea.containsMouse ? "#16233A" : "#0C1322")
-        border.color: "#22304A"
+        color: fbArea.pressed ? "#E61F6BFF" : (fbArea.containsMouse ? "#E02C313B" : "#C71C1F26")
+        border.color: "#24FFFFFF"
         Text {
             id: fbText
             anchors.centerIn: parent
-            color: "#E6EDF7"
+            color: "#E8ECF4"
             font { family: fb.fontFamily; pixelSize: 14 }
         }
         MouseArea { id: fbArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: fb.clicked() }
@@ -237,7 +268,7 @@ Rectangle {
             y: -height - 8
             width: 300
             padding: 6
-            background: Rectangle { color: root.field; radius: 12; border.color: root.fieldBorder }
+            background: Rectangle { color: "#1C1F26"; radius: 14; border.color: root.fieldBorder }
             contentItem: ListView {
                 implicitHeight: contentHeight
                 model: sessionModel
@@ -248,7 +279,7 @@ Rectangle {
                         color: index === root.sessionIndex ? root.accent : root.text
                         font { family: root.uiFont; pixelSize: 15 }
                     }
-                    background: Rectangle { radius: 8; color: hovered ? "#16233A" : "transparent" }
+                    background: Rectangle { radius: 9; color: hovered ? root.hover : "transparent" }
                     onClicked: { root.sessionIndex = index; sessionMenu.close(); password.forceActiveFocus() }
                 }
             }
