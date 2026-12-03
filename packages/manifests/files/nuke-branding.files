@@ -2,6 +2,8 @@
 /etc/swaylock/config
 /etc/xdg/Kvantum/kvantum.kvconfig
 /etc/xdg/fastfetch/config.jsonc
+/etc/xdg/gtk-3.0/settings.ini
+/etc/xdg/gtk-4.0/settings.ini
 /etc/xdg/lxqt/lxqt.conf
 /etc/xdg/lxqt/panel.conf
 /etc/xdg/lxqt/session.conf
@@ -15,6 +17,7 @@
 /usr/share/backgrounds/nukeos/nukeos-wallpaper.png
 /usr/share/backgrounds/nukeos/nukeos-wallpaper.svg
 /usr/share/fontconfig/conf.avail/56-nukeos-fonts.conf
+/usr/share/glib-2.0/schemas/90_nukeos.gschema.override
 /usr/share/icons/hicolor/128x128/apps/nukeos.png
 /usr/share/icons/hicolor/16x16/apps/nukeos.png
 /usr/share/icons/hicolor/22x22/apps/nukeos.png

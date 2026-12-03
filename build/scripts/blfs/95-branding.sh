@@ -11,7 +11,7 @@ source "$(dirname "$0")/../lib/common.sh"
 source "$NUKE_SCRIPTS/lib/blfs.sh"
 
 b_adwaita-icon-theme() {
-  # Deviation: only the Adwaita cursor theme is installed. Nuke OS uses Breeze
+  # Deviation: only the Adwaita cursor theme is installed. Nuke OS uses Papirus
   # icons; Adwaita's icon set needs GTK (gtk-update-icon-cache, and librsvg to
   # display its SVG icons). The cursors ship ready-made (Xcursor files).
   unpack adwaita-icon-theme-50.0.tar.xz
@@ -246,6 +246,13 @@ b_nuke-branding() {
   # labwc window theme "Nuke".
   install -vDm644 "$B/labwc/Nuke/openbox-3/themerc" /usr/share/themes/Nuke/openbox-3/themerc
 
+  # GTK applications (Flatpak apps, anything GTK-based a user adds): the same
+  # dark look, icons, cursor and fonts as the Qt side. GSettings defaults are
+  # compiled in the configure stage (finalize.sh).
+  install -vDm644 "$B/gtk/settings.ini" /etc/xdg/gtk-3.0/settings.ini
+  install -vDm644 "$B/gtk/settings.ini" /etc/xdg/gtk-4.0/settings.ini
+  install -vDm644 "$B/gtk/90_nukeos.gschema.override" /usr/share/glib-2.0/schemas/90_nukeos.gschema.override
+
   # Fonts: Inter (interface) and JetBrains Mono (terminal, code) by default.
   install -vm644 "$B/fonts/56-nukeos-fonts.conf" /usr/share/fontconfig/conf.avail/
   # (56: after 50-user.conf, so a user's own choice wins, and before
@@ -268,7 +275,9 @@ b_nuke-branding() {
   printf '\n' >> /etc/xdg/lxqt/lxqt.conf; cat "$B/lxqt/Nuke.palette" >> /etc/xdg/lxqt/lxqt.conf
   # Lock screen command (lxqt-leave --lockscreen, Super+L, the menu's Lock).
   printf '\n[Screensaver]\nlock_command_wayland=nuke-lock\n' >> /etc/xdg/lxqt/lxqt.conf
-  sed -e 's/^cursor_theme=.*/cursor_theme=Adwaita/' /usr/share/lxqt/session.conf > /etc/xdg/lxqt/session.conf
+  sed -e 's/^cursor_theme=.*/cursor_theme=Adwaita/' -e 's/^cursor_size=.*/cursor_size=24/' \
+      /usr/share/lxqt/session.conf > /etc/xdg/lxqt/session.conf
+  grep -q '^cursor_size=24' /etc/xdg/lxqt/session.conf
   install -vm644 "$B/lxqt/panel.conf" /etc/xdg/lxqt/panel.conf
   for s in pcmanfm-qt qterminal lxqt-config; do
     [[ -f /usr/share/applications/$s.desktop ]] || die "panel launcher $s.desktop missing"
@@ -289,8 +298,12 @@ b_nuke-branding() {
   # own tool needs the setuid pkexec, which Nuke OS ships without.)
   grep -q 'key="C-A-l"' $X || sed -i 's|^\(\s*\)<keybind key="W-l">|\1<keybind key="C-A-l">\n\1  <action name="Execute" command="lxqt-leave --lockscreen" />\n\1</keybind>\n\1<keybind key="W-l">|' $X
   grep -q 'key="C-A-l"' $X
+  # Cursor theme and size for the compositor itself (title bars, desktop
+  # edges): the same as LXQt (session.conf), GTK and the login screen.
   grep -q 'XCURSOR_THEME=Adwaita' /usr/share/lxqt/wayland/labwc/environment ||
     printf '\n# Nuke OS default cursor\nXCURSOR_THEME=Adwaita\n' >> /usr/share/lxqt/wayland/labwc/environment
+  grep -q '^XCURSOR_SIZE=' /usr/share/lxqt/wayland/labwc/environment ||
+    printf 'XCURSOR_SIZE=24\n' >> /usr/share/lxqt/wayland/labwc/environment
 
   # fastfetch with the Nuke OS logo; "neofetch" runs it.
   install -vDm644 "$B/fastfetch/logo.txt" /usr/share/nukeos/fastfetch/logo.txt
