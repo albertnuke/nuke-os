@@ -29,10 +29,27 @@ images:
     productIcon:         "icon.png"
     productWelcome:      "welcome.png"
 
+# Slides (make-slides.py). Calamares' picture slideshow changes image every
+# 2 seconds (fixed in its code; the QML slideshow is not built), too fast to
+# read three lines; each slide is listed three times, so it stays 6 seconds
+# (the same picture set again does not flicker). Every file must exist, or
+# Calamares refuses to start.
 slideshow:
     - "slide-1.png"
+    - "slide-1.png"
+    - "slide-1.png"
+    - "slide-2.png"
+    - "slide-2.png"
     - "slide-2.png"
     - "slide-3.png"
+    - "slide-3.png"
+    - "slide-3.png"
+    - "slide-4.png"
+    - "slide-4.png"
+    - "slide-4.png"
+    - "slide-5.png"
+    - "slide-5.png"
+    - "slide-5.png"
 
 style:
    SidebarBackground:        "#070B14"

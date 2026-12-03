@@ -139,6 +139,10 @@ b_nuke-installer() {
   for s in "$I"/branding/slide-*.svg; do
     $R "$s" "/etc/calamares/branding/nuke/$(basename "${s%.svg}").png" 960 540
   done
+  # Calamares refuses to start when a slide named in branding.desc is missing.
+  for s in $(grep -o 'slide-[0-9]*\.png' /etc/calamares/branding/nuke/branding.desc | sort -u); do
+    [[ -f /etc/calamares/branding/nuke/$s ]] || die "branding.desc names $s, which was not rendered"
+  done
   # Launcher (menu and the live user's desktop), and the post-install steps.
   install -v -m755 "$I/nuke-installer" /usr/bin/nuke-installer
   install -v -m755 "$I/nuke-install-finish" /usr/lib/nukeos/nuke-install-finish
