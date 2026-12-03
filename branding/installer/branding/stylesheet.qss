@@ -1,8 +1,48 @@
-/* Nuke Installer: dark navy, cyan accent (the widgets themselves use the
-   system's Kvantum theme KvNuke). */
-#mainApp { background-color: #0B111D; }
-#sidebarApp { background-color: #070B14; }
-#sidebarMenuApp { background-color: #070B14; }
-#logoApp { padding: 12px; }
-QPushButton { padding: 6px 18px; }
-#aboutButton, #donateButton, #supportButton, #knownIssuesButton, #releaseNotesButton { color: #94A3B8; }
+/* Nuke Installer, palette "Ion" (branding/README.md): Graphite window, a
+   darker Abyss sidebar whose current step is Ion Blue (branding.desc), rounded
+   buttons with Next as the primary Ion Blue button, an Ion Blue progress bar.
+   Object names checked against Calamares 3.4.3 (CalamaresWindow.cpp,
+   ProgressTreeView.cpp, ExecutionViewStep.cpp). The widgets themselves use
+   the system's Kvantum theme KvNuke. */
+#mainApp { background-color: #1C1F26; }
+#sidebarApp { background-color: #15181F; }
+#sidebarMenuApp { background-color: #15181F; border: none; padding: 6px; }
+#logoApp { padding: 16px; }
+
+QPushButton {
+    padding: 7px 20px;
+    border-radius: 10px;
+    background: #252A33;
+    color: #E8ECF4;
+    border: 1px solid #343A46;
+}
+QPushButton:hover { background: #2C313B; }
+QPushButton:pressed { background: #343A46; }
+QPushButton:disabled { color: #6B7280; background: #1F232A; border-color: #2C313B; }
+#view-button-next {
+    background: #1F6BFF;
+    border: 1px solid #1F6BFF;
+    color: #FFFFFF;
+    font-weight: 600;
+}
+#view-button-next:hover { background: #3D82FF; border-color: #3D82FF; }
+#view-button-next:pressed { background: #1A56D6; }
+#view-button-next:disabled { background: #2A3550; border-color: #2A3550; color: #9AA3B2; }
+#view-button-cancel:hover { background: #E5484D; border-color: #E5484D; color: #FFFFFF; }
+
+#aboutButton, #donateButton, #supportButton, #knownIssuesButton, #releaseNotesButton {
+    color: #9AA3B2;
+    background: transparent;
+    border: none;
+}
+
+#exec-progress {
+    border: none;
+    border-radius: 4px;
+    background: #252A33;
+    max-height: 8px;
+    text-align: center;
+    color: transparent;
+}
+#exec-progress::chunk { border-radius: 4px; background: #1F6BFF; }
+#exec-message { color: #C9CFDA; }

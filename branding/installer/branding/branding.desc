@@ -52,10 +52,10 @@ slideshow:
     - "slide-5.png"
 
 style:
-   SidebarBackground:        "#070B14"
-   SidebarText:              "#CBD5E1"
+   SidebarBackground:        "#15181F"
+   SidebarText:              "#C9CFDA"
    SidebarTextCurrent:       "#FFFFFF"
-   SidebarBackgroundCurrent: "#0E7490"
+   SidebarBackgroundCurrent: "#1F6BFF"
 
 uploadServer:
     type:    "none"
