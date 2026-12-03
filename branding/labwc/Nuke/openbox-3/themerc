@@ -15,15 +15,16 @@ window.active.indicator.toggled-keybind.color: #F5A524
 window.active.title.bg.color: #1C1F26
 window.inactive.title.bg.color: #17191F
 window.active.label.text.color: #E8ECF4
-window.inactive.label.text.color: #6B7280
+# Inactive titles stay readable (Mist, dimmed), active ones are Frost.
+window.inactive.label.text.color: #8A93A3
 
-window.button.width: 34
+window.button.width: 30
 window.button.height: 26
-window.button.spacing: 4
-window.button.hover.bg.color: #FFFFFF1A
-window.button.hover.bg.corner-radius: 9
+window.button.spacing: 6
+window.button.hover.bg.color: #FFFFFF1F
+window.button.hover.bg.corner-radius: 13
 window.active.button.unpressed.image.color: #C9CFDA
-window.inactive.button.unpressed.image.color: #555C69
+window.inactive.button.unpressed.image.color: #6B7280
 window.active.button.hover.image.color: #FFFFFF
 # The close glyph turns Flare Red on hover (the destructive colour).
 window.active.button.close.hover.image.color: #FF6B6F
