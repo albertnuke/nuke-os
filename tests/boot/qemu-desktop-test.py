@@ -136,13 +136,20 @@ def write_png(path, w, h, rgb):
 
 
 def brand_stats(rgb):
-    """Fractions of sampled pixels in the Nuke navy and the Nuke cyan."""
+    """Fractions of sampled pixels in the brand's dark/blue and its accent.
+
+    "navy" (name kept for the result keys): the dark surfaces (navy before
+    NUKE-016, the Ion Graphite/Abyss greys since) or the electric-blue Ion
+    wallpaper, plymouth and greeter field. "cyan": the logo's cyan edge, the
+    wallpaper orb's light rim, or the Ion Blue accent (#1F6BFF)."""
     navy = cyan = n = 0
     for i in range(0, len(rgb) - 2, 3 * 97):
         r, g, b = rgb[i], rgb[i + 1], rgb[i + 2]
         n += 1
-        navy += (r < 30 and g < 45 and 12 < b < 70 and b > r)
-        cyan += (r < 140 and g > 150 and b > 170)
+        navy += ((r < 30 and g < 45 and 12 < b < 70 and b > r)
+                 or (r < 90 and g < 140 and b > 90 and b > r + 60 and b > g + 40))
+        cyan += ((r < 140 and g > 150 and b > 170)
+                 or (r < 80 and 90 < g < 140 and b > 230))
     return navy / n, cyan / n
 
 
