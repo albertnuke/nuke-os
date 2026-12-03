@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Nuke OS "Ion": the dock's "running" mark under an application's icon
+     (a small Mist dot). Original work, MIT. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="7" viewBox="0 0 20 7">
+  <circle cx="10" cy="3.5" r="2.25" fill="#C9CFDA" fill-opacity="0.85"/>
+</svg>
