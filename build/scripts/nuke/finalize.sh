@@ -60,7 +60,7 @@ EOF
   sed "s/@VERSION@/$ver $codename/" "$NUKE_ROOT/branding/boot/issue" > /etc/issue
   chmod 644 /etc/issue
   mkdir -p /usr/share/doc/nukeos
-  cp "$NUKE_ROOT"/docs/LIVE.md "$NUKE_ROOT"/SECURITY.md "$NUKE_ROOT"/KNOWN_ISSUES.md /usr/share/doc/nukeos/ 2>/dev/null || true
+  cp "$NUKE_ROOT"/docs/LIVE.md "$NUKE_ROOT"/docs/GETTING-STARTED.md "$NUKE_ROOT"/SECURITY.md "$NUKE_ROOT"/KNOWN_ISSUES.md /usr/share/doc/nukeos/ 2>/dev/null || true
 
   # 3. Security baseline (see SECURITY.md)
   install -m644 "$NUKE_ROOT/security/hardening/50-nukeos-hardening.conf" /etc/sysctl.d/50-nukeos-hardening.conf

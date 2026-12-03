@@ -8,7 +8,8 @@
 #     and its base plugins, xdg-desktop-portal and its LXQt backend;
 #   * upstream releases: OSTree, Flatpak (sha256 published with the release);
 #   * nuke-apps: Flathub preconfigured from a pinned copy of its repository
-#     file (no download), the Nuke Software store and the `nuke` command.
+#     file (no download), the Nuke Software store and the `nuke` command;
+#   * nuke-welcome: the first-login window (Qt 6 Widgets only).
 source "$(dirname "$0")/../lib/common.sh"
 source "$NUKE_SCRIPTS/lib/blfs.sh"
 
@@ -189,6 +190,18 @@ b_nuke-apps() {
   [[ -x /usr/bin/nuke-software ]]
 }
 
+b_nuke-welcome() {
+  # The first-login window (applications/welcome): links to the installer
+  # (live system), Wi-Fi, Displays, Software, Settings and the getting-started
+  # guide; started once per user through XDG autostart.
+  local A=$NUKE_ROOT/applications/welcome
+  mkdir -p "$NUKE_STEP_SRC/nuke-welcome"; cd "$NUKE_STEP_SRC/nuke-welcome"
+  cmake "$A" -G Ninja -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=None
+  ninja
+  ninja install
+  desktop-file-validate /usr/share/applications/nuke-welcome.desktop /etc/xdg/autostart/nuke-welcome-autostart.desktop
+}
+
 step blfs.libgpg-error          b_libgpg-error          /usr/lib/libgpg-error.so
 step blfs.libassuan             b_libassuan             /usr/lib/libassuan.so
 step blfs.libgcrypt             "eval unpack libgcrypt-1.12.2.tar.bz2 && autobuild && make install" /usr/lib/libgcrypt.so
@@ -217,4 +230,5 @@ step blfs.flatpak               b_flatpak               /usr/bin/flatpak
 step blfs.xdg-desktop-portal    b_xdg-desktop-portal    /usr/libexec/xdg-desktop-portal
 step blfs.xdg-desktop-portal-lxqt "cm xdg-desktop-portal-lxqt-1.4.0.tar.xz" /usr/libexec/xdg-desktop-portal-lxqt
 step blfs.nuke-apps             b_nuke-apps             /usr/bin/nuke /usr/bin/nuke-software
+step blfs.nuke-welcome          b_nuke-welcome          /usr/bin/nuke-welcome /etc/xdg/autostart/nuke-welcome-autostart.desktop
 log "batch 98 (applications) complete"

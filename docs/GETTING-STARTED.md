@@ -1,0 +1,55 @@
+# Getting started with Nuke OS
+
+Nuke OS runs the LXQt desktop on the labwc Wayland compositor. The panel at
+the bottom holds the menu (the Nuke OS mark), quick launchers, open windows,
+status icons (network, volume, removable drives) and the clock.
+
+## First steps
+
+- **Wi-Fi**: click the network icon in the panel, or open **Wi-Fi** from the
+  menu. Work and school networks: **Network connections**.
+- **Screens**: **Displays** arranges monitors and sets resolution and scale.
+- **Apps**: **Nuke Software** installs applications from Flathub. In a
+  terminal: `nuke search NAME`, `nuke install NAME`, `nuke help`.
+- **Look and feel**: **Settings** → Appearance (theme, icons, fonts),
+  Keyboard and Mouse, Power Management, Session Settings. Right-click the
+  desktop → Desktop Preferences for the wallpaper (Nuke OS ships three).
+- **Live system only**: **Install Nuke OS** on the desktop puts the system on
+  this computer's disk.
+
+## Keyboard shortcuts
+
+| Keys | Action |
+|---|---|
+| Super (alone) or Alt+F1 | open the menu |
+| Super+E | files |
+| Super+T, Ctrl+Alt+T, Super+Enter | terminal |
+| Super+Space, Alt+F2 | run a command |
+| Super+I | settings |
+| Super+P | displays |
+| Super+L, Ctrl+Alt+L | lock the screen |
+| Super+D | show the desktop |
+| Super+Left / Super+Right | snap the window to the left / right half |
+| Super+Up / Super+Down | maximize / restore the window |
+| Super+Shift+Left / Right | move the window to the next screen |
+| Alt+Tab, Alt+Shift+Tab | switch windows |
+| Alt+F4 | close the window |
+| Alt+Space | window menu |
+| Ctrl+Shift+R | reload the window manager settings |
+
+Drag a window to the left or right screen edge to snap it, to the top edge to
+maximize it. Volume, microphone mute and screen brightness keys work as
+labelled.
+
+The shortcuts live in `~/.config/labwc/rc.xml` (copied from
+`/usr/share/lxqt/wayland/labwc/rc.xml` at your first login); edit that file
+and press Ctrl+Shift+R to apply.
+
+## Good to know
+
+- Text files open in **Text Editor** (nano in a terminal: Ctrl+O saves,
+  Ctrl+X quits).
+- The screen locks after 10 minutes without input and before suspend.
+- Administration uses `sudo` in a terminal; the root account is locked.
+- More: `LIVE.md`, `SECURITY.md` and `KNOWN_ISSUES.md` in
+  `/usr/share/doc/nukeos/`.
