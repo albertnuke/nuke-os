@@ -296,7 +296,15 @@ b_nuke-branding() {
       -e 's/^WallpaperMode=.*/WallpaperMode=zoom/' -e 's/^BgColor=.*/BgColor=#03060C/' \
       -e 's/^DesktopShortcuts=.*/DesktopShortcuts=Home, Trash/' \
       -e 's/^Font=.*/Font="Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"/' \
+      -e 's/^IconThemeName=.*/IconThemeName=Papirus-Dark/' -e 's/^Terminal=.*/Terminal=qterminal/' \
+      -e 's/^Archiver=.*/Archiver=/' -e 's/^SuCommand=.*/SuCommand=/' \
+      -e 's/^\(LastWindowWidth\|FixedWidth\)=.*/\1=1000/' -e 's/^\(LastWindowHeight\|FixedHeight\)=.*/\1=640/' \
       /usr/share/pcmanfm-qt/lxqt/settings.conf > /etc/xdg/pcmanfm-qt/lxqt/settings.conf
+  # (Upstream names the elementary icon theme and the lxqt-archiver and lxsudo
+  # tools, none of which is installed: they are cleared rather than pointing
+  # at missing programs. Window size: room for the side pane and a grid.)
+  grep -q '^IconThemeName=Papirus-Dark' /etc/xdg/pcmanfm-qt/lxqt/settings.conf
+  grep -q '^Terminal=qterminal' /etc/xdg/pcmanfm-qt/lxqt/settings.conf
   # LXQt's labwc defaults (copied to each user's ~/.config/labwc on first
   # login), replaced by Nuke OS's own: theme Nuke, Inter titles, keyboard
   # shortcuts (Super opens the menu, Super+E files, Super+T terminal, Super+L

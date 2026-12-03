@@ -1,0 +1,21 @@
+# Nuke OS default applications (XDG MIME applications spec). Only programs
+# in the image are named; Flatpak apps register their own types, and a user's
+# choice ("Open with", LXQt File Associations) goes to ~/.config/mimeapps.list,
+# which wins over this file.
+[Default Applications]
+inode/directory=pcmanfm-qt.desktop
+x-scheme-handler/terminal=qterminal.desktop
+text/plain=nuke-text-editor.desktop
+text/markdown=nuke-text-editor.desktop
+text/x-log=nuke-text-editor.desktop
+application/x-shellscript=nuke-text-editor.desktop
+text/x-python=nuke-text-editor.desktop
+text/x-csrc=nuke-text-editor.desktop
+text/x-chdr=nuke-text-editor.desktop
+text/x-c++src=nuke-text-editor.desktop
+application/json=nuke-text-editor.desktop
+application/xml=nuke-text-editor.desktop
+text/xml=nuke-text-editor.desktop
+application/x-yaml=nuke-text-editor.desktop
+application/toml=nuke-text-editor.desktop
+text/x-makefile=nuke-text-editor.desktop
