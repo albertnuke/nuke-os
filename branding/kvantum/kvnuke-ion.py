@@ -15,7 +15,9 @@ kvconfig sections of the controls the Ion look cares about at them:
   scroll bar handles          thin round pills, Ion Blue while dragged
   scroll-area frames          one quiet Seam line, focused or not (no accent
                               frame around a whole file view)
-  keyboard focus              a thin solid Ion Hover ring instead of dots
+  keyboard focus              a thin solid Ion Hover ring instead of dots; on
+                              push buttons it is the button's own 8 px edge
+                              (FOCUS_FRAME below)
 
 Kvantum draws a frame from nine pieces, "<element>-<state>-<part>" (part:
 top, bottom, left, right, topleft, topright, bottomleft, bottomright), and
@@ -95,10 +97,10 @@ PILL = "64"   # expansion large enough for fully round ends on thin bars
 SECTIONS = {
     "PanelButtonCommand": {"frame.element": "ion-button", "interior.element": "ion-button",
                            "frame.expansion": "16", "text.press.color": "#FFFFFF",
-                           "text.toggle.color": "#FFFFFF"},
+                           "text.toggle.color": "#FFFFFF", "focusFrame": "true"},
     "ComboBox": {"frame.element": "ion-button", "interior.element": "ion-button",
                  "frame.expansion": "16", "text.press.color": "#FFFFFF",
-                 "text.toggle.color": "#FFFFFF"},
+                 "text.toggle.color": "#FFFFFF", "focusFrame": "false"},
     "LineEdit": {"frame.element": "ion-field", "interior.element": "ion-field",
                  "frame.expansion": "16"},
     "ItemView": {"frame.element": "ion-select", "interior.element": "ion-select",
@@ -109,13 +111,13 @@ SECTIONS = {
                  "text.press.color": "#FFFFFF"},
     "Tab": {"frame.element": "ion-tab", "interior.element": "ion-tab",
             "frame.expansion": "16", "text.toggle.color": "#FFFFFF",
-            "text.press.color": "#FFFFFF"},
+            "text.press.color": "#FFFFFF", "focusFrame": "false"},
     "Progressbar": {"frame.element": "ion-groove", "interior.element": "ion-groove",
                     "frame.expansion": PILL},
     "ProgressbarContents": {"frame.element": "ion-fill", "interior.element": "ion-fill",
                             "frame.expansion": PILL},
     "Slider": {"frame.element": "ion-groove", "interior.element": "ion-groove",
-               "frame.expansion": PILL},
+               "frame.expansion": PILL, "focusFrame": "false"},
     "SliderCursor": {"interior": "true", "interior.element": "ion-knob", "frame": "false"},
     "ScrollbarSlider": {"frame.element": "ion-thumb", "interior.element": "ion-thumb",
                         "frame.expansion": PILL},
@@ -123,9 +125,39 @@ SECTIONS = {
                      "frame.expansion": "24"},
     "Focus": {"frame": "true", "frame.element": "ion-focus", "interior": "false",
               "frame.expansion": "16"},
+    # FOCUS_FRAME: the other sections that inherit PanelButtonCommand's
+    # focusFrame and read it keep their focus rect as before
+    "PanelButtonTool": {"focusFrame": "false"},  # also ToolbarButton (ThemeConfig.cpp:151-152)
+    "CheckBox": {"focusFrame": "false"},
+    "RadioButton": {"focusFrame": "false"},
+    "GroupBox": {"focusFrame": "false"},         # via GenericFrame
 }
 
-FOCUS = "#3A6FD8"  # Ion Hover: the keyboard focus ring
+# FOCUS_FRAME: a push button with keyboard focus. Without focusFrame,
+# CE_PushButtonBevel draws the Focus element with drawFocusRect() around
+# the label (labelRect + 2 px, since frame.expansion > 0), and
+# drawFocusRect() forces expansion 0 and at most 2 px pieces
+# (Kvantum.cpp:10256-10272, :1654-1664): a square 1 px rectangle 3 px inside
+# the rounded button (0.2.1 preview, p6-focus.png: x 352-435, y 581-604
+# inside the Reset button's 349-438 x 578-607). With focusFrame=true the
+# same code draws "<frame.element>-focus" over the whole button with the
+# button's own frame spec instead; renderFrame finds no state in
+# "ion-button-focus" and expands it (8 px corners) because
+# "expand-ion-button-focus" and its pieces exist (rendering.cpp:238-312).
+# So the ring is the button's 1 px edge in FOCUS, on every state, drawn
+# after the bevel. focusFrame is inherited (ThemeConfig.cpp:102-122,
+# :164-165), so every section that reads it is pinned in main().
+FOCUS_FRAME_READERS = {  # section -> focusFrame it must resolve to
+    "PanelButtonCommand": "true",  # CE_PushButtonBevel :10260
+    "PanelButtonTool": "false",    # PE_PanelButtonTool :2790 (and ToolbarButton)
+    "CheckBox": "false", "RadioButton": "false",  # CE_CheckBox/RadioButton :6627
+    "Tab": "false",                # CE_TabBarTabShape/Label :7251, :7523
+    "ComboBox": "false",           # CC_ComboBox :11938
+    "Slider": "false",             # CC_Slider :12477
+    "GroupBox": "false",           # CC_GroupBox :13016
+}
+
+FOCUS = "#3D82FF"  # Ion Hover: the keyboard focus ring (was #3A6FD8, not a palette colour)
 
 KNOB = {  # slider handle: state -> (fill, ring)
     "normal": ("#FFFFFF", "#1F6BFF"), "focused": ("#FFFFFF", "#3D82FF"),
@@ -258,6 +290,14 @@ def svg_elements():
                     sys.exit("kvnuke-ion: %s-%s: frame pieces must not use strokes" % (prefix + name, st))
                 out += p
                 y += R + 4
+    # FOCUS_FRAME: "ion-button-focus", no fill, its 1 px edge in FOCUS; the
+    # same 8 px geometry as ion-button, so it lies exactly on the edge
+    for prefix in ("", "expand-"):
+        p = pieces(prefix + "ion-button", "focus", ("none", FOCUS), 0, y)
+        if any("stroke" in s for s in p):
+            sys.exit("kvnuke-ion: %sion-button-focus: frame pieces must not use strokes" % prefix)
+        out += p
+        y += R + 4
     for st in STATES:
         out.append(knob(st, 0, y))
         y += 24
@@ -334,6 +374,26 @@ def set_keys(text, section, keys):
     return "\n".join(lines)
 
 
+def resolve(text, section, key):
+    """KEY of [section] as Kvantum reads it: the section's own value, else
+    its "inherits" chain (ThemeConfig.cpp:102-122). None if unset."""
+    secs, cur = {}, None
+    for ln in text.split("\n"):
+        m = re.match(r"\s*\[(.+)\]\s*$", ln)
+        if m:
+            cur = secs.setdefault(m.group(1), {})
+        elif cur is not None and "=" in ln:
+            k, v = ln.split("=", 1)
+            cur[k.strip()] = v.strip()
+    seen = []
+    while section and section not in seen:
+        if key in secs.get(section, {}):
+            return secs[section][key]
+        seen.append(section)
+        section = secs.get(section, {}).get("inherits")
+    return None
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -375,6 +435,17 @@ def main():
             for n in need:
                 if 'id="%s"' % n not in s:
                     sys.exit("kvnuke-ion: [%s] %s names %s, which is not in the SVG" % (sec, k, n))
+    # FOCUS_FRAME: each section Kvantum reads focusFrame from resolves as
+    # intended (own key, else along "inherits"), and the push-button ring
+    # exists, expanded and not
+    for sec, want in FOCUS_FRAME_READERS.items():
+        got = resolve(c, sec, "focusFrame")
+        if (got or "false").lower() != want:
+            sys.exit("kvnuke-ion: [%s] focusFrame resolves to %s, expected %s" % (sec, got, want))
+    for n in ("ion-button-focus-top", "ion-button-focus-topleft", "expand-ion-button-focus",
+              "expand-ion-button-focus-top", "expand-ion-button-focus-bottomright"):
+        if 'id="%s"' % n not in s:
+            sys.exit("kvnuke-ion: the push-button focus ring %s is not in the SVG" % n)
     for name, text in ((svg, s), (cfg, c)):
         left = off_palette(text)
         if left:
