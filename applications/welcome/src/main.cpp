@@ -15,15 +15,19 @@
 #include <functional>
 #include <unistd.h>
 
+// Palette "Ion" (branding/README.md): Slate cards on the Graphite window, an
+// Ion Blue primary button and focus ring, 14 px radii.
 static const char *STYLE = R"(
-#title { font-size: 20pt; font-weight: 600; color: #E6EDF7; }
-#subtitle, #hint { color: #94A3B8; }
-QPushButton#card, QPushButton#primary { text-align: left; border-radius: 12px; padding: 12px 14px; }
-QPushButton#card { background: #0C1322; color: #E6EDF7; border: 1px solid #1B2740; }
-QPushButton#card:hover, QPushButton#card:focus { border-color: #22D3EE; }
-QPushButton#primary { background: #0E7490; color: #FFFFFF; border: 1px solid #22D3EE; font-weight: 600; }
-QPushButton#primary:hover, QPushButton#primary:focus { background: #0891B2; }
-QTextBrowser { background: #070B14; border: 1px solid #1B2740; border-radius: 12px; padding: 8px; }
+#title { font-size: 22pt; font-weight: 600; color: #E8ECF4; }
+#subtitle, #hint { color: #9AA3B2; }
+QPushButton#card, QPushButton#primary { text-align: left; border-radius: 14px; padding: 13px 16px; }
+QPushButton#card { background: #252A33; color: #E8ECF4; border: 1px solid #2C313B; }
+QPushButton#card:hover { background: #2C313B; }
+QPushButton#card:focus { border-color: #1F6BFF; }
+QPushButton#primary { background: #1F6BFF; color: #FFFFFF; border: 1px solid #1F6BFF; font-weight: 600; }
+QPushButton#primary:hover, QPushButton#primary:focus { background: #3D82FF; border-color: #3D82FF; }
+QPushButton#primary:pressed { background: #1A56D6; }
+QTextBrowser { background: #15181F; color: #E8ECF4; border: 1px solid #2C313B; border-radius: 14px; padding: 10px; }
 )";
 
 static const QString GUIDE = QStringLiteral("/usr/share/doc/nukeos/GETTING-STARTED.md");
