@@ -59,6 +59,8 @@ artwork's wordmark (bold "NUKE", regular cyan "OS") and the GRUB menu.
 | `sddm/nuke/` | login screen theme, `/usr/share/sddm/themes/nuke` |
 | `lock/` | lock screen: swaylock look (`/etc/swaylock/config`), `nuke-lock`, `nuke-idle` and its autostart entry |
 | `kvantum/kvnuke-colors.sed` | Qt widget style: Kvantum theme `KvNuke`, Kvantum's KvAdaptaDark recoloured (GPL-3.0-or-later, like its source) |
+| `kvantum/kvnuke-ion.py` | KvNuke's Ion shapes: its own `ion-*` SVG elements (8 px buttons and fields, blue pill selection and tabs, round blue progress/slider, pill scroll bars, quiet view frames) and the kvconfig sections that use them; run by `tools/nuke-ion-extras.sh` |
+| `labwc/Nuke/openbox-3/*.xbm`, `lxqt/nuke-dock-*.svg` | window button glyphs (10 px lines), the dock's running/active marks; installed by `tools/nuke-ion-extras.sh` |
 | `fonts/` | default fonts (fontconfig) |
 | `qterminal/` | terminal colour scheme `Nuke` and defaults |
 | `lxqt/` | LXQt theme `nuke` (derived from LXQt's "dark", with `nuke-*.qss` appended), palette `Nuke`, panel layout |
@@ -68,8 +70,7 @@ artwork's wordmark (bold "NUKE", regular cyan "OS") and the GRUB menu.
 | `fastfetch/` | `fastfetch` logo and default config; `neofetch` runs fastfetch |
 | `boot/grub.cfg`, `boot/issue` | boot menu entries, console banner |
 
-Icons are Papirus-Dark (upstream, GPL-3.0) with its folders switched to the
-cyan variant; cursors are Adwaita's.
+Icons are Papirus-Dark (upstream, GPL-3.0) with Papirus' own blue folders; cursors are Adwaita's.
 
 The system-wide defaults that select these (LXQt, Kvantum, panel, pcmanfm-qt
 wallpaper, cursor, labwc theme, terminal, lock command) are generated in

@@ -93,9 +93,14 @@ does differently from a mature distribution:
   demand.
 - **No blur behind the dock, launcher and menus.** labwc 0.20 has no
   blur, so the "glass" is a dark translucent tint. The launcher is a Wayland
-  popup without transparency, so its outer corners stay square; Kvantum's
-  widget corners keep KvAdaptaDark's radii. The lock screen (swaylock) shows
-  a one-line clock in its ring; the stacked clock is on the login screen.
+  popup without transparency, so its outer corners stay square, and its
+  categories (chips) sit in a column beside the grid, not in a row above it
+  (lxqt-panel's layout); its footer has no user name. labwc rounds only a
+  window's top corners (the title bar), and cannot dim a window behind a
+  dialog. Pinned apps that are running show twice in the dock (the pinned
+  icon and the running one): LXQt's quick launch and task bar are separate.
+  The Kvantum shapes (`kvnuke-ion.py`) are built on Kvantum's documented
+  element names and have not been seen on screen yet.
 - **No screenshot tool.** Nothing like grim or screengrab is in the image
   yet, so the Print key does nothing (it is deliberately not bound).
 - **GTK apps and the dark theme.** GTK and GSettings defaults ask for the

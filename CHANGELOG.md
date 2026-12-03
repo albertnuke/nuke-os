@@ -15,22 +15,32 @@
   ribbons; three variants, the darker "Ion Night" is the default, also
   behind GRUB and the login screen). Ion Blue accent
   everywhere: selections, primary buttons, focus, progress.
-- **Floating dock**: the panel is a rounded, centred bar with a gap to the
-  screen edge: the Nuke logo (application menu), a separator, pinned apps,
-  running apps as icons, tray, volume and clock.
-- **Launcher**: "Search anything", categories as pills, apps as an icon
-  grid, pre-filled favourites; the run dialog (Super+Space) restyled as a
-  large centred search field.
-- **Login screen** with a big stacked clock (hours over minutes) on a
-  glass card layout; lock screen, boot menu, boot splash, installer,
-  notifications, terminal and Welcome window in the same palette.
+- **Floating dock**: the panel is a rounded, centred bar floating 16 px
+  above the screen edge: the Nuke logo (application menu), a separator,
+  pinned apps, running apps as icons with a dot under each (a blue pill
+  under the active one), tray, volume and clock.
+- **Launcher**: "Search anything", categories as pill chips, apps as a grid
+  of 48 px icons, pre-filled favourites; the run dialog (Super+Space) opens
+  in the middle of the screen as a large search field.
+- **Login screen** with a big stacked clock (hours over minutes, light
+  digits sized to the screen, the date small on top) on a glass card; the
+  **lock screen** shows the same stacked clock (swaylock clock patch, new
+  `clock-font` option) with a thin ring only while typing. Boot menu, boot
+  splash, installer, notifications (top right, 18 px cards), terminal and
+  Welcome window in the same palette.
+- **Qt widgets in the Ion shapes**: 8 px rounded buttons, fields and combo
+  boxes, blue pill selection in lists and menus, the current tab a blue
+  pill, round-ended blue progress bars and sliders with a white knob, thin
+  pill scroll bars, no accent frame around whole file views, a rounded focus
+  ring (Kvantum KvNuke, `kvantum/kvnuke-ion.py`).
 - **Text Editor** (nano) as the default for text files; GTK and GSettings
   dark defaults (blue accent).
 - Installer: two more slides; each slide now stays 6 s instead of 2 s.
 
 ### Changed
-- Windows: 12 px rounded corners, title bar in the window colour with a
-  small centred title, flat minimize/maximize/close on the right, a larger
+- Windows: 14 px rounded corners, title bar in the window colour with a
+  small centred title, thin line minimize/maximize/close glyphs on the right
+  with round hover pills, readable inactive titles, a larger
   soft shadow; new windows open centred; snapped windows keep a 10 px gap.
 - Panel clock: 24-hour with a leading zero and the date; the terminal opens
   at 980x600 (was 600x400).
