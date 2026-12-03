@@ -1,10 +1,11 @@
 # Nuke OS GRUB theme. Images are rendered from branding/artwork by the build
 # (95-branding.sh); fonts are converted from DejaVu by grub-font.sh.
-# @VERSION@ is filled in by mkiso.sh.
+# @VERSION@ is filled in by mkiso.sh. Palette "Ion" (branding/README.md): the
+# blue wallpaper, white text, the selected entry white on an Ion Blue bar.
 title-text: ""
 desktop-image: "background.png"
 desktop-image-scale-method: "crop"
-desktop-color: "#0B1220"
+desktop-color: "#04105E"
 terminal-font: "DejaVu Sans Mono Regular 16"
 
 + image {
@@ -21,7 +22,7 @@ terminal-font: "DejaVu Sans Mono Regular 16"
   align = "center"
   text = "Nuke OS @VERSION@"
   font = "DejaVu Sans Bold 24"
-  color = "#E6EDF7"
+  color = "#FFFFFF"
 }
 + boot_menu {
   left = 50%-330
@@ -29,9 +30,9 @@ terminal-font: "DejaVu Sans Mono Regular 16"
   width = 660
   height = 52%
   item_font = "DejaVu Sans Regular 18"
-  item_color = "#C9D6E8"
+  item_color = "#E8ECF4"
   selected_item_font = "DejaVu Sans Bold 18"
-  selected_item_color = "#0B1220"
+  selected_item_color = "#FFFFFF"
   selected_item_pixmap_style = "select_*.png"
   menu_pixmap_style = "menu_*.png"
   item_height = 38
@@ -49,5 +50,5 @@ terminal-font: "DejaVu Sans Mono Regular 16"
   id = "__timeout__"
   text = "Starting the selected entry in %d seconds"
   font = "DejaVu Sans Regular 14"
-  color = "#7DD3FC"
+  color = "#9FE6FF"
 }
