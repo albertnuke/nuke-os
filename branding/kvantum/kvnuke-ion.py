@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+"""KvNuke "Ion" widgets: the Ion radius scale and colours for Kvantum.
+
+KvNuke is KvAdaptaDark recoloured (kvnuke-colors.sed, kvnuke-ion.sed); its
+widget shapes keep KvAdaptaDark's small corners. This script appends Nuke OS's
+own SVG elements (ids "ion-*", original work, MIT) to KvNuke.svg and points the
+kvconfig sections of the controls the Ion look cares about at them:
+
+  push buttons, combo boxes   8 px corners, Slate; Ion Blue when on/pressed
+  text fields                 8 px corners, Abyss; an Ion Blue edge when focused
+  list/tree selection, menus  an Ion Blue pill (8 px); a soft tile on hover
+  tabs                        the current tab an Ion Blue pill
+  progress bars, sliders      round ends; the filled part Ion Blue
+  slider handle               a white knob with an Ion Blue ring
+  scroll bar handles          thin round pills, Ion Blue while dragged
+  scroll-area frames          one quiet Seam line, focused or not (no accent
+                              frame around a whole file view)
+  keyboard focus              a rounded Ion Hover ring instead of dots
+
+Kvantum draws a frame from nine pieces, "<element>-<state>-<part>" (part:
+top, bottom, left, right, topleft, topright, bottomleft, bottomright), and
+the inside from "<element>-<state>"; states are normal, focused (hover),
+pressed, toggled and disabled. "frame.expansion" lets the corners grow past
+the frame's thickness, so radii do not depend on KvAdaptaDark's frame sizes.
+
+  kvnuke-ion.py THEME_DIR      (edits THEME_DIR/KvNuke.svg and KvNuke.kvconfig)
+Run by branding/tools/nuke-ion-extras.sh from the branding build step.
+"""
+import re
+import sys
+from pathlib import Path
+
+R = 8          # the radius every piece is drawn for (SVG units = px at 1:1)
+STATES = ("normal", "focused", "pressed", "toggled", "disabled")
+CLEAR = None   # a state that draws nothing (an invisible box keeps its size)
+
+# element -> state -> (fill, border); border None = no edge line
+ELEMENTS = {
+    "ion-button": {
+        "normal": ("#2C313B", "#3A404C"), "focused": ("#343A46", "#4A5263"),
+        "pressed": ("#1A56D6", "#1A56D6"), "toggled": ("#1F6BFF", "#1F6BFF"),
+        "disabled": ("#22262D", "#2C313B")},
+    "ion-field": {
+        "normal": ("#15181F", "#343A46"), "focused": ("#15181F", "#1F6BFF"),
+        "pressed": ("#15181F", "#1F6BFF"), "toggled": ("#15181F", "#1F6BFF"),
+        "disabled": ("#191C22", "#2A2E37")},
+    "ion-select": {   # list/tree items and menu items
+        "normal": CLEAR, "focused": ("#2A303B", None),
+        "pressed": ("#1F6BFF", None), "toggled": ("#1F6BFF", None),
+        "disabled": CLEAR},
+    "ion-tab": {
+        "normal": CLEAR, "focused": ("#2A303B", None),
+        "pressed": ("#1A56D6", None), "toggled": ("#1F6BFF", None),
+        "disabled": CLEAR},
+    "ion-groove": {   # progress and slider tracks; "toggled" = the filled part
+        "normal": ("#2C313B", None), "focused": ("#343A46", None),
+        "pressed": ("#343A46", None), "toggled": ("#1F6BFF", None),
+        "disabled": ("#22262D", None)},
+    "ion-fill": {     # progress bar contents
+        "normal": ("#1F6BFF", None), "focused": ("#3D82FF", None),
+        "pressed": ("#3D82FF", None), "toggled": ("#1F6BFF", None),
+        "disabled": ("#3A404C", None)},
+    "ion-thumb": {    # scroll bar handles
+        "normal": ("#3A404C", None), "focused": ("#4A5263", None),
+        "pressed": ("#1F6BFF", None), "toggled": ("#1F6BFF", None),
+        "disabled": ("#2C313B", None)},
+    "ion-frame": {    # scroll areas and plain frames: never an accent edge
+        "normal": ("none", "#2C313B"), "focused": ("none", "#2C313B"),
+        "pressed": ("none", "#2C313B"), "toggled": ("none", "#2C313B"),
+        "disabled": ("none", "#262A31")},
+    "ion-focus": {    # keyboard focus ring
+        "normal": ("none", "#3A6FD8"), "focused": ("none", "#3A6FD8"),
+        "pressed": ("none", "#3A6FD8"), "toggled": ("none", "#3A6FD8"),
+        "disabled": ("none", "#3A6FD8")},
+}
+
+# kvconfig section -> keys. Only sections KvAdaptaDark already has are edited
+# (a new, incomplete section would lose the defaults the theme relies on).
+PILL = "64"   # expansion large enough for fully round ends on thin bars
+SECTIONS = {
+    "PanelButtonCommand": {"frame.element": "ion-button", "interior.element": "ion-button",
+                           "frame.expansion": "16", "text.press.color": "#FFFFFF",
+                           "text.toggle.color": "#FFFFFF"},
+    "ComboBox": {"frame.element": "ion-button", "interior.element": "ion-button",
+                 "frame.expansion": "16", "text.press.color": "#FFFFFF",
+                 "text.toggle.color": "#FFFFFF"},
+    "LineEdit": {"frame.element": "ion-field", "interior.element": "ion-field",
+                 "frame.expansion": "16"},
+    "ItemView": {"frame.element": "ion-select", "interior.element": "ion-select",
+                 "frame.expansion": "16", "text.press.color": "#FFFFFF",
+                 "text.toggle.color": "#FFFFFF"},
+    "MenuItem": {"frame.element": "ion-select", "interior.element": "ion-select",
+                 "frame.expansion": "16", "text.focus.color": "#FFFFFF",
+                 "text.press.color": "#FFFFFF"},
+    "Tab": {"frame.element": "ion-tab", "interior.element": "ion-tab",
+            "frame.expansion": "16", "text.toggle.color": "#FFFFFF",
+            "text.press.color": "#FFFFFF"},
+    "Progressbar": {"frame.element": "ion-groove", "interior.element": "ion-groove",
+                    "frame.expansion": PILL},
+    "ProgressbarContents": {"frame.element": "ion-fill", "interior.element": "ion-fill",
+                            "frame.expansion": PILL},
+    "Slider": {"frame.element": "ion-groove", "interior.element": "ion-groove",
+               "frame.expansion": PILL},
+    "SliderCursor": {"interior": "true", "interior.element": "ion-knob", "frame": "false"},
+    "ScrollbarSlider": {"frame.element": "ion-thumb", "interior.element": "ion-thumb",
+                        "frame.expansion": PILL},
+    "GenericFrame": {"frame.element": "ion-frame", "interior": "false",
+                     "frame.expansion": "24"},
+    "Focus": {"frame": "true", "frame.element": "ion-focus", "interior": "false",
+              "frame.expansion": "16"},
+}
+
+KNOB = {  # slider handle: state -> (fill, ring)
+    "normal": ("#FFFFFF", "#1F6BFF"), "focused": ("#FFFFFF", "#3D82FF"),
+    "pressed": ("#E8ECF4", "#1A56D6"), "toggled": ("#FFFFFF", "#1F6BFF"),
+    "disabled": ("#6B7280", "#4A5263"),
+}
+
+
+def f(v):
+    return ("%.3f" % v).rstrip("0").rstrip(".")
+
+
+def pieces(name, state, spec, x0, y0):
+    """SVG for one state of a frame element: nine pieces plus the interior,
+    laid out in a row from (x0, y0). Each piece's box is fixed by an invisible
+    rectangle, so its bounds never depend on what is drawn inside."""
+    out = []
+    w = R  # edge pieces are R x R too; Kvantum stretches them
+
+    def box(pid, x, y, inner):
+        out.append('<g id="%s"><rect x="%s" y="%s" width="%d" height="%d" fill="#000000" fill-opacity="0"/>%s</g>'
+                   % (pid, f(x), f(y), R, R, inner))
+
+    fill, edge = spec if spec else ("none", None)
+    fa = '' if fill == "none" else ' fill="%s"' % fill
+    h = 0.5  # half the 1 px edge line
+    base = "%s-%s" % (name, state)
+    x = x0
+    # corners: a quarter disc of the fill and a quarter ring of the edge
+    for part in ("topleft", "topright", "bottomright", "bottomleft"):
+        # centre of the arc, and its start/end, for each corner
+        cx, cy = {"topleft": (x + R, y0 + R), "topright": (x, y0 + R),
+                  "bottomright": (x, y0), "bottomleft": (x + R, y0)}[part]
+        sx, sy, ex, ey = {
+            "topleft": (-1, 0, 0, -1), "topright": (0, -1, 1, 0),
+            "bottomright": (1, 0, 0, 1), "bottomleft": (0, 1, -1, 0)}[part]
+        inner = ""
+        if fa:
+            inner += '<path d="M %s %s L %s %s A %d %d 0 0 1 %s %s Z"%s/>' % (
+                f(cx), f(cy), f(cx + sx * R), f(cy + sy * R), R, R,
+                f(cx + ex * R), f(cy + ey * R), fa)
+        if edge:
+            r = R - h
+            inner += '<path d="M %s %s A %s %s 0 0 1 %s %s" fill="none" stroke="%s" stroke-width="1"/>' % (
+                f(cx + sx * r), f(cy + sy * r), f(r), f(r), f(cx + ex * r), f(cy + ey * r), edge)
+        box("%s-%s" % (base, part), x, y0, inner)
+        x += R + 2
+    for part in ("top", "bottom", "left", "right"):
+        inner = ""
+        if fa:
+            inner += '<rect x="%s" y="%s" width="%d" height="%d"%s/>' % (f(x), f(y0), R, R, fa)
+        if edge:
+            ln = {"top": (x, y0, R, 1), "bottom": (x, y0 + R - 1, R, 1),
+                  "left": (x, y0, 1, R), "right": (x + R - 1, y0, 1, R)}[part]
+            inner += '<rect x="%s" y="%s" width="%d" height="%d" fill="%s"/>' % (
+                f(ln[0]), f(ln[1]), ln[2], ln[3], edge)
+        box("%s-%s" % (base, part), x, y0, inner)
+        x += R + 2
+    inner = '<rect x="%s" y="%s" width="%d" height="%d"%s/>' % (f(x), f(y0), R, R, fa) if fa else ""
+    box(base, x, y0, inner)
+    return out
+
+
+def knob(state, x0, y0):
+    fill, ring = KNOB[state]
+    s = 20
+    return ('<g id="ion-knob-%s"><rect x="%d" y="%d" width="%d" height="%d" fill="#000000" fill-opacity="0"/>'
+            '<circle cx="%s" cy="%s" r="8.5" fill="%s" stroke="%s" stroke-width="2.5"/></g>'
+            % (state, x0, y0, s, s, f(x0 + s / 2), f(y0 + s / 2), fill, ring))
+
+
+def svg_elements():
+    out = ['<!-- Nuke OS "Ion" widget elements (kvnuke-ion.py; original work, MIT) -->',
+           '<g id="nuke-ion-elements">']
+    y = 20000  # far below KvAdaptaDark's drawing
+    for name, states in ELEMENTS.items():
+        for st in STATES:
+            out += pieces(name, st, states[st], 0, y)
+            y += R + 4
+    for st in STATES:
+        out.append(knob(st, 0, y))
+        y += 24
+    out.append('</g>')
+    return "\n".join(out) + "\n"
+
+
+def set_keys(text, section, keys):
+    """Set KEY=VALUE pairs in [section] of an INI text, keeping everything
+    else. Returns None if there is no such section."""
+    lines = text.split("\n")
+    start = None
+    for i, ln in enumerate(lines):
+        if ln.strip() == "[%s]" % section:
+            start = i
+            break
+    if start is None:
+        return None
+    end = len(lines)
+    for j in range(start + 1, len(lines)):
+        if re.match(r"\s*\[.*\]\s*$", lines[j]):
+            end = j
+            break
+    todo = dict(keys)
+    for j in range(start + 1, end):
+        k = lines[j].split("=", 1)[0].strip()
+        if k in todo:
+            lines[j] = "%s=%s" % (k, todo.pop(k))
+    ins = end
+    while ins > start + 1 and lines[ins - 1].strip() == "":
+        ins -= 1
+    lines[ins:ins] = ["%s=%s" % kv for kv in todo.items()]
+    return "\n".join(lines)
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    d = Path(sys.argv[1])
+    svg, cfg = d / "KvNuke.svg", d / "KvNuke.kvconfig"
+    s = svg.read_text()
+    if 'id="nuke-ion-elements"' in s:
+        sys.exit("kvnuke-ion: %s already has the Ion elements" % svg)
+    cut = s.rstrip().rfind("</svg>")
+    if cut < 0:
+        sys.exit("kvnuke-ion: no </svg> in %s" % svg)
+    s = s[:cut] + svg_elements() + s[cut:]
+    c = cfg.read_text()
+    done = {}
+    for sec, keys in SECTIONS.items():
+        if "interior.element" in keys and keys.get("interior") != "true" and sec != "SliderCursor":
+            keys = dict(keys, frame="true", interior="true")
+        n = set_keys(c, sec, keys)
+        if n is None:
+            print("kvnuke-ion: warning: no [%s] in %s, left alone" % (sec, cfg), file=sys.stderr)
+            continue
+        c, done[sec] = n, keys
+    if "PanelButtonCommand" not in done:
+        sys.exit("kvnuke-ion: %s has no [PanelButtonCommand]: not a Kvantum theme?" % cfg)
+    # Every element the configuration now names must exist in the SVG.
+    for sec, keys in done.items():
+        for k in ("frame.element", "interior.element"):
+            el = keys.get(k)
+            if not el:
+                continue
+            need = ["%s-normal" % el] if k == "interior.element" else \
+                   ["%s-normal-%s" % (el, p) for p in ("top", "topleft", "bottomright")]
+            for n in need:
+                if 'id="%s"' % n not in s:
+                    sys.exit("kvnuke-ion: [%s] %s names %s, which is not in the SVG" % (sec, k, n))
+    svg.write_text(s)
+    cfg.write_text(c)
+    print("kvnuke-ion: %d sections set (%s), %d elements added" %
+          (len(done), " ".join(done), s.count('id="ion-')))
+
+
+if __name__ == "__main__":
+    main()
