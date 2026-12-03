@@ -42,11 +42,15 @@ meson_build() {
   meson setup .. --prefix=/usr --buildtype=plain --wrap-mode=nodownload -D b_pie=true "$@"
   ninja
 }
-# cmake_build [OPTIONS...]
+# cmake_build [OPTIONS...] — installs without RPATH, unless the caller passes
+# its own -D CMAKE_SKIP_INSTALL_RPATH=... (a package whose binaries link a
+# private library directory, e.g. lxqt-config).
 cmake_build() {
+  local rpath=(-D CMAKE_SKIP_INSTALL_RPATH=ON)
+  [[ " $* " == *" CMAKE_SKIP_INSTALL_RPATH="* || " $* " == *" -DCMAKE_SKIP_INSTALL_RPATH="* ]] && rpath=()
   mkdir -v nuke-build; cd nuke-build
   cmake .. -G Ninja -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=None \
-    -D CMAKE_SKIP_INSTALL_RPATH=ON "$@"
+    "${rpath[@]}" "$@"
   ninja
 }
 # autobuild [CONFIGURE OPTIONS...] — ./configure --prefix=/usr ... && make

@@ -62,6 +62,23 @@ b_menu-cache() {
   make install
 }
 
+b_lxqt-config() {
+  # lxqt-config-appearance and lxqt-config-input link the private
+  # liblxqt-config-cursor.so in /usr/lib/lxqt-config; upstream gives both an
+  # INSTALL_RPATH to that directory (lxqt-config-appearance/CMakeLists.txt:84,
+  # lxqt-config-input/CMakeLists.txt:129), which cmake_build's default
+  # CMAKE_SKIP_INSTALL_RPATH=ON dropped: on 0.2.1 both failed to start
+  # (NUKE-016). Keep upstream's RPATH here only.
+  cm lxqt-config-2.4.0.tar.xz -D WITH_TOUCHPAD=OFF -D CMAKE_SKIP_INSTALL_RPATH=OFF
+  local b out
+  for b in /usr/bin/lxqt-config-appearance /usr/bin/lxqt-config-input; do
+    readelf -d "$b" | grep -E '\((RUNPATH|RPATH)\)' | grep -qF '[/usr/lib/lxqt-config]' ||
+      die "$b has no RUNPATH /usr/lib/lxqt-config"
+    out=$(ldd "$b")
+    [[ $out != *'not found'* ]] || die "$b has unresolved libraries: $(grep 'not found' <<< "$out" | tr -s '\n\t ' ' ')"
+  done
+}
+
 b_lxqt-session() {
   unpack lxqt-session-2.4.0.tar.xz
   sed -e '/TryExec/s|=|=/usr/bin/|' -i xsession/lxqt.desktop.in
@@ -147,7 +164,7 @@ step blfs.lxqt-kwayland            "cm kwayland-6.7.4.tar.xz ${KF6_OPTS[*]}"
 step blfs.lxqt-libkscreen          "cm libkscreen-6.7.4.tar.xz ${KF6_OPTS[*]}"
 # Deviation: no X11 touchpad page (it needs the Xorg server's libinput driver;
 # on Wayland the compositor configures touchpads).
-step blfs.lxqt-config              "cm lxqt-config-2.4.0.tar.xz -D WITH_TOUCHPAD=OFF" /usr/bin/lxqt-config
+step blfs.lxqt-config              b_lxqt-config             /usr/bin/lxqt-config
 step blfs.muparser                 "cm muparser-2.3.5.tar.gz"                /usr/lib/libmuparser.so
 step blfs.lxqt-runner              "cm lxqt-runner-2.4.0.tar.xz"             /usr/bin/lxqt-runner
 step blfs.lxqt-policykit           "cm lxqt-policykit-2.4.0.tar.xz"          /usr/bin/lxqt-policykit-agent
