@@ -25,9 +25,9 @@ window.button.hover.bg.color: #FFFFFF1F
 window.button.hover.bg.corner-radius: 13
 window.active.button.unpressed.image.color: #C9CFDA
 window.inactive.button.unpressed.image.color: #6B7280
-window.active.button.hover.image.color: #FFFFFF
-# The close glyph turns Flare Red on hover (the destructive colour).
-window.active.button.close.hover.image.color: #FF6B6F
+# labwc 0.20.3 reads no hover glyph colour (only *.unpressed.image.color,
+# src/theme.c). The close button's red hover is an image instead:
+# close_hover-{active,inactive}.png, from close_hover.svg (nuke-ion-extras.sh).
 
 window.active.shadow.size: 40
 window.inactive.shadow.size: 20

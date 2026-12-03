@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Nuke OS labwc theme "Nuke": the close button under the pointer
+     (close_hover). labwc 0.20.3 has no hover colour key; it shows
+     close_hover-active.png / -inactive.png instead, drawn at native size and
+     centred in the 30x26 button (src/theme.c load_button, buffer.c
+     buffer_resize), and then adds no hover pill of its own. So this draws
+     the pill (labwc's: the full 30x26 box, radius 13) in Flare Red and the
+     close.xbm glyph (same pixels, at labwc's (10,8) offset) in #FF6B6F.
+     Rendered to PNG by branding/tools/nuke-ion-extras.sh. Original work, MIT. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="30" height="26" viewBox="0 0 30 26">
+  <rect width="30" height="26" rx="13" ry="13" fill="#E5484D" fill-opacity="0.24"/>
+  <path fill="#FF6B6F" d="M10 8h1v1h-1zM19 8h1v1h-1zM11 9h1v1h-1zM18 9h1v1h-1zM12 10h1v1h-1zM17 10h1v1h-1zM13 11h1v1h-1zM16 11h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM13 14h1v1h-1zM16 14h1v1h-1zM12 15h1v1h-1zM17 15h1v1h-1zM11 16h1v1h-1zM18 16h1v1h-1zM10 17h1v1h-1zM19 17h1v1h-1z"/>
+</svg>

@@ -89,6 +89,8 @@
 /usr/share/sddm/themes/nuke/metadata.desktop
 /usr/share/sddm/themes/nuke/theme.conf
 /usr/share/themes/Nuke/openbox-3/close.xbm
+/usr/share/themes/Nuke/openbox-3/close_hover-active.png
+/usr/share/themes/Nuke/openbox-3/close_hover-inactive.png
 /usr/share/themes/Nuke/openbox-3/iconify.xbm
 /usr/share/themes/Nuke/openbox-3/max.xbm
 /usr/share/themes/Nuke/openbox-3/max_toggled.xbm
