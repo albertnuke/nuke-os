@@ -20,8 +20,21 @@ kvconfig sections of the controls the Ion look cares about at them:
 Kvantum draws a frame from nine pieces, "<element>-<state>-<part>" (part:
 top, bottom, left, right, topleft, topright, bottomleft, bottomright), and
 the inside from "<element>-<state>"; states are normal, focused (hover),
-pressed, toggled and disabled. "frame.expansion" lets the corners grow past
-the frame's thickness, so radii do not depend on KvAdaptaDark's frame sizes.
+pressed, toggled and disabled.
+
+Corner size (Kvantum 1.1.9, style/rendering.cpp Style::renderFrame): the
+pieces are drawn into boxes as thick as the section's frame.top/left/...
+(KvAdaptaDark: 2-4 px), so an 8 px arc is squeezed to 2-4 px (:387-395).
+Only an "expanded" frame gets corners of min(width, height,
+frame.expansion) / 2 (:337-368), and a frame is expanded only when the
+widget is no taller than frame.expansion (pills: thin bars) or when the SVG
+also has "expand-<element>-<state>" (inside) and its "-<part>" pieces
+(:281-291, :318-328; renderInterior :797-808 then leaves the inside to the
+frame). So the 8 px elements below are emitted a second time under the
+"expand-" name, with frame.expansion 16: 16 / 2 = 8 px corners drawn 1:1,
+while the frame widths, and so every widget's padding, stay KvAdaptaDark's.
+Where Kvantum itself caps the expansion for a cramped widget
+(LIMITED_EXPANSION 14, Kvantum.cpp:68) the corners become 7 px.
 
   kvnuke-ion.py THEME_DIR      (edits THEME_DIR/KvNuke.svg and KvNuke.kvconfig)
 Run by branding/tools/nuke-ion-extras.sh from the branding build step.
@@ -73,6 +86,11 @@ ELEMENTS = {
         "pressed": ("none", "#3A6FD8"), "toggled": ("none", "#3A6FD8"),
         "disabled": ("none", "#3A6FD8")},
 }
+
+# 8 px elements that also get "expand-" copies (see the docstring). The pill
+# elements (groove, fill, thumb) need none: their bars are thinner than
+# PILL, so Kvantum already expands them to fully round ends.
+EXPANDED = ("ion-button", "ion-field", "ion-select", "ion-tab")
 
 # kvconfig section -> keys. Only sections KvAdaptaDark already has are edited
 # (a new, incomplete section would lose the defaults the theme relies on).
@@ -185,9 +203,10 @@ def svg_elements():
            '<g id="nuke-ion-elements">']
     y = 20000  # far below KvAdaptaDark's drawing
     for name, states in ELEMENTS.items():
-        for st in STATES:
-            out += pieces(name, st, states[st], 0, y)
-            y += R + 4
+        for prefix in ("", "expand-") if name in EXPANDED else ("",):
+            for st in STATES:
+                out += pieces(prefix + name, st, states[st], 0, y)
+                y += R + 4
     for st in STATES:
         out.append(knob(st, 0, y))
         y += 24
@@ -255,13 +274,17 @@ def main():
                 continue
             need = ["%s-normal" % el] if k == "interior.element" else \
                    ["%s-normal-%s" % (el, p) for p in ("top", "topleft", "bottomright")]
+            if el in EXPANDED:
+                need += ["expand-" + n for n in need]
+                if keys.get("frame.expansion") != "%d" % (2 * R):
+                    sys.exit("kvnuke-ion: [%s] needs frame.expansion=%d for %d px corners" % (sec, 2 * R, R))
             for n in need:
                 if 'id="%s"' % n not in s:
                     sys.exit("kvnuke-ion: [%s] %s names %s, which is not in the SVG" % (sec, k, n))
     svg.write_text(s)
     cfg.write_text(c)
     print("kvnuke-ion: %d sections set (%s), %d elements added" %
-          (len(done), " ".join(done), s.count('id="ion-')))
+          (len(done), " ".join(done), s.count('id="ion-') + s.count('id="expand-ion-')))
 
 
 if __name__ == "__main__":
