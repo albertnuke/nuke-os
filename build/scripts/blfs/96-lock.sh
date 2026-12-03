@@ -22,7 +22,7 @@ auth      include     system-auth
 # End /etc/pam.d/swaylock
 PAM
   [[ ! -u /usr/bin/swaylock ]]
-  grep -q -- '--clock' <(swaylock --help 2>&1 || true)
+  grep -q -- '--clock-font' <(swaylock --help 2>&1 || true)
 }
 
 b_swayidle() {
