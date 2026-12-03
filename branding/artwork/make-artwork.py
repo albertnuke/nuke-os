@@ -12,7 +12,9 @@ Usage: python3 make-artwork.py      (writes the SVG files next to this script)
 
 Palette "Ion" (branding/README.md): Ion Field #0A2BD6, Ion Glow #1E4DFF,
 Ion Blue #1F6BFF (accent), Halo #9FE6FF, Graphite #1C1F26 (surfaces).
-The logo mark keeps its cyan edge (Reactor Cyan #22D3EE). Only the SVG Tiny
+The logo keeps its cyan family: edge and orbit #67E8F9 -> #0EA5E9; Reactor
+Cyan #22D3EE only in the nucleus glow, the wordmark's "OS" and the splash
+electron's halo (branding/README.md). Only the SVG Tiny
 1.2 subset is used (no filters), because the build renders PNGs with Qt's SVG
 module. Output is deterministic. The build never runs this
 script; it renders the committed SVGs (build/scripts/blfs/95-branding.sh).

@@ -33,16 +33,34 @@ selected sidebar pill, the primary button, the focused field, progress.
 | Frost | `#E8ECF4` | text |
 | Mist | `#9AA3B2` | secondary text |
 | Flare Red | `#E5484D` | destructive actions, errors |
-| Reactor Cyan | `#22D3EE` | the logo mark's edge only |
+| Reactor Cyan | `#22D3EE` | logo artwork and the terminal's cyan only, never the desktop theme (below) |
 
 Why: graphite surfaces stay neutral, so the colourful Papirus icons and the
 blue wallpaper carry the colour; a single saturated accent keeps the
 "current item" obvious; radii are 8 px (buttons, fields), 12 px (cards,
 windows' content), 14 px (window corners) and 18 px (dock, launcher).
 
+**Reactor Cyan** `#22D3EE` is used in exactly these places (the KvNuke
+build fails if the widget theme contains it, `kvantum/kvnuke-ion.py`):
+
+| Where | What | Shown in |
+|---|---|---|
+| `artwork/nukeos-mark.svg`, `nukeos-mark-small.svg`, `nukeos-logo.svg`, `splash-mark.svg` | the glow around the nucleus (radial gradient `glow`, 70 % to 0 % opacity) | the `nukeos` icon and pixmap, `/usr/share/nukeos/artwork/`, the boot splash, the installer's welcome image |
+| `artwork/nukeos-wordmark.svg`, `nukeos-logo.svg` | the "OS" of the wordmark | the boot splash (under the mark), the installer's welcome image |
+| `artwork/splash-electron.svg` | the outer halo of the orbiting electron (60 % to 0 %) | the boot splash |
+| `qterminal/Nuke.colorscheme` | ANSI colour 6, cyan (`34,211,238`) | QTerminal; fastfetch's logo and keys use it (`fastfetch/config.jsonc`, "cyan") |
+
+The mark's edge and orbit are not Reactor Cyan: they are a gradient of its
+lighter and deeper neighbours, `#67E8F9` to `#0EA5E9`. The nucleus runs from
+white through `#A5F3FC` to `#06B6D4`, the "N" from white to `#A5F3FC`, and
+the electron dot is `#E0FCFF`. `#67E8F9` is also the terminal's bright cyan
+(colour 6 intense, fastfetch's "bright_cyan"). The GRUB text-mode fallback's
+`menu_color_highlight=black/cyan` (`boot/grub.cfg`) is the firmware's own
+VGA cyan, used only when the graphical theme is missing.
+
 Typefaces: Inter for the interface, JetBrains Mono for terminals and code
 (fontconfig defaults, `fonts/56-nukeos-fonts.conf`); DejaVu Sans in the
-artwork's wordmark (bold "NUKE", regular cyan "OS") and the GRUB menu.
+artwork's wordmark (bold "NUKE", regular Reactor Cyan "OS") and the GRUB menu.
 
 ## Files and where they end up
 
