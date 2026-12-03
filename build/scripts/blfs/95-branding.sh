@@ -222,14 +222,8 @@ b_nuke-branding() {
   local K=/usr/share/Kvantum/KvNuke
   rm -rf $K; install -vd $K
   sed -f "$B/kvantum/kvnuke-colors.sed" /usr/share/Kvantum/KvAdaptaDark/KvAdaptaDark.svg > $K/KvNuke.svg
-  sed -f "$B/kvantum/kvnuke-colors.sed" \
-      -e 's/^comment=.*/comment=Nuke OS: KvAdaptaDark recoloured (dark navy, cyan accent)/' \
-      -e 's/^menu_shadow_depth=.*/menu_shadow_depth=7/' -e 's/^tooltip_shadow_depth=.*/tooltip_shadow_depth=6/' \
-      -e 's/^highlight.color=.*/highlight.color=#0e7490/' -e 's/^inactive.highlight.color=.*/inactive.highlight.color=#164e63/' \
-      -e 's/^text.color=.*/text.color=#e6edf7/' -e 's/^window.text.color=.*/window.text.color=#dbe3ef/' \
-      -e 's/^button.text.color=.*/button.text.color=#e6edf7/' -e 's/^disabled.text.color=.*/disabled.text.color=#64748b/' \
-      -e 's/^link.color=.*/link.color=#22d3ee/' -e 's/^link.visited.color=.*/link.visited.color=#7dd3fc/' \
-      /usr/share/Kvantum/KvAdaptaDark/KvAdaptaDark.kvconfig > $K/KvNuke.kvconfig
+  # (kvnuke-ion.sed sets the comment, text/highlight/link colours and shadows)
+  sed -f "$B/kvantum/kvnuke-colors.sed" /usr/share/Kvantum/KvAdaptaDark/KvAdaptaDark.kvconfig > $K/KvNuke.kvconfig
   sed -i -f "$B/kvantum/kvnuke-ion.sed" $K/KvNuke.kvconfig; grep -q '^highlight.color=#1f6bff' $K/KvNuke.kvconfig
   install -vDm644 /dev/stdin /etc/xdg/Kvantum/kvantum.kvconfig <<< $'[General]\ntheme=KvNuke'
 

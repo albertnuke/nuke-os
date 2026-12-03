@@ -1,6 +1,6 @@
 # KvNuke "Ion" colours and options for KvNuke.kvconfig, applied by
-# build/scripts/blfs/95-branding.sh after the theme is generated (these win
-# over the older navy/cyan values set there). Original work, MIT.
+# build/scripts/blfs/95-branding.sh after the theme is generated (the only
+# place these keys are set). Original work, MIT.
 s/^comment=.*/comment=Nuke OS: KvAdaptaDark recoloured (Ion: graphite glass, Ion Blue accent)/
 s/^highlight.color=.*/highlight.color=#1f6bff/
 s/^inactive.highlight.color=.*/inactive.highlight.color=#2a3550/

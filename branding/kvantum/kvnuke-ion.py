@@ -266,6 +266,34 @@ def svg_elements():
     return "\n".join(out) + "\n"
 
 
+# No KvAdaptaDark cyan/teal may survive the recolouring (kvnuke-colors.sed):
+# any colour with a hue of 160-210 degrees, HSV saturation >= 0.15 and value
+# >= 0.15 fails the build, except the Ion colours allowed there. (The Ion
+# blues and graphites sit at 218-225 degrees; KvAdaptaDark's #00bcd4 is 187,
+# its blue-greys 195-200; spin/tree "+" green #00c867 is 151.) Logo artwork
+# is not part of KvNuke.
+CYAN_HUE = (160, 210)
+CYAN_ALLOWED = {"#9fe6ff"}  # Halo: link.color (kvnuke-ion.sed)
+COLOUR = re.compile(r"#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])"
+                    r"|rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)")
+
+
+def cyan_left(text):
+    import colorsys
+    found = set()
+    for m in COLOUR.finditer(text):
+        if m.group(1):
+            h = m.group(1)
+            h = "".join(c * 2 for c in h) if len(h) == 3 else h[:6]  # #rgb; #rrggbbaa
+            c = "#" + h.lower()
+        else:
+            c = "#%02x%02x%02x" % tuple(min(int(m.group(i)), 255) for i in (2, 3, 4))
+        hue, s, v = colorsys.rgb_to_hsv(*(int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)))
+        if CYAN_HUE[0] <= hue * 360 <= CYAN_HUE[1] and s >= .15 and v >= .15 and c not in CYAN_ALLOWED:
+            found.add(c)
+    return sorted(found)
+
+
 def set_keys(text, section, keys):
     """Set KEY=VALUE pairs in [section] of an INI text, keeping everything
     else. Returns None if there is no such section."""
@@ -335,6 +363,11 @@ def main():
             for n in need:
                 if 'id="%s"' % n not in s:
                     sys.exit("kvnuke-ion: [%s] %s names %s, which is not in the SVG" % (sec, k, n))
+    for name, text in ((svg, s), (cfg, c)):
+        left = cyan_left(text)
+        if left:
+            sys.exit("kvnuke-ion: KvAdaptaDark cyan left in %s: %s (map it in kvnuke-colors.sed)"
+                     % (name, " ".join(left)))
     svg.write_text(s)
     cfg.write_text(c)
     print("kvnuke-ion: %d sections set (%s), %d elements added" %

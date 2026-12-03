@@ -29,3 +29,17 @@ s/#cfd8dc/#c9cfda/gI
 s/#a6afb4/#9aa3b2/gI
 s/#acb1bc/#a3abb8/gI
 s/#eefcff/#e8ecf4/gI
+# KvAdaptaDark's remaining cyan/teal shades (NUKE-016 pass 6; kvnuke-ion.py
+# fails the build if any cyan survives):
+#   tbutton-toggled-bottom: the toggled tool-button underline (pcmanfm-qt's
+#   path bar) is an accent line, Ion Blue
+s/#00c3dc/#1f6bff/gI
+#   mdi-restore-focused (MDI sub-window restore button under the pointer)
+s/#008dd4/#3d82ff/gI
+#   blue-grey surfaces: dock-focused frame, menuitem-normal frame,
+#   header-pressed, titlebar-normal gradient; neutral Graphite of about the
+#   same lightness as their neighbours above (#314047, #3d494f, #28343a, #263238)
+s/#304048/#2c313b/gI
+s/#39444a/#303641/gI
+s/#293439/#1f232a/gI
+s/#252f35/#1b1e25/gI
