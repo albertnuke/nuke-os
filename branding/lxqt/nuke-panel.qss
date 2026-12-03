@@ -58,6 +58,11 @@ LXQtPanelPlugin > QToolButton:pressed,
     color: #FFFFFF;
     background-color: rgba(31, 107, 255, 45);
     background-image: url(nuke-dock-active.svg);
+    /* Qt does not carry these over from the rule above once the image is
+     * set again: without them the pill tiles over the whole button. */
+    background-position: bottom center;
+    background-repeat: no-repeat;
+    background-origin: border;
 }
 #TaskBar QToolButton:on:hover { background-color: rgba(31, 107, 255, 70); }
 #TaskBar QToolButton[urgent="true"] {
