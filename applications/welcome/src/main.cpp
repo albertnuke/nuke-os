@@ -1,12 +1,13 @@
 // Nuke Welcome: the first-login window of Nuke OS. MIT.
 //
-// Started from XDG autostart at login (nuke-welcome --first-run: shown once
-// per user, then only if "Show at every login" was ticked) and from the menu
+// Started from XDG autostart at login on the installed system only
+// (nuke-welcome --first-run exits at once in the live session; elsewhere it
+// is shown once per user, then only if "Show at every login" was ticked) and
+// from the menu
 // ("Welcome"). It offers the first steps: install (live system only), Wi-Fi,
 // displays, apps, settings, and a short getting-started guide. Every button
 // starts a program that is already in the image; buttons whose program is
-// missing are left out. State: ~/.config/nukeos/welcome.conf. When the live
-// system was booted with "Install Nuke OS" the installer opens instead.
+// missing are left out. State: ~/.config/nukeos/welcome.conf.
 
 #include <QtWidgets>
 #include <QLocalServer>
@@ -208,12 +209,13 @@ private:
 
 int main(int argc, char **argv)
 {
-    // At login: only the first time (or when asked to), and not when the live
-    // system was started to install (the installer opens by itself then).
+    // At login: only on the installed system (never in the live session;
+    // Albert, 2026-12-02), and there only the first time (or when asked to).
+    // From the menu it opens anywhere, the live system included.
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--first-run") != 0)
             continue;
-        if (QFileInfo::exists(QStringLiteral("/run/nukeos/install-requested")))
+        if (isLive())
             return 0;
         QSettings s(settingsPath(), QSettings::IniFormat);
         if (s.value(QStringLiteral("shown"), false).toBool() && !s.value(QStringLiteral("showAtLogin"), false).toBool())

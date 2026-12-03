@@ -313,16 +313,13 @@ def main():
                 out = probe('lxqt_processes', 'sleep 15; pgrep -a -u nuke | grep -E "lxqt|pcmanfm|labwc" | sed "s/^[0-9]* //"')
                 ok('lxqt_session', re.search(r'^lxqt-session', out, re.M))
                 ok('desktop_pcmanfm', re.search(r'pcmanfm-qt.*--desktop', out))
-                # First-login welcome window (when installed): it opens by itself
-                # unless the boot entry asked for the installer; it is closed
-                # here so the screenshots below show the plain desktop.
-                out = probe('welcome', 'if ! command -v nuke-welcome >/dev/null; then echo NOT-INSTALLED; '
-                            'elif test -e /run/nukeos/install-requested; then echo INSTALL-BOOT; else '
-                            'for i in $(seq 30); do pgrep -u nuke -x nuke-welcome >/dev/null && break; sleep 2; done; '
-                            'pgrep -u nuke -x nuke-welcome >/dev/null && echo WELCOME-RUNNING; '
+                # First-login welcome window: installed system only, so the
+                # live session must NOT open it (Albert, 2026-12-02).
+                out = probe('welcome', 'if ! command -v nuke-welcome >/dev/null; then echo NOT-INSTALLED; else '
+                            'sleep 30; pgrep -u nuke -x nuke-welcome >/dev/null && echo WELCOME-RUNNING; '
                             'pkill -u nuke -x nuke-welcome; sleep 2; fi; echo checked', 120)
-                if 'NOT-INSTALLED' not in out and 'INSTALL-BOOT' not in out:
-                    ok('welcome_at_first_login', 'WELCOME-RUNNING' in out)
+                if 'NOT-INSTALLED' not in out:
+                    ok('welcome_not_in_live', 'WELCOME-RUNNING' not in out)
             out = probe('xwayland_client', 'DISPLAY=:0 timeout 90 xkbcomp :0 /tmp/k.xkb 2>&1 | tail -2; '
                         'test -s /tmp/k.xkb && echo XKBCOMP-OK; pgrep -x Xwayland >/dev/null && echo XWAYLAND-UP', 180)
             ok('xwayland_x11_client', 'XKBCOMP-OK' in out and 'XWAYLAND-UP' in out)

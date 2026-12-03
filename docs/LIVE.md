@@ -14,9 +14,9 @@
 
 - You are logged in automatically as **nuke**: into the LXQt desktop (Wayland,
   labwc compositor) through the SDDM login manager, and on a serial console if
-  the machine has one. A **Welcome** window opens with the first steps
-  (install, Wi-Fi, displays, apps, settings, shortcuts); it is in the menu as
-  Welcome. The terminal is QTerminal (Super+T, or the panel). Keyboard
+  the machine has one. The **Welcome** window (install, Wi-Fi, displays,
+  apps, settings, shortcuts) does not open by itself in the live session; open
+  it from the menu: Welcome. The terminal is QTerminal (Super+T, or the panel). Keyboard
   shortcuts: `GETTING-STARTED.md` in this folder.
 - `sudo` works without a password **in the live session only**. Root login
   is disabled.

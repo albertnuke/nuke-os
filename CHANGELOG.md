@@ -3,8 +3,8 @@
 ## Unreleased (NUKE-016 desktop overhaul)
 
 ### Added
-- **Welcome window** at the first login (live and installed): install (live
-  only), Wi-Fi, Displays, Software, Settings, a getting-started guide with
+- **Welcome window** at the first login on the installed system (not in
+  the live session; in the menu everywhere): install (live only), Wi-Fi, Displays, Software, Settings, a getting-started guide with
   the keyboard shortcuts (`/usr/share/doc/nukeos/GETTING-STARTED.md`).
 - **Keyboard shortcuts**: Super opens the menu, Super+E files, Super+T /
   Ctrl+Alt+T terminal, Super+Space run, Super+I settings, Super+P displays,
