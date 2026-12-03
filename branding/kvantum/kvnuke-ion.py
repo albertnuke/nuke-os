@@ -266,19 +266,30 @@ def svg_elements():
     return "\n".join(out) + "\n"
 
 
-# No KvAdaptaDark cyan/teal may survive the recolouring (kvnuke-colors.sed):
-# any colour with a hue of 160-210 degrees, HSV saturation >= 0.15 and value
-# >= 0.15 fails the build, except the Ion colours allowed there. (The Ion
-# blues and graphites sit at 218-225 degrees; KvAdaptaDark's #00bcd4 is 187,
-# its blue-greys 195-200; spin/tree "+" green #00c867 is 151.) Logo artwork
-# is not part of KvNuke.
-CYAN_HUE = (160, 210)
-CYAN_ALLOWED = {"#9fe6ff"}  # Halo: link.color (kvnuke-ion.sed)
+# Only Ion colours may survive the recolouring (kvnuke-colors.sed): any
+# colour with HSV saturation >= 0.15 and value >= 0.15 (greys and white are
+# below that) must have an Ion hue, 210-232 degrees (the Ion blues and the
+# blue-tinted graphites sit at 215-229), or be one of the named exceptions.
+# Anything else fails the build: KvAdaptaDark's cyan/teal (#00bcd4 is 187
+# degrees, its blue-greys 195-200), the green "+" hover (#00c867, 151), the red
+# "-" hover (#f44336, 4), the MDI traffic lights. Logo artwork is not part of
+# KvNuke.
+ION_HUE = (210, 232)
+PALETTE_ALLOWED = {
+    "#9fe6ff": "Halo",       # link.color (kvnuke-ion.sed)
+    "#e5484d": "Flare Red",  # close buttons pressed / under the pointer
+}
 COLOUR = re.compile(r"#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])"
                     r"|rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)")
 
 
-def cyan_left(text):
+def hue_family(hue):
+    return ("red/orange" if hue < 45 or hue >= 330 else "yellow" if hue < 75 else
+            "green" if hue < 160 else "cyan" if hue < ION_HUE[0] else "purple")
+
+
+def off_palette(text):
+    """Colours outside the Ion palette, as "#rrggbb (family)", sorted."""
     import colorsys
     found = set()
     for m in COLOUR.finditer(text):
@@ -289,8 +300,9 @@ def cyan_left(text):
         else:
             c = "#%02x%02x%02x" % tuple(min(int(m.group(i)), 255) for i in (2, 3, 4))
         hue, s, v = colorsys.rgb_to_hsv(*(int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)))
-        if CYAN_HUE[0] <= hue * 360 <= CYAN_HUE[1] and s >= .15 and v >= .15 and c not in CYAN_ALLOWED:
-            found.add(c)
+        hue *= 360
+        if s >= .15 and v >= .15 and not ION_HUE[0] <= hue <= ION_HUE[1] and c not in PALETTE_ALLOWED:
+            found.add("%s (%s)" % (c, hue_family(hue)))
     return sorted(found)
 
 
@@ -364,10 +376,10 @@ def main():
                 if 'id="%s"' % n not in s:
                     sys.exit("kvnuke-ion: [%s] %s names %s, which is not in the SVG" % (sec, k, n))
     for name, text in ((svg, s), (cfg, c)):
-        left = cyan_left(text)
+        left = off_palette(text)
         if left:
-            sys.exit("kvnuke-ion: KvAdaptaDark cyan left in %s: %s (map it in kvnuke-colors.sed)"
-                     % (name, " ".join(left)))
+            sys.exit("kvnuke-ion: KvAdaptaDark colours outside the Ion palette left in %s: %s"
+                     " (map them in kvnuke-colors.sed)" % (name, ", ".join(left)))
     svg.write_text(s)
     cfg.write_text(c)
     print("kvnuke-ion: %d sections set (%s), %d elements added" %

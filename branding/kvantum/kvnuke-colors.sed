@@ -43,3 +43,22 @@ s/#304048/#2c313b/gI
 s/#39444a/#303641/gI
 s/#293439/#1f232a/gI
 s/#252f35/#1b1e25/gI
+# KvAdaptaDark's other signal colours (NUKE-016 pass 7; kvnuke-ion.py fails
+# the build on any hue outside the Ion blues, Halo and Flare Red):
+#   the "+" (#00c867 green) and "-" (#f44336 red) of spin buttons under the
+#   pointer or pressed (spin-plus/minus-focused, -pressed; spin-up/down are
+#   <use> of them) and of tree expanders under the pointer (tree-plus-focused;
+#   tree-minus-focused is a <use> of it): one hover accent for both, Ion Hover
+s/#00c867/#3d82ff/gI
+s/#f44336/#3d82ff/gI
+#   MDI sub-window buttons under the pointer (mdi-maximize/minimize/close-
+#   focused: green, orange, red circles): hover accent like mdi-restore
+#   (#008dd4 above), and close in Flare Red like labwc's close_hover
+s/#0cb400/#3d82ff/gI
+s/#ff7a00/#3d82ff/gI
+s/#ff0a0a/#e5484d/gI
+#   tab-close-pressed: a pressed close button, Flare Red
+s/#f04a50/#e5484d/gI
+#   menu-shadow-hint-*: never painted, Kvantum only reads their size
+#   (Kvantum.cpp:957-966); a neutral colour keeps the palette check simple
+s/#b74aff/#3a404c/gI
