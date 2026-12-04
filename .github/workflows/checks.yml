@@ -28,6 +28,8 @@ jobs:
         run: bash tests/build/patch-loop-test.sh
       - name: Build grep guards fail on zero matches
         run: bash tests/build/match-guard-test.sh
+      - name: Lock screen state colours readable on the wallpaper
+        run: bash tests/build/lock-contrast-test.sh
       - name: Every source has a declared license
         run: python3 -I tools/check-licenses.py
       - name: No private keys committed
