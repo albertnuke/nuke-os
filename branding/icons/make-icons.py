@@ -53,8 +53,10 @@ def squircle(x, y, w, h, r):
 
 
 def rrect(x, y, w, h, r, fill, extra=""):
-    return '<rect x="%s" y="%s" width="%s" height="%s" rx="%s"%s fill="%s"/>' % (
-        n(x), n(y), n(w), n(h), n(r), extra, fill)
+    """fill None: no fill attribute, the colour comes from the group."""
+    fa = "" if fill is None else ' fill="%s"' % fill
+    return '<rect x="%s" y="%s" width="%s" height="%s" rx="%s"%s%s/>' % (
+        n(x), n(y), n(w), n(h), n(r), extra, fa)
 
 
 def doc(size, body, defs=""):
@@ -383,6 +385,313 @@ SETTINGS = {
 }
 
 
+
+# --------------------------------------------------------------- folders --
+
+FOLDER_BACK = ("#2A63E0", "#123FA8")
+FOLDER_FRONT = ("#62A0FF", "#1F6BFF")
+
+
+def folder(emblem=None):
+    """Ion Blue folder: a darker back sheet with a tab, a sheet of paper
+    showing, a lighter front sheet with a highlight along its top edge, a
+    soft shadow; places carry a white emblem on the front."""
+    defs = (lin("back", *FOLDER_BACK) + lin("front", *FOLDER_FRONT) +
+            lin("paper", "#FFFFFF", "#D5DCE8") + lin("gloss", F, F, o1=0.22, o2=0))
+    back = ("M 6 17 C 6 14.2 7.8 12.5 10.5 12.5 L 23.5 12.5 C 25.3 12.5 26.4 13.2 27.5 14.6 "
+            "L 29.6 17.3 L 53.5 17.3 C 56.2 17.3 58 19 58 21.8 L 58 48 L 6 48 Z")
+    front = squircle(6, 23, 52, 33, 5)
+    body = (
+        '<path d="%s" fill="#000000" opacity="0.10" transform="translate(0 3)"/>' % squircle(5, 23, 54, 34, 6) +
+        '<path d="%s" fill="#000000" opacity="0.18" transform="translate(0 1.4)"/>' % front +
+        '<path d="%s" fill="url(#back)"/>' % back +
+        rrect(10, 19.5, 44, 22, 2, "url(#paper)") +
+        '<path d="%s" fill="url(#front)"/>' % front +
+        '<path d="%s" fill="url(#gloss)"/>' % squircle(6.5, 23.5, 51, 14, 4.6) +
+        rrect(9, 23.4, 46, 1.2, 0.6, "#FFFFFF", ' opacity="0.55"'))
+    if emblem:
+        body += '<g transform="translate(32 40) scale(0.62) translate(-32 -32)">%s</g>' % shaded(emblem(), 1.6, 0.25)
+    return doc(64, body, defs)
+
+
+def e_home():
+    return ('<path d="M 32 15 L 49 29.5 L 45 29.5 L 45 47 L 36.5 47 L 36.5 37 L 27.5 37 L 27.5 47 '
+            'L 19 47 L 19 29.5 L 15 29.5 Z" stroke="none"/>')
+
+
+def e_desktop():
+    return (rrect(14, 17, 36, 24, 4, F, ' stroke="none"') + rrect(27, 41, 10, 4, 1, F, ' stroke="none"') +
+            rrect(21, 44.5, 22, 3.6, 1.8, F, ' stroke="none"'))
+
+
+def e_documents():
+    return ('<path d="M 19 14 L 37 14 L 46 23 L 46 50 L 19 50 Z" stroke="none"/>' +
+            '<g fill="%s" stroke="%s">%s</g>' % ("#1F6BFF", "#1F6BFF",
+                line([(24, 30), (41, 30)], 3) + line([(24, 36.5), (41, 36.5)], 3) + line([(24, 43), (35, 43)], 3)))
+
+
+def e_download():
+    return (line([(32, 13), (32, 36)], 5.5) + line([(22, 27), (32, 37), (42, 27)], 5.5) +
+            rrect(15, 43, 34, 6, 3, F, ' stroke="none"'))
+
+
+def e_music():
+    return g_play_note()
+
+
+def e_pictures():
+    return ('<circle cx="40" cy="22" r="5.5" stroke="none"/>' +
+            '<path d="M 13 48 L 26 30 L 34 40 L 39 34 L 51 48 Z" stroke="none"/>')
+
+
+def e_videos():
+    return (rrect(13, 18, 38, 28, 6, F, ' stroke="none"') +
+            '<path d="M 28 25 L 39.5 32 L 28 39 Z" fill="#1F6BFF" stroke="none"/>')
+
+
+def e_templates():
+    out = ""
+    for x0, y0, x1, y1 in ((19, 15, 45, 15), (45, 15, 45, 49), (45, 49, 19, 49), (19, 49, 19, 15)):
+        out += line([(x0, y0), (x1, y1)], 4)
+    return out + line([(26, 26), (38, 26)], 4) + line([(26, 34), (38, 34)], 4)
+
+
+def e_public():
+    return ('<circle cx="24" cy="22" r="6" stroke="none"/><circle cx="41" cy="24" r="5" stroke="none"/>' +
+            '<path d="M 12 46 C 12 36 17 31 24 31 C 31 31 36 36 36 46 Z" stroke="none"/>' +
+            '<path d="M 38 46 C 38 40 37 36 35 34 C 36.5 33 38.5 32.5 41 32.5 C 47 32.5 51 36.5 51 46 Z" stroke="none"/>')
+
+
+def e_remote():
+    return g_network()
+
+
+def e_projects():
+    return g_code()
+
+
+def trash(full=False):
+    defs = lin("bin", "#5C6578", "#2C313B") + lin("lid", "#7A8496", "#4A5263") + lin("sh", F, F, o1=0.25, o2=0)
+    body = ('<path d="M 15 22 L 49 22 L 46 56 C 45.8 58 44.5 59 42.5 59 L 21.5 59 C 19.5 59 18.2 58 18 56 Z" '
+            'fill="#000000" opacity="0.18" transform="translate(0 1.6)"/>' +
+            '<path d="M 15 22 L 49 22 L 46 56 C 45.8 58 44.5 59 42.5 59 L 21.5 59 C 19.5 59 18.2 58 18 56 Z" fill="url(#bin)"/>' +
+            '<path d="M 16 22 L 48 22 L 47 33 L 17 33 Z" fill="url(#sh)"/>')
+    for x in (25, 32, 39):
+        body += rrect(x - 1.5, 28, 3, 24, 1.5, "#FFFFFF", ' opacity="0.22"')
+    if full:
+        body += ('<path d="M 19 21 L 23 10 L 33 13 L 30 21 Z" fill="#E8ECF4"/>'
+                 '<path d="M 31 21 L 37 8 L 46 12 L 42 21 Z" fill="#9FE6FF"/>'
+                 '<path d="M 26 21 L 31 14 L 40 17 L 38 21 Z" fill="#FFFFFF"/>')
+    body += (rrect(11, 17, 42, 7, 3.5, "url(#lid)") + rrect(26, 13, 12, 5, 2, "url(#lid)") +
+             rrect(12, 17.5, 40, 1.2, 0.6, "#FFFFFF", ' opacity="0.45"'))
+    return doc(64, body, defs)
+
+
+def device(kind):
+    """Devices: graphite hardware shapes with an Ion Blue light."""
+    defs = lin("dev", "#5C6578", "#252A33") + lin("sh", F, F, o1=0.25, o2=0) + lin("scr", "#3D82FF", "#0A2BD6")
+    shadow = lambda d: '<path d="%s" fill="#000000" opacity="0.2" transform="translate(0 1.6)"/>' % d
+    if kind == "computer":
+        sc = squircle(6, 9, 52, 36, 5)
+        body = (shadow(sc) + '<path d="%s" fill="url(#dev)"/>' % sc + rrect(10, 13, 44, 28, 2.5, "url(#scr)") +
+                '<path d="M 10 30 C 22 22 36 34 54 20 L 54 41 L 10 41 Z" fill="#FFFFFF" opacity="0.12"/>' +
+                '<path d="M 26 45 L 38 45 L 40 53 L 24 53 Z" fill="#4A5263"/>' + rrect(18, 52, 28, 5, 2.5, "url(#dev)"))
+    elif kind == "harddisk":
+        sc = squircle(6, 18, 52, 30, 6)
+        body = (shadow(sc) + '<path d="%s" fill="url(#dev)"/>' % sc +
+                '<path d="%s" fill="url(#sh)"/>' % squircle(7, 19, 50, 12, 5) +
+                rrect(12, 38, 24, 3, 1.5, "#15181F", ' opacity="0.6"') +
+                '<circle cx="48" cy="39.5" r="2.6" fill="#3D82FF"/>')
+    elif kind == "usb":
+        body = (shadow(squircle(18, 22, 28, 36, 6)) + rrect(23, 6, 18, 18, 2, "#C9CFDA") +
+                rrect(27, 11, 3.5, 4, 0.8, "#4A5263") + rrect(33.5, 11, 3.5, 4, 0.8, "#4A5263") +
+                '<path d="%s" fill="url(#dev)"/>' % squircle(18, 22, 28, 36, 6) +
+                '<path d="%s" fill="url(#sh)"/>' % squircle(19, 23, 26, 12, 5) +
+                '<circle cx="32" cy="48" r="2.6" fill="#3D82FF"/>')
+    elif kind == "floppy":
+        sc = squircle(9, 9, 46, 46, 5)
+        body = (shadow(sc) + '<path d="%s" fill="url(#dev)"/>' % sc + rrect(20, 9, 24, 15, 1.5, "#C9CFDA") +
+                rrect(35, 12, 5, 9, 1, "#4A5263") + rrect(16, 32, 32, 21, 2, "#E8ECF4") +
+                rrect(20, 38, 24, 2.4, 1.2, "#1F6BFF") + rrect(20, 44, 18, 2.4, 1.2, "#9AA3B2"))
+    else:  # optical
+        defs += ('<radialGradient id="disc" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFFFFF"/>'
+                 '<stop offset="0.5" stop-color="#C9D6F2"/><stop offset="1" stop-color="#8FA6D8"/></radialGradient>')
+        body = ('<circle cx="32" cy="33.6" r="25" fill="#000000" opacity="0.2"/>'
+                '<circle cx="32" cy="32" r="25" fill="url(#disc)"/>'
+                '<path d="M 32 7 A 25 25 0 0 1 54 20 L 32 32 Z" fill="#9FE6FF" opacity="0.35"/>'
+                '<circle cx="32" cy="32" r="8" fill="#5C6578"/><circle cx="32" cy="32" r="3.5" fill="#1C1F26"/>')
+    return doc(64, body, defs)
+
+
+PLACES = {
+    "folder": (None, ["folder-open", "inode-directory", "folder-blue", "folder-new", "folder-drag-accept"]),
+    "user-home": (e_home, ["folder-home", "user-home-open"]),
+    "user-desktop": (e_desktop, ["folder-desktop"]),
+    "folder-documents": (e_documents, ["folder-text", "folder-documents-open"]),
+    "folder-download": (e_download, ["folder-downloads"]),
+    "folder-music": (e_music, ["folder-sound"]),
+    "folder-pictures": (e_pictures, ["folder-images", "folder-image"]),
+    "folder-videos": (e_videos, ["folder-video"]),
+    "folder-templates": (e_templates, []),
+    "folder-publicshare": (e_public, ["folder-public"]),
+    "folder-remote": (e_remote, ["folder-network", "network-workgroup", "network-server"]),
+    "folder-development": (e_projects, ["folder-projects", "folder-code"]),
+}
+
+DEVICES = {
+    "computer": ("computer", ["computer-laptop", "system"]),
+    "drive-harddisk": ("harddisk", ["drive-harddisk-system", "drive-harddisk-root", "drive-harddisk-usb",
+                                    "drive-removable-media-harddisk"]),
+    "drive-removable-media": ("usb", ["drive-removable-media-usb", "media-removable", "drive-removable-media-usb-pendrive",
+                                      "media-flash"]),
+    "media-floppy": ("floppy", []),
+    "drive-optical": ("optical", ["media-optical", "media-optical-cd", "media-optical-dvd"]),
+}
+
+
+# ------------------------------------------------------------- file types --
+
+
+def page(colour, glyph):
+    """A Frost page with a folded corner, a coloured type band at its foot
+    and the type's glyph in that colour."""
+    pg = ("M 17.5 6 L 39 6 L 51 18 L 51 54 C 51 56.5 49.5 58 47 58 L 17.5 58 C 15 58 13 56.5 13 54 "
+          "L 13 10 C 13 7.5 15 6 17.5 6 Z")
+    band = "M 13 45 L 51 45 L 51 54 C 51 56.5 49.5 58 47 58 L 17.5 58 C 15 58 13 56.5 13 54 Z"
+    defs = lin("pg", "#FBFCFE", "#D9E0EB") + lin("bd", colour, colour, o1=1, o2=1) + lin("bs", F, F, o1=0.30, o2=0)
+    body = ('<path d="%s" fill="#000000" opacity="0.20" transform="translate(0 1.6)"/>' % pg +
+            '<path d="%s" fill="url(#pg)"/>' % pg +
+            '<path d="%s" fill="url(#bd)"/>' % band +
+            '<path d="M 13 45 L 51 45 L 51 50 L 13 50 Z" fill="url(#bs)"/>' +
+            '<path d="M 39 6 L 39 15 C 39 16.8 40.2 18 42 18 L 51 18 Z" fill="#AEB8CA"/>' +
+            '<g fill="%s" stroke="%s" transform="translate(32 28.5) scale(0.56) translate(-32 -32)">%s</g>' % (colour, colour, glyph()))
+    return doc(64, body, defs)
+
+
+def m_text():
+    return "".join(line([(16, y), (48 if y < 42 else 36, y)], 5) for y in (18, 28, 38, 48))
+
+
+def m_unknown():
+    return (arc(32, 25, 10, 180, 405, 6) + line([(32, 34), (32, 39)], 6) + '<circle cx="32" cy="49" r="3.8" stroke="none"/>')
+
+
+def m_braces():
+    return ('<path d="M 25 14 C 18 14 19 21 19 26 C 19 30 16 32 13 32 C 16 32 19 34 19 38 C 19 43 18 50 25 50" '
+            'fill="none" stroke-width="5" stroke-linecap="round"/>'
+            '<path d="M 39 14 C 46 14 45 21 45 26 C 45 30 48 32 51 32 C 48 32 45 34 45 38 C 45 43 46 50 39 50" '
+            'fill="none" stroke-width="5" stroke-linecap="round"/>')
+
+
+def m_zip():
+    """A zipper: alternating teeth down the middle and a pull tab."""
+    out = ""
+    for i, y in enumerate(range(8, 36, 5)):
+        out += rrect(27 if i % 2 else 32, y, 5, 3.4, 1, None, ' stroke="none"')
+    return out + rrect(24, 38, 16, 16, 4, "none", ' stroke-width="5"')
+
+
+def m_grid():
+    out = rrect(12, 12, 40, 40, 5, "none", ' stroke-width="5"')
+    return out + line([(12, 25), (52, 25)], 4) + line([(12, 38), (52, 38)], 4) + line([(26, 12), (26, 52)], 4)
+
+
+def m_bars():
+    return (rrect(14, 34, 9, 18, 2, None, ' stroke="none"') + rrect(27.5, 22, 9, 30, 2, None, ' stroke="none"') +
+            rrect(41, 12, 9, 40, 2, None, ' stroke="none"'))
+
+
+def m_doc():
+    return (rrect(12, 12, 40, 8, 3, None, ' stroke="none"') +
+            "".join(line([(14, y), (50 if y < 46 else 38, y)], 5) for y in (30, 40, 50)))
+
+
+def m_play():
+    return poly([(20, 12), (50, 32), (20, 52)])
+
+
+def m_disc():
+    return ('<circle cx="32" cy="32" r="21" fill="none" stroke-width="6"/>'
+            '<circle cx="32" cy="32" r="6" stroke="none"/>')
+
+
+def m_font():
+    return poly([(27, 10), (37, 10), (52, 54), (43, 54), (39.5, 43), (24.5, 43), (21, 54), (12, 54)]) + \
+        '<path d="M 27 35 L 37 35 L 32 19 Z" fill="#FBFCFE" stroke="none"/>'
+
+
+def m_html():
+    return line([(24, 16), (10, 32), (24, 48)], 6) + line([(40, 16), (54, 32), (40, 48)], 6)
+
+
+def m_image():
+    return ('<circle cx="42" cy="20" r="7" stroke="none"/>'
+            '<path d="M 8 54 L 26 28 L 37 42 L 44 34 L 56 54 Z" stroke="none"/>')
+
+
+def m_desktop_entry():
+    return "".join(rrect(x, y, 18, 18, 5, None, ' stroke="none"') for x in (11, 35) for y in (11, 35))
+
+
+MIMES = {
+    # name: (colour, glyph, aliases)
+    "text-x-generic": ("#5C6578", m_text, ["text-plain", "text-x-log", "text-x-readme", "text-x-changelog",
+                                           "text-x-markdown", "text-markdown", "application-x-trash"]),
+    "text-x-script": ("#139455", g_code, ["application-x-shellscript", "text-x-python", "text-x-python3",
+                                          "text-x-csrc", "text-x-chdr", "text-x-c++src", "text-x-c++hdr",
+                                          "text-x-makefile", "text-x-cmake", "application-x-perl",
+                                          "text-x-javascript", "application-javascript", "text-x-rust",
+                                          "text-x-go", "text-x-java", "application-x-ruby", "text-x-patch"]),
+    "text-html": ("#E07A00", m_html, ["application-xhtml+xml", "text-xml", "application-xml", "text-css"]),
+    "application-json": ("#3F37D6", m_braces, ["application-x-yaml", "text-x-yaml", "application-toml",
+                                                "text-x-toml", "application-x-ini", "text-x-ini"]),
+    "image-x-generic": ("#2F6BEA", m_image, ["image-png", "image-jpeg", "image-gif", "image-webp", "image-bmp",
+                                              "image-svg+xml", "image-tiff", "image-x-icon", "image-avif"]),
+    "audio-x-generic": ("#6A3FE0", g_play_note, ["audio-mpeg", "audio-x-wav", "audio-flac", "audio-ogg",
+                                                  "audio-x-vorbis+ogg", "audio-mp4", "audio-x-mp3", "audio-aac",
+                                                  "audio-x-flac"]),
+    "video-x-generic": ("#C9303A", m_play, ["video-mp4", "video-x-matroska", "video-webm", "video-quicktime",
+                                             "video-x-msvideo", "video-mpeg", "video-ogg"]),
+    "application-pdf": ("#E5484D", m_doc, ["application-x-pdf", "x-office-document-template"]),
+    "package-x-generic": ("#E08600", m_zip, ["application-x-archive", "application-zip", "application-x-tar",
+                                             "application-x-compressed-tar", "application-x-xz-compressed-tar",
+                                             "application-x-bzip-compressed-tar", "application-x-zstd-compressed-tar",
+                                             "application-gzip", "application-x-xz", "application-x-bzip",
+                                             "application-zstd", "application-x-7z-compressed", "application-x-rar",
+                                             "application-vnd.rar"]),
+    "application-x-executable": ("#4A5263", g_gear, ["application-x-sharedlib", "application-octet-stream",
+                                                     "application-x-object", "application-x-pie-executable"]),
+    "application-x-desktop": ("#1F6BFF", m_desktop_entry, ["application-x-flatpakref", "application-vnd.flatpak.ref"]),
+    "x-office-document": ("#1F6BFF", m_doc, ["application-vnd.oasis.opendocument.text", "application-msword",
+                                             "application-vnd.openxmlformats-officedocument.wordprocessingml.document",
+                                             "application-rtf", "text-rtf"]),
+    "x-office-spreadsheet": ("#139455", m_grid, ["application-vnd.oasis.opendocument.spreadsheet", "text-csv",
+                                                 "application-vnd.ms-excel",
+                                                 "application-vnd.openxmlformats-officedocument.spreadsheetml.sheet"]),
+    "x-office-presentation": ("#E07A00", m_bars, ["application-vnd.oasis.opendocument.presentation",
+                                                  "application-vnd.ms-powerpoint",
+                                                  "application-vnd.openxmlformats-officedocument.presentationml.presentation"]),
+    "application-x-cd-image": ("#4A5263", m_disc, ["application-x-iso9660-image", "application-x-raw-disk-image",
+                                                   "application-x-cd-image-iso"]),
+    "font-x-generic": ("#3F37D6", m_font, ["font-ttf", "font-otf", "application-x-font-ttf", "font-woff2"]),
+    "unknown": ("#5C6578", m_unknown, ["application-x-generic"]),
+}
+
+
+def gen_places():
+    for name, (emblem, aliases) in PLACES.items():
+        write("scalable/places", name, folder(emblem), aliases)
+    write("scalable/places", "user-trash", trash(False), ["trash-empty", "user-trash-empty"])
+    write("scalable/places", "user-trash-full", trash(True), ["trash-full"])
+    for name, (kind, aliases) in DEVICES.items():
+        write("scalable/devices", name, device(kind), aliases)
+
+
+def gen_mimes():
+    for name, (colour, glyph, aliases) in MIMES.items():
+        write("scalable/mimetypes", name, page(colour, glyph), aliases)
+
+
 # ------------------------------------------------------------------ main --
 
 
@@ -396,8 +705,8 @@ def gen_settings():
         write("scalable/apps", name, tile(hue, glyph()), aliases)
 
 
-GENERATORS = {"apps": gen_apps, "settings": gen_settings}
-GROUPS = ("apps",)
+GENERATORS = {"apps": gen_apps, "settings": gen_settings, "places": gen_places, "mimes": gen_mimes}
+GROUPS = ("apps", "places", "mimes")
 
 INDEX = """[Icon Theme]
 Name=Nuke
