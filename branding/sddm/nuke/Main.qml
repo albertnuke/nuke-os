@@ -105,6 +105,22 @@ Rectangle {
     }
 
     // ---- user and password -------------------------------------------------
+    // A soft shadow under the card: six widening, fading layers pushed down
+    // a little (no QtGraphicalEffects/MultiEffect needed).
+    Repeater {
+        model: 6
+        Rectangle {
+            required property int index
+            x: login.x - 28 - (index + 1) * 3
+            y: login.y - 28 - (index + 1) * 3 + 6 + index * 2
+            width: login.width + 56 + (index + 1) * 6
+            height: login.height + 56 + (index + 1) * 6
+            radius: 18 + (index + 1) * 3
+            color: "#000000"
+            opacity: 0.07 - index * 0.009
+        }
+    }
+
     // The glass card behind the user and password.
     Rectangle {
         anchors { fill: login; margins: -28 }
@@ -249,15 +265,50 @@ Rectangle {
         id: fb
         property alias label: fbText.text
         property string fontFamily: "Inter"
+        // "", "suspend" (moon), "restart" (open arrow circle), "power"
+        property string glyph: ""
         signal clicked()
-        implicitWidth: fbText.implicitWidth + 32
+        implicitWidth: fbText.implicitWidth + (glyph.length ? 54 : 32)
         implicitHeight: 38
         radius: 19
         color: fbArea.pressed ? "#E61F6BFF" : (fbArea.containsMouse ? "#E02C313B" : "#C71C1F26")
         border.color: "#24FFFFFF"
+        // The glyph, drawn as 1.8 px Frost lines in a 16 px box.
+        Canvas {
+            id: fbGlyph
+            visible: fb.glyph.length > 0
+            width: 16; height: 16
+            anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
+            onPaint: {
+                var c = getContext("2d")
+                c.reset()
+                c.strokeStyle = "#E8ECF4"; c.fillStyle = "#E8ECF4"
+                c.lineWidth = 1.8; c.lineCap = "round"; c.lineJoin = "round"
+                c.beginPath()
+                if (fb.glyph === "power") {
+                    c.arc(8, 9, 6, -Math.PI * 0.30, Math.PI * 1.30, false)
+                    c.moveTo(8, 1.5); c.lineTo(8, 8)
+                    c.stroke()
+                } else if (fb.glyph === "restart") {
+                    c.arc(8, 8.5, 6, -Math.PI * 0.45, Math.PI * 1.25, false)
+                    c.stroke()
+                    c.beginPath(); c.moveTo(4.5, 1.2); c.lineTo(9.6, 2.6); c.lineTo(5.6, 6.2); c.closePath(); c.fill()
+                } else if (fb.glyph === "suspend") {
+                    // crescent: the outer circle's lit side, back along an
+                    // inner circle (they cross at angles 0.203 / -1.774)
+                    c.arc(8, 8, 6.5, 0.203, 4.509, false)
+                    c.arc(11.5, 4.5, 5.6, -2.604, -5.250, true)
+                    c.closePath()
+                    c.fill()
+                }
+            }
+            Component.onCompleted: requestPaint()
+        }
         Text {
             id: fbText
-            anchors.centerIn: parent
+            anchors { verticalCenter: parent.verticalCenter
+                      horizontalCenter: fb.glyph.length ? undefined : parent.horizontalCenter
+                      left: fb.glyph.length ? fbGlyph.right : undefined; leftMargin: 8 }
             color: "#E8ECF4"
             font { family: fb.fontFamily; pixelSize: 14 }
         }
@@ -296,9 +347,9 @@ Rectangle {
     Row {
         anchors { right: parent.right; bottom: parent.bottom; margins: 32 }
         spacing: 10
-        FlatButton { fontFamily: root.uiFont; label: "Suspend"; visible: sddm.canSuspend; onClicked: sddm.suspend() }
-        FlatButton { fontFamily: root.uiFont; label: "Restart"; visible: sddm.canReboot; onClicked: sddm.reboot() }
-        FlatButton { fontFamily: root.uiFont; label: "Shut down"; visible: sddm.canPowerOff; onClicked: sddm.powerOff() }
+        FlatButton { fontFamily: root.uiFont; label: "Suspend"; glyph: "suspend"; visible: sddm.canSuspend; onClicked: sddm.suspend() }
+        FlatButton { fontFamily: root.uiFont; label: "Restart"; glyph: "restart"; visible: sddm.canReboot; onClicked: sddm.reboot() }
+        FlatButton { fontFamily: root.uiFont; label: "Shut down"; glyph: "power"; visible: sddm.canPowerOff; onClicked: sddm.powerOff() }
     }
 
     function doLogin() {
