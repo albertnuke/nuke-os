@@ -137,6 +137,27 @@ LXQtPanel #BackgroundWidget {
                       stop:0 #1F6BFF, stop:0.6 #1A56D6, stop:1 #04105E);
 }
 
+/* The clock, the right end of the status island: the time over the date
+ * (panel.conf customFormat, rich text in one label: 12 pt semibold "HH:mm"
+ * in Frost over 8 pt "ddd d MMM" in Mist; lxqt-panel 2.4.1
+ * plugin-worldclock/lxqtworldclock.cpp:248-251, label "WorldClockContent"
+ * :67), set off from the tray glyphs by a hairline. Hover as the other
+ * island buttons; the click opens the calendar. */
+#WorldClockContent {
+    color: #E8ECF4;
+    border: 1px solid transparent;
+    border-left-color: rgba(255, 255, 255, 40);
+    border-radius: 0px;
+    margin: 9px 0px 9px 4px;
+    padding: 0px 8px 0px 10px;
+    background-color: transparent;
+}
+#WorldClockContent:hover {
+    background-color: rgba(255, 255, 255, 20);
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+}
+
 /* Running applications: each one is its own glass chip on the orbit rail
  * (a satellite), icon only, with an "electron" under the icon. The focused
  * window's chip is Ion Blue glass with an Ion Hover edge and an "orbit arc"
