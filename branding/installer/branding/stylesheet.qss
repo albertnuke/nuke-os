@@ -11,7 +11,7 @@
 
 QPushButton {
     padding: 7px 20px;
-    border-radius: 10px;
+    border-radius: 8px;      /* the 8 px button scale (branding/README.md) */
     background: #252A33;
     color: #E8ECF4;
     border: 1px solid #343A46;
