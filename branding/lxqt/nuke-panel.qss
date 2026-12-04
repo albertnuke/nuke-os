@@ -1,46 +1,106 @@
 /* ===========================================================================
- * Nuke OS "Ion": the panel as a floating dock, the application menu as a
- * floating launcher. Appended to the panel stylesheet of the theme derived
- * from LXQt's "dark" (later rules win). Original work, MIT.
+ * Nuke OS "Ion": the panel as a floating "Reactor Islands" dock, the
+ * application menu as a floating launcher. Appended to the panel stylesheet
+ * of the theme derived from LXQt's "dark" (later rules win). Original work,
+ * MIT. Direction and mock: NUKE-016 pass 9.
  *
- * The dock: panel.conf makes the panel 740 px wide and centred at the bottom
- * (not anchored to the left/right edges); the panel window is translucent, so
- * the margin below leaves a gap to the screen edge and the glass is drawn
- * only inside it. No blur: labwc 0.20 has none, so the glass is a dark tint.
+ * The dock is not one bar but separate floating shapes on a transparent
+ * panel (the panel window is translucent, lxqt-panel 2.4.1
+ * panel/lxqtpanel.cpp:180):
+ *   [reactor core]  [pinned island]  -- orbit rail with running chips --  [status island]
+ * Every plugin is a QFrame named "<themeId>Plugin" (panel/plugin.cpp:150),
+ * and the panel layout puts plugins edge to edge at full height
+ * (panel/lxqtpanellayout.cpp:641-778), so frames style as islands, adjacent
+ * frames join into one island and QSS margins make the gaps. No blur and no
+ * box-shadow (labwc 0.20 / QSS have none): depth is a top-lit glass
+ * gradient, a light rim and a darker bottom edge.
  * =========================================================================== */
 LXQtPanel #BackgroundWidget {
-    background: rgba(22, 25, 31, 84%);
-    border: 1px solid rgba(255, 255, 255, 22);
-    border-radius: 18px;
-    /* panelSize=72 in panel.conf: a 50 px bar floating 16 px above the
-       screen edge (the reserved strip below it stays transparent). */
-    margin: 6px 0px 16px 0px;
-    padding: 0px 10px;
+    background: transparent;
+    background-image: none;
+    border-image: none;
+    border: none;
+    /* panelSize=72 in panel.conf: a 60 px row for the plugins, floating
+       12 px above the screen edge (the reserved strip stays transparent). */
+    margin: 0px 0px 12px 0px;
+    padding: 0px;
 }
 
-LXQtPanelPlugin > QToolButton,
+/* Islands: the pinned applications, and the status area (tray + volume +
+ * clock as one island: left caps on the tray, right caps on the clock). */
+#QuickLaunchPlugin,
+#StatusNotifierPlugin,
+#VolumePlugin,
+#WorldClockPlugin {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                stop:0 rgba(40, 45, 56, 224), stop:1 rgba(18, 21, 27, 224));
+    border: 1px solid rgba(255, 255, 255, 34);
+    border-bottom-color: rgba(0, 0, 0, 110);
+    /* 60 px row - 2 x 7 = 46 px islands */
+    margin-top: 7px;
+    margin-bottom: 7px;
+}
+#QuickLaunchPlugin {
+    border-radius: 18px;
+    padding: 0px 6px;
+    margin-left: 4px;
+    margin-right: 4px;
+}
+#StatusNotifierPlugin {
+    border-right: none;
+    border-top-left-radius: 18px;
+    border-bottom-left-radius: 18px;
+    padding-left: 6px;
+    margin-left: 4px;
+}
+#VolumePlugin { border-left: none; border-right: none; border-radius: 0px; }
+#WorldClockPlugin {
+    border-left: none;
+    border-top-right-radius: 18px;
+    border-bottom-right-radius: 18px;
+    padding-right: 6px;
+}
+
+/* The orbit rail: the task list takes the dock's remaining room (it is the
+ * expandable plugin); instead of empty glass it shows a thin Halo line, and
+ * running applications sit on it as chips (rules below). */
+#TaskBarPlugin {
+    background-color: transparent;
+    background-image: url(nuke-dock-rail.svg);
+    background-repeat: repeat-x;
+    background-position: left center;
+    border: none;
+}
+
+/* Buttons inside the islands: quiet until hovered; the box never changes
+ * size between states (no padding/margin/border-width change), so the dock
+ * does not move under the pointer. */
 #QuickLaunch QToolButton,
 #TaskBar QToolButton,
+#StatusNotifier QToolButton,
+#Volume,
 #FancyMenu {
-    border: none;
+    border: 1px solid transparent;
     border-radius: 12px;
-    margin: 3px 2px;
-    padding: 3px;
+    margin: 4px 1px;
+    padding: 2px;
     background-color: transparent;
 }
-
-LXQtPanelPlugin > QToolButton:hover,
 #QuickLaunch QToolButton:hover,
 #TaskBar QToolButton:hover,
+#StatusNotifier QToolButton:hover,
+#Volume:hover,
 #FancyMenu:hover {
-    background-color: rgba(255, 255, 255, 24);
+    background-color: rgba(255, 255, 255, 26);
+    border-color: rgba(255, 255, 255, 30);
 }
-
-LXQtPanelPlugin > QToolButton:pressed,
 #QuickLaunch QToolButton:pressed,
 #TaskBar QToolButton:pressed,
+#StatusNotifier QToolButton:pressed,
+#Volume:pressed,
 #FancyMenu:pressed {
     background-color: rgba(31, 107, 255, 90);
+    border-color: rgba(61, 130, 255, 120);
 }
 
 /* Running applications: icon only, a small dot under each one (as a dock
@@ -69,22 +129,6 @@ LXQtPanelPlugin > QToolButton:pressed,
     background-color: rgba(245, 165, 36, 80);
 }
 
-/* The thin dividers after the logo button and before the status area (the
- * "lined" spacer plugin; it is drawn by the theme through its
- * type/orientation properties). LXQt panels have a fixed width and the task
- * list takes the room left over, so the dock is kept narrow (740 px) to
- * keep that room small, as in the reference's dock. */
-SpacerWidget[type="lined"][orientation="horizontal"] {
-    background: transparent;
-    background-image: none;
-    border-image: none;
-    border: none;
-    border-left: 1px solid rgba(255, 255, 255, 46);
-    margin: 14px 5px;
-}
-
-#Clock #TimeLabel { color: #E8ECF4; font-weight: 600; }
-#Clock #DateLabel { color: #9AA3B2; }
 
 /* ---------------------------------------------------------------------------
  * Launcher (the fancy menu's popup window, objectName "TopLevelFancyMenu"):
