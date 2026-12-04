@@ -101,6 +101,13 @@ does differently from a mature distribution:
   icon and the running one): LXQt's quick launch and task bar are separate.
   The Kvantum shapes (`kvnuke-ion.py`) are built on Kvantum's documented
   element names and have not been seen on screen yet.
+- **Network icon at the first login.** nm-tray started by the session at
+  boot was seen showing its grey fallback tile instead of the network
+  icon. The session now restarts it, at most three times within about a
+  minute, while it shows the tile (`/usr/lib/nukeos/nm-tray-start`, log in
+  `~/.cache/nukeos/nm-tray-start.log`). This is not yet confirmed on a
+  built image. If the tile stays, log out and back in: a new session did
+  not show it in testing.
 - **No screenshot tool.** Nothing like grim or screengrab is in the image
   yet, so the Print key does nothing (it is deliberately not bound).
 - **GTK apps and the dark theme.** GTK and GSettings defaults ask for the
