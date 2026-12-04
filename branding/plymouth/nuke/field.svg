@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Boot splash: the password field, a Graphite glass pill like the login
+     screen's (Abyss at 85 %, a thin light edge). Original work for Nuke OS, MIT. -->
+<svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny" width="720" height="104" viewBox="0 0 720 104">
+  <rect x="2" y="2" width="716" height="100" rx="26" ry="26" fill="#15181F" fill-opacity="0.85" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="2"/>
+</svg>

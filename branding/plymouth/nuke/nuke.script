@@ -1,9 +1,13 @@
 # Nuke OS boot splash (Plymouth "script" plugin). Original work for Nuke OS, MIT.
 #
-# The logo mark sits in the centre; its electron travels along the mark's tilted
-# orbit and passes behind the hexagon on the far side. A thin progress bar runs
-# under the wordmark. Password prompts (encrypted disks) and messages are shown
-# below it. The images are rendered from branding/artwork/*.svg by the build.
+# The logo mark sits in the centre on a soft Ion Glow halo that breathes
+# slowly; its electron travels along the mark's tilted orbit and passes behind
+# the hexagon on the far side. A thin rounded progress bar (Ion Blue on Ion
+# Deep) runs under the wordmark. Everything fades in over the first 0.6 s.
+# Password prompts (encrypted disks) show a glass field with round bullets,
+# the prompt above it in Mist; other messages show below the bar. The images
+# are rendered from branding/artwork/*.svg and branding/plymouth/nuke/*.svg
+# by the build (95-branding.sh).
 
 Window.SetBackgroundTopColor(0.016, 0.063, 0.369);     # #04105E (Ion Deep)
 Window.SetBackgroundBottomColor(0.008, 0.027, 0.149);  # #020726
@@ -11,6 +15,7 @@ Window.SetBackgroundBottomColor(0.008, 0.027, 0.149);  # #020726
 sw = Window.GetWidth();
 sh = Window.GetHeight();
 unit = Math.Min(sw, sh) / 1080;            # scale relative to a 1080-line screen
+t = 0;                                     # refresh ticks (Plymouth: 50 per second)
 
 # Logo mark (the image is 512 px for a 256-unit drawing).
 mark_size = Math.Int(300 * unit);
@@ -20,6 +25,11 @@ mark.cx = sw / 2;
 mark.cy = sh * 0.42;
 mark.sprite.SetPosition(mark.cx - mark_size / 2, mark.cy - mark_size / 2, 10);
 u = mark_size / 256;                        # one unit of the 256-unit drawing
+
+# The halo behind the mark (under the electron's far side, z 5).
+glow_size = Math.Int(mark_size * 2.1);
+glow.sprite = Sprite(Image("glow.png").Scale(glow_size, glow_size));
+glow.sprite.SetPosition(mark.cx - glow_size / 2, mark.cy - glow_size / 2, 2);
 
 # Electron on the orbit: ellipse rx 126, ry 38, rotated -28 degrees.
 e_size = Math.Int(44 * unit);
@@ -37,56 +47,126 @@ word.sprite = Sprite(word.image);
 word.y = mark.cy + mark_size / 2 + 30 * unit;
 word.sprite.SetPosition(sw / 2 - word_w / 2, word.y, 10);
 
-# Progress bar.
+# Progress bar: a pill. Plymouth scales images without keeping round ends,
+# so each bar is a body plus two round caps (bar_h across).
 bar_w = Math.Int(260 * unit);
-bar_h = Math.Max(2, Math.Int(4 * unit));
-bar.x = sw / 2 - bar_w / 2;
-bar.y = word.y + word_h + 34 * unit;
-track.sprite = Sprite(Image("track.png").Scale(bar_w, bar_h));
-track.sprite.SetPosition(bar.x, bar.y, 10);
+bar_h = Math.Max(4, Math.Int(6 * unit));
+bar.x = Math.Int(sw / 2 - bar_w / 2);
+bar.y = Math.Int(word.y + word_h + 34 * unit);
+r = bar_h / 2;
+track.body = Sprite(Image("track.png").Scale(bar_w - bar_h, bar_h));
+track.body.SetPosition(bar.x + r, bar.y, 10);
+cap_track = Image("cap-track.png").Scale(bar_h, bar_h);
+track.left = Sprite(cap_track);
+track.left.SetPosition(bar.x, bar.y, 10);
+track.right = Sprite(cap_track);
+track.right.SetPosition(bar.x + bar_w - bar_h, bar.y, 10);
 fill.original = Image("fill.png");
-fill.sprite = Sprite();
-fill.sprite.SetPosition(bar.x, bar.y, 11);
+fill.body = Sprite();
+fill.body.SetPosition(bar.x + r, bar.y, 11);
+cap_fill = Image("cap-fill.png").Scale(bar_h, bar_h);
+fill.left = Sprite(cap_fill);
+fill.left.SetPosition(bar.x, bar.y, 12);
+fill.right = Sprite(cap_fill);
+fill.right.SetPosition(bar.x, bar.y, 12);
+
+# Fade in over 30 ticks; the halo breathes between 70 % and 100 %.
+fun set_opacity(o) {
+  mark.sprite.SetOpacity(o);
+  word.sprite.SetOpacity(o);
+  electron.sprite.SetOpacity(o);
+  track.body.SetOpacity(o);
+  track.left.SetOpacity(o);
+  track.right.SetOpacity(o);
+  fill.body.SetOpacity(o);
+  fill.left.SetOpacity(o);
+  fill.right.SetOpacity(o);
+}
+set_opacity(0);
+glow.sprite.SetOpacity(0);
 
 fun refresh_callback() {
-  angle += 0.035;
-  ex = 126 * Math.Cos(angle);
-  ey = 38 * Math.Sin(angle);
+  global.t += 1;
+  fade = Math.Min(1, global.t / 30);
+  if (global.t <= 31) set_opacity(fade);
+  glow.sprite.SetOpacity(fade * (0.85 + 0.15 * Math.Sin(global.t / 40)));
+
+  global.angle += 0.035;
+  ex = 126 * Math.Cos(global.angle);
+  ey = 38 * Math.Sin(global.angle);
   x = mark.cx + u * (ex * ca - ey * sa) - e_size / 2;
   y = mark.cy + u * (ex * sa + ey * ca) - e_size / 2;
   # Far side of the orbit (upper half in this tilt): behind the hexagon.
-  if (Math.Sin(angle) < 0) z = 5; else z = 15;
+  if (Math.Sin(global.angle) < 0) z = 5; else z = 15;
   electron.sprite.SetPosition(x, y, z);
 }
 Plymouth.SetRefreshFunction(refresh_callback);
 
 fun progress_callback(duration, progress) {
   w = Math.Int(bar_w * progress);
-  if (w < 1) w = 1;
-  fill.sprite.SetImage(fill.original.Scale(w, bar_h));
+  if (w < bar_h) w = bar_h;                 # at least a round dot
+  body = w - bar_h;
+  if (body < 1) body = 1;
+  fill.body.SetImage(fill.original.Scale(body, bar_h));
+  fill.right.SetX(bar.x + w - bar_h);
 }
 Plymouth.SetBootProgressFunction(progress_callback);
 
-# Messages, and password prompts for encrypted disks.
+# Messages: Frost text centred under the bar.
 msg.sprite = Sprite();
 msg.sprite.SetPosition(0, bar.y + 40 * unit, 20);
 fun show_text(text) {
-  img = Image.Text(text, 0.90, 0.93, 0.97);
+  img = Image.Text(text, 0.91, 0.93, 0.96);
   msg.sprite.SetImage(img);
   msg.sprite.SetX(sw / 2 - img.GetWidth() / 2);
 }
 fun message_callback(text) { show_text(text); }
 Plymouth.SetMessageFunction(message_callback);
 
-fun display_password_callback(prompt, bullets) {
-  stars = "";
-  for (i = 0; i < bullets; i++) stars += "*";
-  show_text(prompt + "  " + stars);
+# Password prompt: the prompt in Mist above a glass field with round bullets.
+field_w = Math.Int(360 * unit);
+field_h = Math.Int(52 * unit);
+field.x = Math.Int(sw / 2 - field_w / 2);
+field.y = Math.Int(bar.y + 64 * unit);
+field.sprite = Sprite(Image("field.png").Scale(field_w, field_h));
+field.sprite.SetPosition(field.x, field.y, 30);
+field.sprite.SetOpacity(0);
+prompt.sprite = Sprite();
+prompt.sprite.SetPosition(0, field.y - 30 * unit, 31);
+dot = Math.Max(6, Math.Int(12 * unit));
+dot_gap = Math.Int(dot * 0.75);
+dot_image = Image("bullet.png").Scale(dot, dot);
+max_dots = Math.Int((field_w - 48 * unit) / (dot + dot_gap));
+for (i = 0; i < max_dots; i++) {
+  bullet[i] = Sprite(dot_image);
+  bullet[i].SetPosition(field.x + 24 * unit + i * (dot + dot_gap), field.y + field_h / 2 - dot / 2, 32);
+  bullet[i].SetOpacity(0);
+}
+
+fun show_field(text, bullets) {
+  img = Image.Text(text, 0.60, 0.64, 0.70);
+  prompt.sprite.SetImage(img);
+  prompt.sprite.SetX(sw / 2 - img.GetWidth() / 2);
+  prompt.sprite.SetOpacity(1);
+  field.sprite.SetOpacity(1);
+  for (i = 0; i < max_dots; i++) {
+    if (i < bullets) bullet[i].SetOpacity(1); else bullet[i].SetOpacity(0);
+  }
+}
+
+fun display_password_callback(prompt_text, bullets) {
+  msg.sprite.SetImage(Image.Text("", 0, 0, 0));
+  show_field(prompt_text, bullets);
 }
 Plymouth.SetDisplayPasswordFunction(display_password_callback);
 
-fun display_question_callback(prompt, entry) { show_text(prompt + "  " + entry); }
+fun display_question_callback(prompt_text, entry) { show_text(prompt_text + "  " + entry); }
 Plymouth.SetDisplayQuestionFunction(display_question_callback);
 
-fun display_normal_callback() { msg.sprite.SetImage(Image.Text("", 0, 0, 0)); }
+fun display_normal_callback() {
+  msg.sprite.SetImage(Image.Text("", 0, 0, 0));
+  prompt.sprite.SetOpacity(0);
+  field.sprite.SetOpacity(0);
+  for (i = 0; i < max_dots; i++) bullet[i].SetOpacity(0);
+}
 Plymouth.SetDisplayNormalFunction(display_normal_callback);

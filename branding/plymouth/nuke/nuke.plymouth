@@ -1,6 +1,6 @@
 [Plymouth Theme]
 Name=Nuke OS
-Description=Nuke OS boot splash: the logo with its orbiting electron and a progress bar.
+Description=Nuke OS boot splash: the logo on a soft Ion halo with its orbiting electron, a rounded progress bar and a glass password field.
 ModuleName=script
 
 [script]

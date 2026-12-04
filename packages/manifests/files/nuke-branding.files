@@ -478,8 +478,13 @@
 /usr/share/nukeos/grub-theme/theme.txt
 /usr/share/nukeos/lock/background.png
 /usr/share/pixmaps/nukeos.png
+/usr/share/plymouth/themes/nuke/bullet.png
+/usr/share/plymouth/themes/nuke/cap-fill.png
+/usr/share/plymouth/themes/nuke/cap-track.png
 /usr/share/plymouth/themes/nuke/electron.png
+/usr/share/plymouth/themes/nuke/field.png
 /usr/share/plymouth/themes/nuke/fill.png
+/usr/share/plymouth/themes/nuke/glow.png
 /usr/share/plymouth/themes/nuke/mark.png
 /usr/share/plymouth/themes/nuke/nuke.plymouth
 /usr/share/plymouth/themes/nuke/nuke.script

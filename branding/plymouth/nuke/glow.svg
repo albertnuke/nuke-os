@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Boot splash: the soft Ion Glow halo behind the mark. Original work for Nuke OS, MIT. -->
+<svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="g" cx="128" cy="128" r="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3D82FF" stop-opacity="0.55"/>
+      <stop offset="0.35" stop-color="#1E4DFF" stop-opacity="0.30"/>
+      <stop offset="0.7" stop-color="#1E4DFF" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#1E4DFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#g)"/>
+</svg>

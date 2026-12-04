@@ -199,6 +199,17 @@ b_nuke-branding() {
   $R "$A/nukeos-wordmark.svg" $P/wordmark.png 760 160
   $R "$A/splash-track.svg" $P/track.png 16 4
   $R "$A/splash-fill.svg" $P/fill.png 16 4
+  # The halo, the bar's round ends, the password field and its bullets.
+  $R "$B/plymouth/nuke/glow.svg" $P/glow.png 256 256   # a smooth gradient: scaled up by the script
+  $R "$B/plymouth/nuke/cap-track.svg" $P/cap-track.png 32 32
+  $R "$B/plymouth/nuke/cap-fill.svg" $P/cap-fill.png 32 32
+  $R "$B/plymouth/nuke/field.svg" $P/field.png 720 104
+  $R "$B/plymouth/nuke/bullet.svg" $P/bullet.png 32 32
+  # Every image the script loads exists.
+  local img
+  for img in $(grep -o 'Image("[a-z-]*\.png")' $P/nuke.script | cut -d'"' -f2 | sort -u); do
+    [[ -f $P/$img ]] || die "Plymouth theme nuke: $img missing"
+  done
   # (The theme is selected in /etc/plymouth/plymouthd.conf from the
   # configuration overlay, applied after all packages: a Plymouth rebuild
   # reinstalls its own commented-out file.)
