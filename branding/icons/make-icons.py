@@ -342,6 +342,26 @@ def g_settings_sliders():
     return g_mixer()
 
 
+def g_warning():
+    return rrect(28.5, 15, 7, 23, 3.5, F, ' stroke="none"') + '<circle cx="32" cy="45.5" r="4" stroke="none"/>'
+
+
+def g_error():
+    return line([(21, 21), (43, 43)], 5.4) + line([(43, 21), (21, 43)], 5.4)
+
+
+def g_question():
+    return (arc(32, 25, 9.5, 180, 405, 5.4) + line([(32, 33.5), (32, 37.5)], 5.4) +
+            '<circle cx="32" cy="46" r="3.6" stroke="none"/>')
+
+
+def g_install():
+    """Install: an arrow down into a drive."""
+    return (line([(32, 13), (32, 33)], 5) + line([(23.5, 25), (32, 33.5), (40.5, 25)], 5) +
+            rrect(15, 37, 34, 12, 3.5, F, ' stroke="none"') +
+            '<circle cx="42" cy="43" r="2" fill="#1A4FD0" stroke="none"/>')
+
+
 APPS = {
     # name: (hue, glyph, aliases)
     "system-file-manager": ("ion", g_files, ["pcmanfm-qt", "file-manager", "org.xfce.thunar", "folder-manager"]),
@@ -367,13 +387,19 @@ APPS = {
     "applications-development": ("graphite", g_code, ["applications-engineering"]),
     "applications-games": ("indigo", g_game, []),
     "applications-other": ("slate", g_more, []),
+    # message boxes and notifications (Qt asks the icon theme for these)
+    "dialog-warning": ("amber", g_warning, ["data-warning"]),
+    "dialog-error": ("red", g_error, ["data-error"]),
+    "dialog-question": ("indigo", g_question, ["data-question"]),
+    # the installer's window (Calamares asks for "calamares")
+    "calamares": ("ion", g_install, ["system-installer", "drive-harddisk-install"]),
 }
 
 # The Configuration Center (lxqt-config modules), Displays, Wi-Fi, Network.
 SETTINGS = {
     "preferences-desktop-theme": ("violet", g_palette, ["preferences-desktop-color", "lxqt-config-appearance"]),
     "preferences-desktop-display": ("ion", g_display, ["video-display", "lxqt-config-monitor", "nuke-displays"]),
-    "network-wireless": ("ion", g_wifi, ["nuke-wifi", "preferences-system-network-wireless"]),
+    "network-wireless": ("ion", g_wifi, ["nuke-wifi", "preferences-system-network-wireless", "nm-tray"]),
     "preferences-system-network": ("sky", g_network, ["network-workgroup-settings", "preferences-network"]),
     "preferences-desktop-notification": ("red", g_bell, ["lxqt-config-notificationd", "preferences-desktop-notification-bell"]),
     "preferences-desktop-locale": ("sky", g_globe_a, ["lxqt-config-locale", "preferences-desktop-language"]),
@@ -528,6 +554,20 @@ def device(kind):
     return doc(64, body, defs)
 
 
+def e_clock():
+    return ('<circle cx="32" cy="32" r="16" fill="none" stroke-width="5"/>' +
+            line([(32, 23), (32, 32), (39, 36)], 4.6))
+
+
+def e_star():
+    pts = []
+    for i in range(10):
+        a = math.radians(-90 + i * 36)
+        r = 17 if i % 2 == 0 else 7.5
+        pts.append((32 + r * math.cos(a), 33 + r * math.sin(a)))
+    return poly(pts)
+
+
 PLACES = {
     "folder": (None, ["folder-open", "inode-directory", "folder-blue", "folder-new", "folder-drag-accept"]),
     "user-home": (e_home, ["folder-home", "user-home-open"]),
@@ -541,6 +581,8 @@ PLACES = {
     "folder-publicshare": (e_public, ["folder-public"]),
     "folder-remote": (e_remote, ["folder-network", "network-workgroup", "network-server"]),
     "folder-development": (e_projects, ["folder-projects", "folder-code"]),
+    "folder-recent": (e_clock, ["document-open-recent", "folder-documents-recent"]),
+    "folder-favorites": (e_star, ["user-bookmarks", "bookmarks", "folder-bookmark"]),
 }
 
 DEVICES = {
@@ -663,9 +705,13 @@ MIMES = {
                                              "application-x-bzip-compressed-tar", "application-x-zstd-compressed-tar",
                                              "application-gzip", "application-x-xz", "application-x-bzip",
                                              "application-zstd", "application-x-7z-compressed", "application-x-rar",
-                                             "application-vnd.rar"]),
+                                             "application-vnd.rar", "application-x-deb",
+                                             "application-vnd.debian.binary-package", "application-x-rpm",
+                                             "application-x-lzma", "application-x-lz4", "application-x-cpio"]),
     "application-x-executable": ("#4A5263", g_gear, ["application-x-sharedlib", "application-octet-stream",
-                                                     "application-x-object", "application-x-pie-executable"]),
+                                                     "application-x-object", "application-x-pie-executable",
+                                                     "application-x-appimage", "application-x-msdownload",
+                                                     "application-x-elf"]),
     "application-x-desktop": ("#1F6BFF", m_desktop_entry, ["application-x-flatpakref", "application-vnd.flatpak.ref"]),
     "x-office-document": ("#1F6BFF", m_doc, ["application-vnd.oasis.opendocument.text", "application-msword",
                                              "application-vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -783,11 +829,16 @@ _st("notifications-disabled", lambda: s_bell(True), ["notifications-disabled-sym
 for k, nm in enumerate(("none", "weak", "ok", "good", "excellent")):
     _st("network-wireless-signal-" + nm, lambda k=k: s_wifi(min(k, 3) if k else 0),
         ["network-wireless-signal-%s-symbolic" % nm,
-         "network-wireless-connected-%s" % ("00", "25", "50", "75", "100")[k]])
+         "network-wireless-connected-%s" % ("00", "25", "50", "75", "100")[k]] +
+        (["network-wireless-acquiring", "network-wireless-acquiring-symbolic"] if k == 1 else []) +
+        (["network-wireless-hotspot", "network-wireless-hotspot-symbolic"] if k == 4 else []))
 _st("network-wireless-offline", lambda: s_wifi(None), ["network-wireless-disconnected", "network-wireless-offline-symbolic",
                                                        "network-wireless-disabled"])
+_st("network-vpn", lambda: (rrect(3, 7, 10, 7.5, 1.6, None, ' stroke="none"') +
+                             '<path d="M 5.2 7.5 L 5.2 5.5 A 2.8 2.8 0 0 1 10.8 5.5 L 10.8 7.5" fill="none" stroke-width="1.5"/>'),
+    ["network-vpn-symbolic", "nm-vpn-active-lock", "network-vpn-acquiring"])
 _st("network-wired", lambda: s_wired(), ["network-wired-symbolic", "network-wired-activated", "network-transmit-receive",
-                                          "network-idle"])
+                                          "network-idle", "network-wired-acquiring", "network-wired-acquiring-symbolic"])
 _st("network-offline", lambda: s_wired(True), ["network-wired-disconnected", "network-wired-offline",
                                                "network-offline-symbolic", "network-error"])
 for lv in ("full", "good", "low", "caution", "empty"):
