@@ -13,11 +13,12 @@ image), *tested* (checked by an automated test against a booted image),
 
 ## Reporting a vulnerability
 
-Please do not report security vulnerabilities in public issues. Once the
-project's GitHub repository is public, use GitHub's private vulnerability
-reporting: the repository's **Security** tab, **Report a vulnerability**.
-Include the Nuke OS version, what is affected and how to reproduce it.
-There is no other advisory channel yet (no website or mailing list).
+Please do not report security vulnerabilities in public issues. Use
+GitHub's private vulnerability reporting on the project's repository: the
+**Security** tab, **Report a vulnerability** (the repository's maintainers
+turn this on in its settings). Include the Nuke OS version, what is
+affected and how to reproduce it. There is no other advisory channel yet
+(no website or mailing list).
 
 ## 1. Kernel (Linux 6.18 LTS) — `kernel/config/nukeos.fragment`
 
