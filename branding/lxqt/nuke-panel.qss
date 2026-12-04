@@ -78,8 +78,7 @@ LXQtPanel #BackgroundWidget {
 #QuickLaunch QToolButton,
 #TaskBar QToolButton,
 #StatusNotifier QToolButton,
-#Volume,
-#FancyMenu {
+#Volume {
     border: 1px solid transparent;
     border-radius: 12px;
     margin: 4px 1px;
@@ -89,18 +88,56 @@ LXQtPanel #BackgroundWidget {
 #QuickLaunch QToolButton:hover,
 #TaskBar QToolButton:hover,
 #StatusNotifier QToolButton:hover,
-#Volume:hover,
-#FancyMenu:hover {
+#Volume:hover {
     background-color: rgba(255, 255, 255, 26);
     border-color: rgba(255, 255, 255, 30);
 }
 #QuickLaunch QToolButton:pressed,
 #TaskBar QToolButton:pressed,
 #StatusNotifier QToolButton:pressed,
-#Volume:pressed,
-#FancyMenu:pressed {
+#Volume:pressed {
     background-color: rgba(31, 107, 255, 90);
     border-color: rgba(61, 130, 255, 120);
+}
+
+/* The launcher: a "reactor core", Nuke OS's signature in the dock. The
+ * button (#FancyMenu, the plugin's widget: panel/plugin.cpp:297) is a 56 px
+ * disc lit from above in Ion Field -> Ion Blue -> Ion Hover with a Halo rim;
+ * the logo mark sits on it (panel.conf ownIcon/icon,
+ * plugin-fancymenu/lxqtfancymenu.cpp:318-321). Its plugin frame draws the
+ * orbit, the electron and a soft shadow behind it (nuke-dock-core.svg, at its
+ * own size, centred). The frame's grid layout centres the fixed-size disc
+ * in its cell (panel/plugin.cpp:174-178). Reactor Cyan stays in the logo
+ * only (branding/README.md). */
+#FancyMenuPlugin {
+    background-color: transparent;
+    background-image: url(nuke-dock-core.svg);
+    background-repeat: no-repeat;
+    background-position: center;
+    border: none;
+    padding: 0px 12px;
+}
+#FancyMenu {
+    min-width: 56px;
+    max-width: 56px;
+    min-height: 56px;
+    max-height: 56px;
+    margin: 0px;
+    padding: 0px;
+    border: 1px solid rgba(159, 230, 255, 150);
+    border-radius: 28px;
+    background-color: qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.34,
+                      stop:0 #3D82FF, stop:0.55 #1F6BFF, stop:1 #0A2BD6);
+}
+#FancyMenu:hover {
+    border-color: rgba(159, 230, 255, 235);
+    background-color: qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.34,
+                      stop:0 #6FA3FF, stop:0.55 #2C76FF, stop:1 #0A2BD6);
+}
+#FancyMenu:pressed {
+    border-color: #9FE6FF;
+    background-color: qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.34,
+                      stop:0 #1F6BFF, stop:0.6 #1A56D6, stop:1 #04105E);
 }
 
 /* Running applications: icon only, a small dot under each one (as a dock

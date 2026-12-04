@@ -313,6 +313,8 @@ b_nuke-branding() {
   install -vd /usr/share/desktop-directories
   install -vm644 "$B"/lxqt/launcher/nuke-*.directory /usr/share/desktop-directories/
   grep -q '^menu_file=/etc/xdg/menus/nuke-launcher.menu$' /etc/xdg/lxqt/panel.conf
+  # The dock's launcher core shows the small logo mark (artwork installed above).
+  [[ -f $(sed -n 's/^icon=//p' /etc/xdg/lxqt/panel.conf) ]] || die "panel launcher icon missing"
   # (The Nuke Software launcher is built later, in batch 98; finalize.sh checks it.)
   for s in pcmanfm-qt qterminal lxqt-config; do
     [[ -f /usr/share/applications/$s.desktop ]] || die "panel launcher $s.desktop missing"

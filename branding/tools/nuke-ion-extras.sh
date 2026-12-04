@@ -25,7 +25,7 @@ done
 
 L=/usr/share/lxqt/themes/nuke
 [[ -f $L/lxqt-panel.qss ]] || { echo "nuke-ion-extras: $L missing" >&2; exit 1; }
-install -v -m644 "$B"/lxqt/nuke-dock-{running,active,rail}.svg $L/
+install -v -m644 "$B"/lxqt/nuke-dock-{running,active,rail,core}.svg $L/
 
 K=/usr/share/Kvantum/KvNuke
 python3 -I "$B/kvantum/kvnuke-ion.py" $K

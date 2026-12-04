@@ -78,7 +78,7 @@ artwork's wordmark (bold "NUKE", regular Reactor Cyan "OS") and the GRUB menu.
 | `lock/` | lock screen: swaylock look (`/etc/swaylock/config`), `nuke-lock`, `nuke-idle` and its autostart entry |
 | `kvantum/kvnuke-colors.sed` | Qt widget style: Kvantum theme `KvNuke`, Kvantum's KvAdaptaDark recoloured (GPL-3.0-or-later, like its source) |
 | `kvantum/kvnuke-ion.py` | KvNuke's Ion shapes: its own `ion-*` SVG elements (8 px buttons and fields, blue pill selection and tabs, round blue progress/slider, pill scroll bars, quiet view frames) and the kvconfig sections that use them; run by `tools/nuke-ion-extras.sh` |
-| `labwc/Nuke/openbox-3/*.xbm`, `lxqt/nuke-dock-*.svg` | window button glyphs (10 px lines), the dock's running/active marks and orbit rail; installed by `tools/nuke-ion-extras.sh` |
+| `labwc/Nuke/openbox-3/*.xbm`, `lxqt/nuke-dock-*.svg` | window button glyphs (10 px lines), the dock's running/active marks, orbit rail and launcher-core backdrop; installed by `tools/nuke-ion-extras.sh` |
 | `icons/Nuke/` (from `icons/make-icons.py`) | icon theme `Nuke` (`/usr/share/icons/Nuke`), the default in LXQt, GTK, GSettings, pcmanfm-qt and labwc; inherits Papirus-Dark |
 | `fonts/` | default fonts (fontconfig) |
 | `qterminal/` | terminal colour scheme `Nuke` and defaults |
