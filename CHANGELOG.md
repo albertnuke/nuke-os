@@ -1,9 +1,11 @@
 # Changelog
 
-## 0.2.2 Alpha (development build), unreleased: desktop overhaul
+## 0.3.0 Alpha (development build), unreleased: desktop overhaul
 
 **Not built yet.** Nothing in this section has been built into an ISO or
-booted; 0.2.1 is the last built release. The new look was checked only as a
+booted; 0.2.1 is the last built release. The number 0.3.0 (first planned as
+0.2.2) is a development build toward the 0.3 milestone, which is still in
+progress (ROADMAP.md). The new look was checked only as a
 configuration preview on a 0.2.1 live system.
 
 ### Security
@@ -102,7 +104,7 @@ configuration preview on a 0.2.1 live system.
   and file name consistency, lock-screen contrast, tray icon names,
   `nm-tray-start`. The desktop boot test now also requires the network icon
   to be a Nuke glyph.
-- Version 0.2.2. New README with screenshots of the configuration preview.
+- Version 0.3.0. New README with screenshots of the configuration preview.
 
 ## 0.2.1 Alpha (development build)
 

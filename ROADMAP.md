@@ -14,6 +14,11 @@ its current status. A milestone is reached only when its exit criteria are
 | 0.9 RC | integration and stability testing, full native-hardware test suites (NUKE-002), real-hardware matrix | planned |
 | 1.0 | stable release once the release criteria are met; Secure Boot evaluated | planned |
 
+A version number names the milestone a build works toward, not one it has
+reached: the `VERSION` stage stays "Alpha (development)" until that
+milestone's scope is tested. The current development build, 0.3.0 (not built
+yet), works toward 0.3, which is in progress.
+
 ## 0.1 Alpha exit criteria
 
 1. `make all` builds the ISO from a clean checkout with no manual steps. **Met** (2026-11-27): a fresh

@@ -16,7 +16,7 @@ installer.
 system with this repository's desktop configuration applied.</sub>
 
 > [!WARNING]
-> **Alpha software.** The version in this repository, **0.2.2** (the "Ion"
+> **Alpha software.** The version in this repository, **0.3.0** (the "Ion"
 > desktop overhaul), **has not been built into an ISO yet**; the screenshots
 > on this page are configuration previews. The last built release is
 > **0.2.1** (2026-11-29). Every build is boot-, desktop- and install-tested
@@ -149,7 +149,7 @@ bytes.
 From the [Releases page](https://github.com/albertnuke/nuke-os/releases),
 download `NukeOS-x86_64.iso` and `SHA256SUMS` into the same folder and check
 the download. The line for the ISO must say `OK`, or on Windows the two values
-must match. (Builds from 0.2.2 on also write `NukeOS-x86_64.iso.sha256`,
+must match. (Builds from 0.3.0 on also write `NukeOS-x86_64.iso.sha256`,
 which checks the same way with `sha256sum -c NukeOS-x86_64.iso.sha256`.)
 
 | System | Command, run in that folder |
