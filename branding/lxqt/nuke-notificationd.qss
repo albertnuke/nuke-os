@@ -1,35 +1,62 @@
 /* Nuke OS "Ion": notification cards (appended; later rules win). Graphite
  * glass with a thin light border and the large radius used by the dock and
  * launcher (18 px); the application name small in Halo, the summary in
- * medium weight, the body in Mist. Placement, width and spacing are in
- * /etc/xdg/lxqt/notifications.conf. Original work, MIT. */
+ * semibold Frost, the body in light Mist. Placement, width and spacing are in
+ * /etc/xdg/lxqt/notifications.conf. Original work, MIT.
+ * Object names checked against lxqt-notificationd 2.4.0 (notification.ui,
+ * notificationwidgets.cpp): action buttons are QPushButtons named after their
+ * action id, side by side in a QHBoxLayout, so "default" is the primary one.
+ * Urgency is not exposed to the style (notification.cpp:189 is a TODO), so a
+ * critical card cannot get its own colour here. */
 Notification {
     color: #E8ECF4;
     background: rgba(28, 31, 38, 94%);
     border: 1px solid rgba(255, 255, 255, 26);
     border-radius: 18px;
     margin: 0px;
-    padding: 6px 4px;
+    padding: 8px 6px 8px 4px;
 }
-Notification:hover { background: rgba(37, 42, 51, 96%); }
-#appLabel { color: #9FE6FF; font-size: 8pt; font-weight: 600; }
-#summaryLabel { color: #FFFFFF; font-weight: 600; }
+Notification:hover {
+    background: rgba(37, 42, 51, 96%);
+    border-color: rgba(255, 255, 255, 40);
+}
+#appLabel { color: #9FE6FF; font-size: 8pt; font-weight: 600; padding-bottom: 1px; }
+#summaryLabel { color: #FFFFFF; font-weight: 600; padding-bottom: 1px; }
 #bodyLabel { color: #C9CFDA; }
-#iconLabel { margin: 2px 4px 0px 2px; }
-#closeButton { border: none; border-radius: 10px; background: transparent; }
-#closeButton:hover { background: rgba(229, 72, 77, 170); }
-Notification QPushButton {
-    background: #252A33;
-    color: #E8ECF4;
-    border: 1px solid #343A46;
-    border-radius: 8px;
-    padding: 5px 14px;
+#iconLabel { margin: 2px 6px 0px 2px; }
+
+/* Close: a quiet round 22 px button, red on hover. */
+#closeButton {
+    border: none;
+    border-radius: 11px;
+    background: transparent;
+    min-width: 22px; max-width: 22px;
+    min-height: 22px; max-height: 22px;
+    padding: 0px;
 }
-Notification QPushButton:hover { background: #2C313B; border-color: #4A5263; }
-Notification QPushButton:default, Notification QPushButton:focus { background: #1F6BFF; border-color: #1F6BFF; color: #FFFFFF; }
+#closeButton:hover { background: rgba(229, 72, 77, 170); }
+#closeButton:pressed { background: #E5484D; }
+
+/* Actions: compact 8 px pills side by side, not full-width slabs. The
+ * "default" action is the Ion Blue primary button. */
+Notification QPushButton {
+    background: rgba(255, 255, 255, 14);
+    color: #E8ECF4;
+    border: 1px solid rgba(255, 255, 255, 28);
+    border-radius: 8px;
+    padding: 4px 14px;
+    min-height: 20px;
+    max-width: 168px;
+    font-weight: 600;
+}
+Notification QPushButton:hover { background: rgba(255, 255, 255, 26); border-color: rgba(255, 255, 255, 46); }
+Notification QPushButton:pressed { background: rgba(255, 255, 255, 8); }
+Notification QPushButton#default { background: #1F6BFF; border-color: #1F6BFF; color: #FFFFFF; }
+Notification QPushButton#default:hover { background: #3D82FF; border-color: #3D82FF; }
+Notification QPushButton#default:pressed { background: #1A56D6; border-color: #1A56D6; }
 Notification QComboBox {
-    background: #252A33;
-    border: 1px solid #343A46;
+    background: rgba(255, 255, 255, 14);
+    border: 1px solid rgba(255, 255, 255, 28);
     border-radius: 8px;
     padding: 4px 10px;
 }
