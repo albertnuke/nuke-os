@@ -17,7 +17,8 @@ kvconfig sections of the controls the Ion look cares about at them:
                               frame around a whole file view)
   keyboard focus              a thin solid Ion Hover ring instead of dots; on
                               push buttons it is the button's own 8 px edge
-                              (FOCUS_FRAME below)
+                              with a Frost keyline inside it (FOCUS_FRAME,
+                              FOCUS_CONTRAST below)
 
 Kvantum draws a frame from nine pieces, "<element>-<state>-<part>" (part:
 top, bottom, left, right, topleft, topright, bottomleft, bottomright), and
@@ -158,6 +159,17 @@ FOCUS_FRAME_READERS = {  # section -> focusFrame it must resolve to
 }
 
 FOCUS = "#3D82FF"  # Ion Hover: the keyboard focus ring (was #3A6FD8, not a palette colour)
+# FOCUS_CONTRAST: Kvantum draws the one "ion-button-focus" element over a
+# push button in every state (normal, hover, pressed, toggled), so a single
+# line colour cannot stand out from both the Graphite window and the Ion Blue
+# fills (pass 7: #3D82FF was 1.74:1 on pressed #1A56D6, 1.27:1 on toggled
+# #1F6BFF). The ring is two lines: FOCUS on the button's edge, which stands
+# out from the window around the button, and a Frost keyline just inside it,
+# which stands out from every fill. Both must reach WCAG 3:1 (checked in
+# main()).
+FOCUS_KEYLINE = "#E8ECF4"  # Frost
+WINDOW = "#1C1F26"         # Graphite: what is around a button (kvnuke-ion.sed window.color)
+MIN_CONTRAST = 3.0
 
 KNOB = {  # slider handle: state -> (fill, ring)
     "normal": ("#FFFFFF", "#1F6BFF"), "focused": ("#FFFFFF", "#3D82FF"),
@@ -181,21 +193,29 @@ def f(v):
 # So pieces use fills only, all inside the box (checked in svg_elements()).
 
 
-def pieces(name, state, spec, x0, y0):
+def pieces(name, state, spec, x0, y0, keyline=None):
     """SVG for one state of a frame element: nine pieces plus the interior,
     laid out in a row from (x0, y0). Each piece's box is fixed by an invisible
     rectangle, and everything drawn inside is a fill within that box, so its
-    bounds are exactly the box (PIECE_BOUNDS)."""
+    bounds are exactly the box (PIECE_BOUNDS). keyline: an optional second
+    1 px line in that colour just inside the edge (the focus ring's light
+    inner line, FOCUS_FRAME)."""
     out = []
-    w = R  # edge pieces are R x R too; Kvantum stretches them
 
     def box(pid, x, y, inner):
         out.append('<g id="%s"><rect x="%s" y="%s" width="%d" height="%d" fill="#000000" fill-opacity="0"/>%s</g>'
                    % (pid, f(x), f(y), R, R, inner))
 
+    def ring(cx, cy, sx, sy, ex, ey, ro, colour):
+        # a filled 1 px quarter ring between radius ro-1 and ro, not a
+        # stroke: see PIECE_BOUNDS
+        ri = ro - 1
+        return ('<path d="M %s %s A %s %s 0 0 1 %s %s L %s %s A %s %s 0 0 0 %s %s Z" fill="%s"/>' % (
+            f(cx + sx * ro), f(cy + sy * ro), f(ro), f(ro), f(cx + ex * ro), f(cy + ey * ro),
+            f(cx + ex * ri), f(cy + ey * ri), f(ri), f(ri), f(cx + sx * ri), f(cy + sy * ri), colour))
+
     fill, edge = spec if spec else ("none", None)
     fa = '' if fill == "none" else ' fill="%s"' % fill
-    h = 0.5  # half the 1 px edge line
     base = "%s-%s" % (name, state)
     x = x0
     # corners: a quarter disc of the fill and a quarter ring of the edge
@@ -212,23 +232,22 @@ def pieces(name, state, spec, x0, y0):
                 f(cx), f(cy), f(cx + sx * R), f(cy + sy * R), R, R,
                 f(cx + ex * R), f(cy + ey * R), fa)
         if edge:
-            # the 1 px edge as a filled quarter ring (R-1 .. R), not a
-            # stroke: see PIECE_BOUNDS
-            r = R - 2 * h
-            inner += ('<path d="M %s %s A %d %d 0 0 1 %s %s L %s %s A %s %s 0 0 0 %s %s Z" fill="%s"/>' % (
-                f(cx + sx * R), f(cy + sy * R), R, R, f(cx + ex * R), f(cy + ey * R),
-                f(cx + ex * r), f(cy + ey * r), f(r), f(r), f(cx + sx * r), f(cy + sy * r), edge))
+            inner += ring(cx, cy, sx, sy, ex, ey, R, edge)
+        if keyline:
+            inner += ring(cx, cy, sx, sy, ex, ey, R - 1, keyline)
         box("%s-%s" % (base, part), x, y0, inner)
         x += R + 2
     for part in ("top", "bottom", "left", "right"):
         inner = ""
         if fa:
             inner += '<rect x="%s" y="%s" width="%d" height="%d"%s/>' % (f(x), f(y0), R, R, fa)
-        if edge:
-            ln = {"top": (x, y0, R, 1), "bottom": (x, y0 + R - 1, R, 1),
-                  "left": (x, y0, 1, R), "right": (x + R - 1, y0, 1, R)}[part]
+        for colour, d in ((edge, 0), (keyline, 1)):
+            if not colour:
+                continue
+            ln = {"top": (x, y0 + d, R, 1), "bottom": (x, y0 + R - 1 - d, R, 1),
+                  "left": (x + d, y0, 1, R), "right": (x + R - 1 - d, y0, 1, R)}[part]
             inner += '<rect x="%s" y="%s" width="%d" height="%d" fill="%s"/>' % (
-                f(ln[0]), f(ln[1]), ln[2], ln[3], edge)
+                f(ln[0]), f(ln[1]), ln[2], ln[3], colour)
         box("%s-%s" % (base, part), x, y0, inner)
         x += R + 2
     inner = '<rect x="%s" y="%s" width="%d" height="%d"%s/>' % (f(x), f(y0), R, R, fa) if fa else ""
@@ -290,10 +309,11 @@ def svg_elements():
                     sys.exit("kvnuke-ion: %s-%s: frame pieces must not use strokes" % (prefix + name, st))
                 out += p
                 y += R + 4
-    # FOCUS_FRAME: "ion-button-focus", no fill, its 1 px edge in FOCUS; the
-    # same 8 px geometry as ion-button, so it lies exactly on the edge
+    # FOCUS_FRAME: "ion-button-focus", no fill, its 1 px edge in FOCUS and a
+    # 1 px FOCUS_KEYLINE inside it; the same 8 px geometry as ion-button, so
+    # it lies exactly on the button's edge
     for prefix in ("", "expand-"):
-        p = pieces(prefix + "ion-button", "focus", ("none", FOCUS), 0, y)
+        p = pieces(prefix + "ion-button", "focus", ("none", FOCUS), 0, y, keyline=FOCUS_KEYLINE)
         if any("stroke" in s for s in p):
             sys.exit("kvnuke-ion: %sion-button-focus: frame pieces must not use strokes" % prefix)
         out += p
@@ -344,6 +364,34 @@ def off_palette(text):
         if s >= .15 and v >= .15 and not ION_HUE[0] <= hue <= ION_HUE[1] and c not in PALETTE_ALLOWED:
             found.add("%s (%s)" % (c, hue_family(hue)))
     return sorted(found)
+
+
+def luminance(c):
+    """WCAG 2 relative luminance of "#rrggbb"."""
+    def lin(v):
+        v /= 255
+        return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = (lin(int(c[i:i + 2], 16)) for i in (1, 3, 5))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast(a, b):
+    la, lb = sorted((luminance(a), luminance(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def focus_contrast_errors():
+    """FOCUS_CONTRAST: the ring's outer line against the window around the
+    button, its keyline against every push-button fill it is drawn on."""
+    errs = []
+    if contrast(FOCUS, WINDOW) < MIN_CONTRAST:
+        errs.append("ring %s on window %s: %.2f" % (FOCUS, WINDOW, contrast(FOCUS, WINDOW)))
+    for st, (fill, _) in ELEMENTS["ion-button"].items():
+        if st == "disabled":  # a disabled button takes no focus
+            continue
+        if contrast(FOCUS_KEYLINE, fill) < MIN_CONTRAST:
+            errs.append("keyline %s on %s fill %s: %.2f" % (FOCUS_KEYLINE, st, fill, contrast(FOCUS_KEYLINE, fill)))
+    return errs
 
 
 def set_keys(text, section, keys):
@@ -446,6 +494,10 @@ def main():
               "expand-ion-button-focus-top", "expand-ion-button-focus-bottomright"):
         if 'id="%s"' % n not in s:
             sys.exit("kvnuke-ion: the push-button focus ring %s is not in the SVG" % n)
+    errs = focus_contrast_errors()
+    if errs:
+        sys.exit("kvnuke-ion: the push-button focus ring is below %.0f:1 contrast: %s"
+                 % (MIN_CONTRAST, "; ".join(errs)))
     for name, text in ((svg, s), (cfg, c)):
         left = off_palette(text)
         if left:
