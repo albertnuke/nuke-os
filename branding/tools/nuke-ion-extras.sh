@@ -33,4 +33,5 @@ grep -q '^frame.element=ion-button' $K/KvNuke.kvconfig
 grep -q 'id="ion-button-normal-topleft"' $K/KvNuke.svg
 grep -q 'id="expand-ion-button-normal-topleft"' $K/KvNuke.svg
 grep -q 'id="ion-focus-topleft"' $K/KvNuke.svg
+grep -q '^indicator.element=ion-grip$' $K/KvNuke.kvconfig   # no dotted size grip
 [[ -s $O/close_hover-active.png && -s $O/close_hover-inactive.png ]]

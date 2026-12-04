@@ -15,6 +15,8 @@ kvconfig sections of the controls the Ion look cares about at them:
   scroll bar handles          thin round pills, Ion Blue while dragged
   scroll-area frames          one quiet Seam line, focused or not (no accent
                               frame around a whole file view)
+  window size grip            not drawn (an empty element; the grip still
+                              resizes): no dotted triangle in dialogs' corners
   keyboard focus              a thin solid Ion Hover ring instead of dots; on
                               push buttons it is the button's own 8 px edge
                               with a Frost keyline inside it (FOCUS_FRAME,
@@ -126,6 +128,12 @@ SECTIONS = {
                      "frame.expansion": "24"},
     "Focus": {"frame": "true", "frame.element": "ion-focus", "interior": "false",
               "frame.expansion": "16"},
+    # CE_SizeGrip draws only "<indicator.element>-<state>" (Kvantum.cpp
+    # :9593-9634): KvAdaptaDark's "resize-grip" is the dotted triangle in the
+    # bottom-right corner of every dialog and of pcmanfm-qt's status bar.
+    # "ion-grip-*" are empty boxes, so nothing is drawn; the QSizeGrip
+    # widget is still there and still resizes the window.
+    "SizeGrip": {"indicator.element": "ion-grip"},
     # FOCUS_FRAME: the other sections that inherit PanelButtonCommand's
     # focusFrame and read it keep their focus rect as before
     "PanelButtonTool": {"focusFrame": "false"},  # also ToolbarButton (ThemeConfig.cpp:151-152)
@@ -321,6 +329,10 @@ def svg_elements():
     for st in STATES:
         out.append(knob(st, 0, y))
         y += 24
+    for st in STATES:  # the size grip: nothing visible (SECTIONS "SizeGrip")
+        out.append('<g id="ion-grip-%s"><rect x="0" y="%d" width="12" height="12" '
+                   'fill="#000000" fill-opacity="0"/></g>' % (st, y))
+        y += 16
     out += focus_ring(0, y)
     out.append('</g>')
     return "\n".join(out) + "\n"
@@ -468,11 +480,11 @@ def main():
         sys.exit("kvnuke-ion: %s has no [PanelButtonCommand]: not a Kvantum theme?" % cfg)
     # Every element the configuration now names must exist in the SVG.
     for sec, keys in done.items():
-        for k in ("frame.element", "interior.element"):
+        for k in ("frame.element", "interior.element", "indicator.element"):
             el = keys.get(k)
             if not el:
                 continue
-            need = ["%s-normal" % el] if k == "interior.element" else \
+            need = ["%s-normal" % el] if k != "frame.element" else \
                    ["%s-normal-%s" % (el, p) for p in ("top", "topleft", "bottomright")]
             if el in EXPANDED:
                 need += ["expand-" + n for n in need]
