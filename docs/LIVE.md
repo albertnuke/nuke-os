@@ -5,7 +5,7 @@
 | Entry | What it does |
 |---|---|
 | **Try Nuke OS** | Boots the live system into the LXQt desktop. Nothing on the computer's disks is changed. |
-| **Install Nuke OS** | There is no installer yet (planned for 0.3). Boots the live system; a notice in the terminal says so. Disks are not touched. |
+| **Install Nuke OS** | Boots the live system and opens the Nuke Installer (Calamares) when the desktop starts. Nothing is written to a disk until you confirm the installation in the installer. |
 | **Safe Graphics Mode** | Like *Try*, with `nomodeset`: GPU drivers do not take over the display and the desktop is drawn in software. Use it if the screen goes blank. |
 | **Recovery Mode** | Boots to a root rescue shell (`rescue.target`) with repair tools: fdisk, sfdisk, lsblk, mount, e2fsck, mkfs.*, nano, vim. |
 | Advanced options | Text console only (no desktop) · verbose boot · copy the system to RAM (`nuke.toram`) · verify the medium (`nuke.check`) · UEFI firmware settings / boot from first disk |

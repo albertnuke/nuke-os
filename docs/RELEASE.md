@@ -59,7 +59,8 @@ tree; it is not a release key.
    (and `SHA256SUMS.asc`),
    `SBOM.json`, `PACKAGE_MANIFEST.json`, `BUILD_REPORT.md`, `TEST_REPORT.md`.
 4. Release notes: the CHANGELOG section, the known issues that matter most
-   (no real-hardware testing yet, Secure Boot off, no base-system updates,
+   (real hardware: one user report from a laptop; the fixes are verified
+   only in QEMU; Secure Boot off, no base-system updates,
    no disk encryption), and the checksum.
 
 ## 4. Source availability

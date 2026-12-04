@@ -19,9 +19,10 @@ system with this repository's desktop configuration applied.</sub>
 > **Alpha software.** The version in this repository, **0.3.0** (the "Ion"
 > desktop overhaul), **has not been built into an ISO yet**; the screenshots
 > on this page are configuration previews. The last built release is
-> **0.2.1** (2026-11-29). Every build is boot-, desktop- and install-tested
-> in virtual machines (QEMU, BIOS and UEFI), but real hardware is barely
-> tested: one laptop so far, whose report led to the 0.2.1 fixes. Start the
+> **0.2.1** (2026-11-29). 0.2.1 passed the recorded boot, desktop and
+> install tests in QEMU, BIOS and UEFI (`tests/results/`); 0.3.0 has no
+> recorded test results yet. Real hardware: one user report from a laptop
+> (it led to the 0.2.1 fixes); the fixes are verified only in QEMU. Start the
 > live system before installing, keep backups, and read
 > [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
@@ -107,8 +108,10 @@ These were captured on the built 0.2.1 ISO, before the Ion overhaul.
   Apps install for your account without a password.
 - **Hardware:** Linux 6.18 LTS configured from a mainstream distribution
   kernel (about 6,350 driver modules), linux-firmware, Intel laptop audio
-  firmware (SOF), early CPU microcode (Intel and AMD), Mesa 26.1 (AMD, Intel,
-  NVIDIA nouveau, virtual GPUs; Vulkan), hardware video decoding (VA-API),
+  firmware (SOF), early CPU microcode (Intel and AMD; untested on real CPUs),
+  Mesa 26.1 (OpenGL for AMD, Intel, NVIDIA nouveau and virtual GPUs; Vulkan
+  for AMD, Intel and virtual GPUs, not NVIDIA), hardware video decoding
+  (VA-API),
   NetworkManager with Wi-Fi, BlueZ, PipeWire sound.
 - **Desktop services:** **Wi-Fi** (click the network icon), **Displays**
   for several monitors (arrange, resolution, scale, rotation; the layout
@@ -136,10 +139,10 @@ Not there yet: Secure Boot, disk encryption, updates for the base system
 | Disk | 10 GB for the installed system (the installer requires it) |
 | USB stick | 2 GB or more; it is erased |
 | Firmware | **Secure Boot turned off** (Nuke OS is not signed for it yet) |
-| Virtual machine | QEMU, VirtualBox, VMware or GNOME Boxes: attach the ISO as a CD, give it 4 GB of RAM, enable EFI for a UEFI install |
+| Virtual machine | Tested in QEMU only (VirtualBox, VMware and GNOME Boxes are untested): attach the ISO as a CD, give it 4 GB of RAM, enable EFI for a UEFI install |
 
-The ISO may be at most 2 GiB (2,147,483,648 bytes, GitHub's limit per
-release file); the build fails if it is larger. The 0.2.1 ISO is 1,632,407,552
+The build fails if the ISO is larger than 2 GiB (2,147,483,648 bytes);
+GitHub accepts release files under 2 GiB. The 0.2.1 ISO is 1,632,407,552
 bytes.
 
 ## Download and flash a USB stick

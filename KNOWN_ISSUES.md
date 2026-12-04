@@ -85,8 +85,8 @@ does differently from a mature distribution:
 - **Firmware is pruned.** About 460 MB of linux-firmware for hardware that
   never appears in an x86_64 PC is left out: Qualcomm ARM SoC/Adreno/DSP
   blobs, datacenter switches and NICs, NXP ARM networking. The list is in
-  `93-firmware.sh`. CPU microcode is not loaded early: no early initramfs
-  microcode yet.
+  `93-firmware.sh`. Early CPU microcode for Intel and AMD is included
+  (`/boot/microcode.img`, loaded by GRUB); untested on real CPUs.
 - **Boot splash is brief in VMs.** Plymouth starts from the root filesystem,
   not the initramfs, and hands over to SDDM; under emulation it is visible for
   about 2 s. On hardware it covers most of the boot. The test renders it on
@@ -160,10 +160,12 @@ BLFS 13.1. They were downloaded over HTTPS and their SHA-256 pinned in
 `packages/manifests/sources.sha256`. Upstream GPG signature verification is
 planned.
 
-**NUKE-010 — Hardware support is untested on real machines.** All testing so
-far is QEMU (software emulation of i440fx/q35, e1000, AHCI/PIIX, xHCI). No
-claim is made about any physical computer. From 0.2 linux-firmware is installed
-(see NUKE-020 for what is left out); CPU microcode is not loaded early yet.
+**NUKE-010 — Hardware support is untested on real machines.** All recorded
+testing is QEMU (software emulation of i440fx/q35, e1000, AHCI/PIIX, xHCI).
+Real hardware: one user report from a laptop (NUKE-026); the fixes are
+verified only in QEMU. No other claim is made about any physical computer.
+From 0.2 linux-firmware is installed (see NUKE-020 for what is left out);
+early CPU microcode for Intel and AMD is included, untested on real CPUs.
 
 **NUKE-012 — "Install Nuke OS" boots the live system with a notice.**
 *Resolved:* the entry boots the live system and opens the Nuke Installer
@@ -208,7 +210,7 @@ second monitor stayed black (pcmanfm-qt put every desktop on the first screen
 with Qt 6.11.2 and later; upstream fix 1e47f660); LXQt's monitor settings
 cannot configure labwc. All fixed in 0.2.1 and covered by the desktop tests
 (Wi-Fi joined through the real click path on virtual radios, a two-monitor
-run); still untested on real hardware.
+run); the fixes are verified only in QEMU.
 
 **NUKE-014 — No boot splash or graphical GRUB theme.** *Resolved in 0.2:* the
 Plymouth theme `nuke` and the GRUB menu theme (branding/README.md); both are

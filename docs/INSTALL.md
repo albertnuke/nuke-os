@@ -1,7 +1,9 @@
 # Installing Nuke OS
 
-Nuke OS is **alpha software**. It is tested automatically in virtual machines
-(QEMU, BIOS and UEFI) on every build, but **not yet on real hardware**. Before
+Nuke OS is **alpha software**. 0.2.1 passed the recorded boot, desktop and
+install tests in QEMU, BIOS and UEFI (`tests/results/`); 0.3.0 has no
+recorded test results yet. Real hardware: one user report from a laptop; the
+fixes are verified only in QEMU. Before
 installing on a computer you use: back up everything on it, and read
 [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
 
@@ -56,9 +58,9 @@ and not by copying the file onto it.
   sudo dd if=NukeOS-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync
   ```
 
-- **Virtual machine:** attach the ISO as a CD-ROM. QEMU, VirtualBox,
-  VMware and GNOME Boxes work; give the VM 4 GB of RAM and enable EFI if you
-  want a UEFI install.
+- **Virtual machine:** attach the ISO as a CD-ROM. Only QEMU is tested;
+  VirtualBox, VMware and GNOME Boxes are untested. Give the VM 4 GB of RAM
+  and enable EFI if you want a UEFI install.
 
 ## 3. Boot the live system
 
@@ -129,7 +131,8 @@ Double-click **Install Nuke OS** on the live desktop (or choose
   Flathub with Nuke Software or `nuke` (`nuke install firefox`).
 - No disk encryption (LUKS) in the installer yet.
 - No Secure Boot.
-- NVIDIA GPUs use the open nouveau driver only (no proprietary driver).
+- NVIDIA GPUs use the open nouveau driver only (OpenGL, no Vulkan; no
+  proprietary driver).
 - Printers, scanners and fingerprint readers are not supported yet.
 
 The full list, with workarounds: [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).

@@ -8,6 +8,11 @@ Status words: **planned** · **in progress** · **implemented** (code/config wri
 **failed** · **blocked** · **deferred**. Something is never marked complete just
 because its source files exist.
 
+Result files are retained in `tests/results/` only for the 0.2.1 boot,
+desktop (66/66, 71/71) and install runs. Other figures below (the 0.1 and
+0.2 runs, e.g. desktop 54/54, `make security` 23/23 and 24/24) are
+historical maintainer records with no retained result file.
+
 _Last updated: 2026-11-29 (0.2.1 fixes; session 2: native compiler, desktop stage, LXQt desktop with SDDM, audio, networking, Bluetooth, firmware, Nuke branding, broad hardware support, lock screen, darker modern theme, memory safety, installer, applications, storage services; clean-checkout verification of 0.2)._
 
 ## Milestone 0.2 Alpha — in progress
