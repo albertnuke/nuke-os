@@ -84,8 +84,10 @@
     </font>
   </theme>
 
+  <!-- Alt+Tab: a grid of live window thumbnails with their titles (the
+       "thumbnail" style; the fields below are for the "classic" list). -->
   <windowSwitcher preview="yes" outlines="yes" unshade="yes">
-    <osd show="yes" style="classic" output="all" thumbnailLabelFormat="%T" />
+    <osd show="yes" style="thumbnail" output="all" thumbnailLabelFormat="%T" />
     <fields>
       <field content="desktop_entry_name" width="30%" />
       <field content="title" width="70%" />

@@ -56,3 +56,31 @@ osd.window-switcher.style-classic.item.active.border.color: #1F6BFF
 osd.window-switcher.style-classic.padding: 8
 osd.window-switcher.style-classic.item.padding.x: 12
 osd.window-switcher.style-classic.item.padding.y: 6
+
+# Alt+Tab (rc.xml: style "thumbnail"): live thumbnails on the Graphite OSD,
+# the current window on a soft Ion Blue tile with an Ion Blue edge; the
+# window itself is outlined in Ion Hover while it is chosen.
+osd.window-switcher.style-thumbnail.width.max: 80%
+osd.window-switcher.style-thumbnail.padding: 12
+osd.window-switcher.style-thumbnail.item.width: 260
+osd.window-switcher.style-thumbnail.item.height: 200
+osd.window-switcher.style-thumbnail.item.padding: 10
+osd.window-switcher.style-thumbnail.item.active.border.width: 2
+osd.window-switcher.style-thumbnail.item.active.border.color: #1F6BFF
+osd.window-switcher.style-thumbnail.item.active.bg.color: #1F6BFF33
+osd.window-switcher.style-thumbnail.item.icon.size: 48
+osd.window-switcher.preview.border.width: 2
+osd.window-switcher.preview.border.color: #3D82FF
+
+# Snapping preview (drag a window to an edge): a soft Ion Blue area with an
+# Ion Hover outline, instead of labwc's grey-violet #8080b380 (src/theme.c).
+snapping.overlay.region.bg.enabled: yes
+snapping.overlay.edge.bg.enabled: yes
+snapping.overlay.region.border.enabled: yes
+snapping.overlay.edge.border.enabled: yes
+snapping.overlay.region.bg.color: #1F6BFF2E
+snapping.overlay.edge.bg.color: #1F6BFF2E
+snapping.overlay.region.border.width: 2
+snapping.overlay.edge.border.width: 2
+snapping.overlay.region.border.color: #3D82FF
+snapping.overlay.edge.border.color: #3D82FF
