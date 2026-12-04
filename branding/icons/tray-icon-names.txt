@@ -1,7 +1,7 @@
 # Icon names that tray/status programs on Nuke OS ask for. Every name must
 # be drawn by the Nuke icon theme as a flat Frost status glyph
-# (symbolic/status), or the dock shows Papirus-Dark's look for it (the grey
-# network tile of NUKE-016 pass 8). Checked by tests/build/tray-icons-test.sh;
+# (symbolic/status), or the dock shows Papirus-Dark's look for it.
+# Checked by tests/build/tray-icons-test.sh;
 # drawn by make-icons.py. Format: name, then where it comes from.
 #
 # lxqt-panel 2.4.1 volume plugin (plugin-volume/lxqtvolume.cpp:305-313, volumepopup.cpp:246-252,499)
@@ -28,7 +28,7 @@ battery-full-charging	lxqt-powermanagement
 # plain names (useSymbolic=false) below, first candidate first, then
 # "network-transmit"; if the icon theme resolves none of them nm-tray sends
 # the pixels of its bundled resources/images/default.svg (a 50 % white
-# rounded tile with dark arrows: the "grey tile" of NUKE-016 passes 8-10).
+# rounded tile with dark arrows: the "grey tile"; see README.md).
 # Its windows and network list ask for the same names + "-symbolic"
 # (icons.cpp:116; main.cpp:34, nmmodel.cpp:913,1272), also listed here.
 # States: no connection = network-offline; wired up/down = network-wired /

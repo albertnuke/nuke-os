@@ -13,7 +13,7 @@ one tilted orbit with its electron, and a glowing nucleus where the N's
 diagonal crosses the centre. Use `nukeos-mark-small.svg` (no orbit, heavier
 strokes) at 16–48 px.
 
-Palette **"Ion"** (NUKE-016): dark graphite glass on a luminous electric-blue
+Palette **"Ion"**: dark graphite glass on a luminous electric-blue
 field. One bright accent (Ion Blue) marks the current thing everywhere: the
 selected sidebar pill, the primary button, the focused field, progress.
 
@@ -69,7 +69,7 @@ artwork's wordmark (bold "NUKE", regular Reactor Cyan "OS") and the GRUB menu.
 | `artwork/nukeos-mark*.svg` | icon theme `hicolor` (`nukeos`, 16–512 px + scalable), `/usr/share/pixmaps/nukeos.png`, os-release `LOGO=nukeos` |
 | `artwork/nukeos-logo.svg`, `nukeos-wordmark.svg` | `/usr/share/nukeos/artwork/` |
 | `artwork/nukeos-wallpaper.svg` | `/usr/share/backgrounds/nukeos/` (SVG, 3840×2160 and 1920×1080 PNG); wallpaper "Ion" (no text) |
-| `artwork/nukeos-wallpaper-{centre,midnight}.svg` | "Ion Centre" and **"Ion Night", the default desktop wallpaper** (Albert, 2026-12-02) (SVG + 3840×2160 PNG), listed in LXQt's wallpaper picker (`/usr/share/lxqt/wallpapers/nukeos-*.png`) |
+| `artwork/nukeos-wallpaper-{centre,midnight}.svg` | "Ion Centre" and **"Ion Night", the default desktop wallpaper** (SVG + 3840×2160 PNG), listed in LXQt's wallpaper picker (`/usr/share/lxqt/wallpapers/nukeos-*.png`) |
 | `artwork/grub-background.svg` | GRUB menu and login screen background (the default "Ion Night" wallpaper) |
 | `artwork/lock-background.svg` | lock and login screen background ("Ion Centre", dimmed) |
 | `plymouth/nuke/`, `artwork/splash-*.svg` | boot splash, `/usr/share/plymouth/themes/nuke` |
