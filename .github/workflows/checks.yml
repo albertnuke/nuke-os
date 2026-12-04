@@ -24,6 +24,8 @@ jobs:
         run: bash tests/build/iso-size-gate-test.sh
       - name: mkiso size gate integration
         run: bash tests/build/mkiso-size-gate-test.sh
+      - name: ISO volume label and file name agree everywhere
+        run: bash tests/build/iso-identity-test.sh
       - name: Patch loop logic
         run: bash tests/build/patch-loop-test.sh
       - name: Build grep guards fail on zero matches
