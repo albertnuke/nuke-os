@@ -692,6 +692,112 @@ def gen_mimes():
         write("scalable/mimetypes", name, page(colour, glyph), aliases)
 
 
+
+# ------------------------------------------------------------ tray/status --
+
+FROST = "#E8ECF4"
+
+
+def sym(body):
+    """A flat Frost status icon on the 16-unit grid."""
+    return doc(16, '<g fill="%s" stroke="%s">%s</g>' % (FROST, FROST, body))
+
+
+DIM = ' opacity="0.32"'
+
+
+def s_speaker():
+    return '<path d="M 1.5 5.5 L 4.5 5.5 L 8.5 2 L 8.5 14 L 4.5 10.5 L 1.5 10.5 Z" stroke="none"/>'
+
+
+def s_wave(r, on=True):
+    return '<g%s>%s</g>' % ("" if on else DIM, arc(8.5, 8, r, 300, 420, 1.5))
+
+
+def s_volume(level):
+    if level == "muted":
+        return s_speaker() + line([(10.5, 5.5), (15, 10.5)], 1.6) + line([(15, 5.5), (10.5, 10.5)], 1.6)
+    k = {"low": 1, "medium": 2, "high": 3}[level]
+    return s_speaker() + s_wave(2.6, k >= 1) + s_wave(4.6, k >= 2) + s_wave(6.6, k >= 3)
+
+
+def s_bell(off=False):
+    b = ('<path d="M 8 1.5 C 5 1.5 3.8 3.8 3.8 6.2 L 3.8 9.3 L 2.2 11.8 L 13.8 11.8 L 12.2 9.3 L 12.2 6.2 '
+         'C 12.2 3.8 11 1.5 8 1.5 Z" stroke="none"/><path d="M 6.2 12.8 A 1.8 1.8 0 0 0 9.8 12.8 Z" stroke="none"/>')
+    if off:
+        return '<g%s>%s</g>' % (DIM, b) + line([(2, 2), (14, 14)], 1.6)
+    return b
+
+
+def s_wifi(k):
+    """k = number of lit arcs, 0-3 (plus the dot); None = offline."""
+    out = '<circle cx="8" cy="13" r="1.6" stroke="none"%s/>' % ("" if k else DIM)
+    for i, r in enumerate((4.2, 7.4, 10.6)):
+        lit = k is not None and k > i
+        out += '<g%s>%s</g>' % ("" if lit else DIM, arc(8, 13.6, r, 225, 315, 1.7))
+    if k is None:
+        out += line([(10.5, 9.5), (14.5, 13.5)], 1.5) + line([(14.5, 9.5), (10.5, 13.5)], 1.5)
+    return out
+
+
+def s_wired(off=False):
+    g = (rrect(5.5, 1.5, 5, 4, 1, None, ' stroke="none"') + rrect(1, 10.5, 5, 4, 1, None, ' stroke="none"') +
+         rrect(10, 10.5, 5, 4, 1, None, ' stroke="none"') +
+         '<path d="M 8 5.5 L 8 8 M 3.5 10.5 L 3.5 8 L 12.5 8 L 12.5 10.5" fill="none" stroke-width="1.3"/>')
+    if off:
+        return '<g%s>%s</g>' % (DIM, g) + line([(1.5, 1.5), (14.5, 14.5)], 1.6)
+    return g
+
+
+def s_battery(level, charging=False):
+    frac = {"full": 1.0, "good": 0.7, "low": 0.35, "caution": 0.18, "empty": 0.0}[level]
+    # body drawn upright (a phone-style battery), the cap on top
+    out = (rrect(4, 2.5, 8, 12.5, 1.6, "none", ' stroke-width="1.3"') + rrect(6, 0.8, 4, 1.7, 0.6, None, ' stroke="none"'))
+    if frac > 0:
+        h = 10 * frac
+        col = "#E5484D" if level in ("caution", "low") and not charging else FROST
+        out += rrect(5.6, 13.4 - h, 4.8, h, 0.8, col, ' stroke="none"')
+    if charging:
+        out += '<path d="M 8.9 4.2 L 5.6 9.2 L 7.8 9.2 L 7.1 12.8 L 10.4 7.8 L 8.2 7.8 Z" fill="#1C1F26" stroke="#E8ECF4" stroke-width="0.6"/>'
+    return out
+
+
+STATUS = {}
+
+
+def _st(name, body, aliases=()):
+    STATUS[name] = (body, list(aliases))
+
+
+for lv in ("high", "medium", "low", "muted"):
+    _st("audio-volume-" + lv, lambda lv=lv: s_volume(lv),
+        ["audio-volume-%s-panel" % lv, "audio-volume-%s-symbolic" % lv] + (["audio-volume-off"] if lv == "muted" else []))
+_st("notifications", lambda: s_bell(), ["notification", "notifications-symbolic", "notification-symbolic",
+                                         "preferences-system-notifications-symbolic"])
+_st("notifications-disabled", lambda: s_bell(True), ["notifications-disabled-symbolic", "notification-disabled"])
+for k, nm in enumerate(("none", "weak", "ok", "good", "excellent")):
+    _st("network-wireless-signal-" + nm, lambda k=k: s_wifi(min(k, 3) if k else 0),
+        ["network-wireless-signal-%s-symbolic" % nm,
+         "network-wireless-connected-%s" % ("00", "25", "50", "75", "100")[k]])
+_st("network-wireless-offline", lambda: s_wifi(None), ["network-wireless-disconnected", "network-wireless-offline-symbolic",
+                                                       "network-wireless-disabled"])
+_st("network-wired", lambda: s_wired(), ["network-wired-symbolic", "network-wired-activated", "network-transmit-receive",
+                                          "network-idle"])
+_st("network-offline", lambda: s_wired(True), ["network-wired-disconnected", "network-wired-offline",
+                                               "network-offline-symbolic", "network-error"])
+for lv in ("full", "good", "low", "caution", "empty"):
+    _st("battery-" + lv, lambda lv=lv: s_battery(lv), ["battery-%s-symbolic" % lv])
+    _st("battery-%s-charging" % lv, lambda lv=lv: s_battery(lv, True),
+        ["battery-charging-%s" % lv, "battery-%s-charging-symbolic" % lv] + (["battery-charging"] if lv == "good" else []))
+_st("battery-missing", lambda: '<g%s>%s</g>' % (DIM, s_battery("empty")) + line([(2, 2), (14, 14)], 1.6),
+    ["battery-missing-symbolic"])
+
+
+def gen_status():
+    for name, (body, aliases) in STATUS.items():
+        write("symbolic/status", name, sym(body()), aliases)
+
+
 # ------------------------------------------------------------------ main --
 
 
@@ -705,8 +811,9 @@ def gen_settings():
         write("scalable/apps", name, tile(hue, glyph()), aliases)
 
 
-GENERATORS = {"apps": gen_apps, "settings": gen_settings, "places": gen_places, "mimes": gen_mimes}
-GROUPS = ("apps", "places", "mimes")
+GENERATORS = {"apps": gen_apps, "settings": gen_settings, "places": gen_places, "mimes": gen_mimes,
+              "status": gen_status}
+GROUPS = ("apps", "places", "mimes", "status")
 
 INDEX = """[Icon Theme]
 Name=Nuke
