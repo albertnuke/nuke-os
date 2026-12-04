@@ -18,12 +18,13 @@ RAM, 160 GiB sparse disk. Adjust `cpus`/`memory` for smaller machines;
 ```
 make vm         create + provision Lima VM (Debian 13, Rosetta binfmt + AOT cache)
 make check      LFS §2.2 host requirements, isolation checks
-make download   sources.list → build/cache/sources (MD5/SHA-256 verified, SHA-256 pinned)
+make download   sources.list → build/cache/sources (MD5/SHA-256/GPG verified, SHA-256 pinned)
 make toolchain  LFS ch.4–6 as user 'lfs' (cross build, native speed)
 make base       LFS ch.7–8 + extras inside the chroot (x86_64 via Rosetta)
+make desktop    BLFS batches: graphics, Qt, LXQt, SDDM, sound, network, branding, installer, apps
 make kernel     cross-compiled natively with the ch.5 cross GCC, installed in chroot
 make configure  strip, clean up, configuration overlay, security baseline
-make iso        SquashFS + initramfs + GRUB hybrid ISO + release metadata
+make iso        SquashFS + initramfs + GRUB hybrid ISO (2 GiB limit, .sha256) + release metadata
 make test       QEMU boot tests on the host
 ```
 
