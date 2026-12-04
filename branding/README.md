@@ -79,6 +79,7 @@ artwork's wordmark (bold "NUKE", regular Reactor Cyan "OS") and the GRUB menu.
 | `kvantum/kvnuke-colors.sed` | Qt widget style: Kvantum theme `KvNuke`, Kvantum's KvAdaptaDark recoloured (GPL-3.0-or-later, like its source) |
 | `kvantum/kvnuke-ion.py` | KvNuke's Ion shapes: its own `ion-*` SVG elements (8 px buttons and fields, blue pill selection and tabs, round blue progress/slider, pill scroll bars, quiet view frames) and the kvconfig sections that use them; run by `tools/nuke-ion-extras.sh` |
 | `labwc/Nuke/openbox-3/*.xbm`, `lxqt/nuke-dock-*.svg` | window button glyphs (10 px lines), the dock's running/active marks; installed by `tools/nuke-ion-extras.sh` |
+| `icons/Nuke/` (from `icons/make-icons.py`) | icon theme `Nuke` (`/usr/share/icons/Nuke`), the default in LXQt, GTK, GSettings, pcmanfm-qt and labwc; inherits Papirus-Dark |
 | `fonts/` | default fonts (fontconfig) |
 | `qterminal/` | terminal colour scheme `Nuke` and defaults |
 | `lxqt/` | LXQt theme `nuke` (derived from LXQt's "dark", with `nuke-*.qss` appended), palette `Nuke`, panel layout |
@@ -88,7 +89,12 @@ artwork's wordmark (bold "NUKE", regular Reactor Cyan "OS") and the GRUB menu.
 | `fastfetch/` | `fastfetch` logo and default config; `neofetch` runs fastfetch |
 | `boot/grub.cfg`, `boot/issue` | boot menu entries, console banner |
 
-Icons are Papirus-Dark (upstream, GPL-3.0) with Papirus' own blue folders; cursors are Adwaita's.
+Icons are the **"Nuke" icon theme** (`icons/make-icons.py`, original, MIT):
+Nuke OS's own apps, settings, folders, file types and tray icons, drawn to
+the rules in that script (rounded-square tiles with a soft sheen and shadow,
+Ion Blue folders with depth, pages with a folded corner and a type band,
+flat Frost tray glyphs on a 16 px grid). Every other icon comes from
+Papirus-Dark (upstream, GPL-3.0), which "Nuke" inherits. Cursors are Adwaita's.
 
 The system-wide defaults that select these (LXQt, Kvantum, panel, pcmanfm-qt
 wallpaper, cursor, labwc theme, terminal, lock command) are generated in

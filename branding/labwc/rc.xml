@@ -41,7 +41,7 @@
        icon slot; the window menu is on a right click on the title or Alt+Space. -->
   <theme>
     <name>Nuke</name>
-    <icon>Papirus-Dark</icon>
+    <icon>Nuke</icon>
     <fallbackAppIcon>nukeos</fallbackAppIcon>
     <titlebar>
       <layout>:iconify,max,close</layout>

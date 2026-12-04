@@ -149,6 +149,16 @@ b_nuke-branding() {
   # (Kept as a tool: the installer step renders its slides with it.)
   install -v -Dm755 "$R" /usr/lib/nukeos/nuke-svg2png
 
+  # Icon theme "Nuke" (branding/icons/make-icons.py, original): Nuke OS's own
+  # app, settings, folder, file-type and tray icons; everything else from
+  # Papirus-Dark, which it inherits (installed above, step blfs.papirus).
+  rm -rf /usr/share/icons/Nuke
+  cp -a "$B/icons/Nuke" /usr/share/icons/Nuke
+  [[ -f /usr/share/icons/Papirus-Dark/index.theme ]] || die "icon theme Nuke inherits Papirus-Dark, which is missing"
+  grep -q '^Inherits=Papirus-Dark,hicolor$' /usr/share/icons/Nuke/index.theme
+  if find -L /usr/share/icons/Nuke -name '*.svg' -type l | grep -q .; then die "icon theme Nuke has dangling links"; fi
+  gtk-update-icon-cache -q -f /usr/share/icons/Nuke 2>/dev/null || true
+
   # Logo, icons, pixmap.
   install -vd /usr/share/nukeos/artwork
   install -vm644 "$A"/nukeos-{mark,mark-small,logo,wordmark}.svg /usr/share/nukeos/artwork/
@@ -269,9 +279,10 @@ b_nuke-branding() {
   # Distribution defaults (/etc/xdg overrides the upstream files in /usr/share;
   # LXQt uses the first file it finds along /etc:/etc/xdg:/usr/share).
   install -vd /etc/xdg/lxqt /etc/xdg/pcmanfm-qt/lxqt /etc/xdg/fastfetch
-  sed -e 's/^theme=.*/theme=nuke/' -e 's/^icon_theme=.*/icon_theme=Papirus-Dark/' \
+  sed -e 's/^theme=.*/theme=nuke/' -e 's/^icon_theme=.*/icon_theme=Nuke/' \
       -e 's/^style=.*/style=kvantum/' -e 's/^font=.*/font="Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"/' \
       /usr/share/lxqt/lxqt.conf > /etc/xdg/lxqt/lxqt.conf
+  grep -q '^icon_theme=Nuke$' /etc/xdg/lxqt/lxqt.conf
   printf '\n' >> /etc/xdg/lxqt/lxqt.conf; cat "$B/lxqt/Nuke.palette" >> /etc/xdg/lxqt/lxqt.conf
   # Lock screen command (lxqt-leave --lockscreen, Super+L, the menu's Lock).
   printf '\n[Screensaver]\nlock_command_wayland=nuke-lock\n' >> /etc/xdg/lxqt/lxqt.conf
@@ -293,7 +304,7 @@ b_nuke-branding() {
       -e 's/^WallpaperMode=.*/WallpaperMode=zoom/' -e 's/^BgColor=.*/BgColor=#03060C/' \
       -e 's/^DesktopShortcuts=.*/DesktopShortcuts=Home, Trash/' \
       -e 's/^Font=.*/Font="Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"/' \
-      -e 's/^IconThemeName=.*/IconThemeName=Papirus-Dark/' -e 's/^Terminal=.*/Terminal=qterminal/' \
+      -e 's/^IconThemeName=.*/IconThemeName=Nuke/' -e 's/^Terminal=.*/Terminal=qterminal/' \
       -e 's/^Archiver=.*/Archiver=/' -e 's/^SuCommand=.*/SuCommand=/' \
       -e 's/^\(LastWindowWidth\|FixedWidth\)=.*/\1=1000/' -e 's/^\(LastWindowHeight\|FixedHeight\)=.*/\1=640/' \
       -e '/^\[Window\]$/a ShowMenuBar=false' \
@@ -303,7 +314,7 @@ b_nuke-branding() {
   # at missing programs. Window size: room for the side pane and a grid. No
   # menu bar row: its menus are under the toolbar's "Menu" button, as in the
   # reference's integrated window headers; Ctrl+M shows the bar again.)
-  grep -q '^IconThemeName=Papirus-Dark' /etc/xdg/pcmanfm-qt/lxqt/settings.conf
+  grep -q '^IconThemeName=Nuke$' /etc/xdg/pcmanfm-qt/lxqt/settings.conf
   grep -q '^Terminal=qterminal' /etc/xdg/pcmanfm-qt/lxqt/settings.conf
   [[ $(grep -c '^ShowMenuBar=false$' /etc/xdg/pcmanfm-qt/lxqt/settings.conf) == 1 ]]
   # LXQt's labwc defaults (copied to each user's ~/.config/labwc on first
