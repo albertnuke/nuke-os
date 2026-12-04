@@ -12,6 +12,6 @@ right after unpacking `sudo-1.9.17p2.tar.gz`.
 `lib/eventlog/eventlog_conf.c` (the positional `evl_conf` initializer differs). The
 ported patch has upstream's added and removed lines unchanged; only context and
 line numbers differ. It applies to the pristine tarball with zero offset and zero
-fuzz. Review material: `/workspace/nuke010-work/nuke012/` on the build box (upstream
-patch, interdiff, dry-run logs). Drop this patch when moving to a sudo release that
+fuzz. To review it, compare it with upstream's commit (above): the interdiff
+shows only context and line-number changes. Drop this patch when moving to a sudo release that
 contains 3e474c2.
