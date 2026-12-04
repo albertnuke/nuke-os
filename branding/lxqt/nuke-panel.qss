@@ -3,7 +3,7 @@
  * floating launcher. Appended to the panel stylesheet of the theme derived
  * from LXQt's "dark" (later rules win). Original work, MIT.
  *
- * The dock: panel.conf makes the panel 1000 px wide and centred at the bottom
+ * The dock: panel.conf makes the panel 740 px wide and centred at the bottom
  * (not anchored to the left/right edges); the panel window is translucent, so
  * the margin below leaves a gap to the screen edge and the glass is drawn
  * only inside it. No blur: labwc 0.20 has none, so the glass is a dark tint.
@@ -69,8 +69,11 @@ LXQtPanelPlugin > QToolButton:pressed,
     background-color: rgba(245, 165, 36, 80);
 }
 
-/* The thin separator after the logo button (the "lined" spacer plugin; it is
- * drawn by the theme through its type/orientation properties). */
+/* The thin dividers after the logo button and before the status area (the
+ * "lined" spacer plugin; it is drawn by the theme through its
+ * type/orientation properties). LXQt panels have a fixed width and the task
+ * list takes the room left over, so the dock is kept narrow (740 px) to
+ * keep that room small, as in the reference's dock. */
 SpacerWidget[type="lined"][orientation="horizontal"] {
     background: transparent;
     background-image: none;
