@@ -73,7 +73,7 @@ artwork's wordmark (bold "NUKE", regular Reactor Cyan "OS") and the GRUB menu.
 | `artwork/grub-background.svg` | GRUB menu and login screen background (the default "Ion Night" wallpaper) |
 | `artwork/lock-background.svg` | lock and login screen background ("Ion Centre", dimmed) |
 | `plymouth/nuke/`, `artwork/splash-*.svg` | boot splash, `/usr/share/plymouth/themes/nuke` |
-| `grub/nuke/theme.txt` | boot menu theme on the ISO (`/boot/grub/themes/nuke`) |
+| `grub/nuke/theme.txt`, `grub/nuke/pixmaps/` (from `grub/nuke/make-pixmaps.py`) | boot menu theme on the ISO (`/boot/grub/themes/nuke`): glass menu card, rounded Ion Blue selection pill, time-out bar (9-slice pieces) |
 | `sddm/nuke/` | login screen theme, `/usr/share/sddm/themes/nuke` |
 | `lock/` | lock screen: swaylock look (`/etc/swaylock/config`), `nuke-lock`, `nuke-idle` and its autostart entry |
 | `kvantum/kvnuke-colors.sed` | Qt widget style: Kvantum theme `KvNuke`, Kvantum's KvAdaptaDark recoloured (GPL-3.0-or-later, like its source) |

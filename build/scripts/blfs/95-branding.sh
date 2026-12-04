@@ -210,9 +210,13 @@ b_nuke-branding() {
   install -vm644 "$B/grub/nuke/theme.txt" $G/
   $R "$A/grub-background.svg" $G/background.png 1920 1080
   $R "$A/nukeos-mark.svg" $G/logo.png 144 144
-  $R "$A/splash-fill.svg" $G/select_c.png 16 4
-  printf '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16" fill="#0B1220" fill-opacity="0.55"/></svg>' > menu.svg
-  $R menu.svg $G/menu_c.png 16 16
+  # Rounded 9-slice pieces (branding/grub/nuke/make-pixmaps.py): the selected
+  # pill, the glass menu card, the time-out bar; "name width height" per line.
+  local name w h
+  while read -r name w h; do
+    $R "$B/grub/nuke/pixmaps/$name.svg" "$G/$name.png" "$w" "$h"
+  done < "$B/grub/nuke/pixmaps/pieces.txt"
+  [[ $(ls $G/{select,menu,progress_bar,progress_highlight}_*.png | wc -l) == 36 ]] || die "GRUB theme: 9-slice pieces missing"
 
   # Login screen (SDDM "nuke" theme): the wallpaper without its wordmark,
   # darkened by the theme itself.
