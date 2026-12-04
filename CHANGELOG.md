@@ -1,6 +1,24 @@
 # Changelog
 
-## Unreleased (NUKE-016 desktop overhaul)
+## 0.2.2 Alpha (development build), unreleased: desktop overhaul
+
+**Not built yet.** Nothing in this section has been built into an ISO or
+booted; 0.2.1 is the last built release. The new look was checked only as a
+configuration preview on a 0.2.1 live system.
+
+### Security
+- Linux 6.18.66 LTS (was 6.18.65), OpenSSL 4.0.4 (was 4.0.1), curl 8.23.0
+  (was 8.21.0).
+- Backported upstream security fixes: glibc 2.44 (10 patches), Python
+  3.14.7 (12 patches), GLib 2.88.3 (3 patches), sudo 1.9.17p2
+  (CVE-2026-35535, hand-ported). Each patch directory has a README with the
+  upstream commits.
+- Sources: a download fails when a source has no SHA-256 pin (no trust on
+  first use); 16 of the 36 sources without upstream integrity data now have
+  an upstream SHA-256 or GPG signature (keys pinned by fingerprint in
+  `packages/keys/`); intltool and libndp are fetched over HTTPS.
+- The installed system removes the live-session setup files, so booting it
+  with `nuke.live` cannot create the passwordless live account.
 
 ### Added
 - **Welcome window** at the first login on the installed system (not in
@@ -15,19 +33,33 @@
   ribbons; three variants, the darker "Ion Night" is the default, also
   behind GRUB and the login screen). Ion Blue accent
   everywhere: selections, primary buttons, focus, progress.
-- **Floating dock**: the panel is a rounded, centred bar floating 16 px
-  above the screen edge: the Nuke logo (application menu), a separator,
-  pinned apps, running apps as icons with a dot under each (a blue pill
-  under the active one), tray, volume and clock.
-- **Launcher**: "Search anything", categories as pill chips, apps as a grid
-  of 48 px icons, pre-filled favourites; the run dialog (Super+Space) opens
-  in the middle of the screen as a large search field.
+- **"Reactor Islands" dock**: separate floating shapes instead of a bar. A
+  round launcher "core" (the Nuke logo with an orbit and electron), a glass
+  island of pinned apps, a thin orbit rail on which running apps sit as glass
+  chips (the focused one Ion Blue with an orbit-arc mark), and a status
+  island: tray, volume, and the clock as time over a small date.
+- **Icon theme "Nuke"**: original icons (`branding/icons/make-icons.py`) for
+  apps, launcher categories, folders and places, devices, file types,
+  settings modules, dialogs, and tray and status glyphs drawn on a 16 px
+  grid, including the icon names nm-tray uses (taken from its source). Everything else comes from
+  Papirus-Dark, which it inherits; folders keep Papirus' blue.
+- **Network icon at the first login**: nm-tray started by the session at
+  boot sometimes showed its own grey fallback tile instead of a themed icon.
+  It now starts through `/usr/lib/nukeos/nm-tray-start`, which waits for the
+  tray, checks the icon nm-tray publishes and restarts it, at most three
+  times (after 5, 15 and 40 s), only while it shows the tile. Shown working
+  in a configuration preview; not yet confirmed on a built image.
+- **Launcher**: "Search anything", Nuke OS's own menu categories as pill
+  chips, apps as a grid of 48 px icons, pre-filled favourites; the run
+  dialog (Super+Space) opens in the middle of the screen as a large search
+  field. Alt+Tab shows window thumbnails.
 - **Login screen** with a big stacked clock (hours over minutes, light
   digits sized to the screen, the date small on top) on a glass card; the
   **lock screen** shows the same stacked clock (swaylock clock patch, new
-  `clock-font` option) with a thin ring only while typing. Boot menu, boot
-  splash, installer, notifications (top right, 18 px cards), terminal and
-  Welcome window in the same palette.
+  `clock-font` option) with a thin ring only while typing. Boot menu (glass
+  card, selection pill), boot splash (Ion halo, rounded progress bar),
+  installer, notifications (top right, 18 px cards), terminal and Welcome
+  window in the same palette.
 - **Qt widgets in the Ion shapes**: 8 px rounded buttons, fields and combo
   boxes, blue pill selection in lists and menus, the current tab a blue
   pill, round-ended blue progress bars and sliders with a white knob, thin
@@ -57,6 +89,20 @@
   "No battery!" notifications from Power Management at the first login.
 - The application menu's own styling never applied (its rules targeted the
   panel button, not the menu window).
+- The "Install Nuke OS" autostart entry was not a valid Desktop Entry (a
+  quoted `sh -c` line in `Exec=`); it now runs a small helper script.
+
+### Build and tests
+- Hard 2 GiB limit on the ISO (`NUKE_ISO_MAX_BYTES`): `make iso` fails and
+  moves an oversized image aside. `NukeOS-x86_64.iso.sha256` is now written
+  next to the ISO (`sha256sum -c` format), besides `SHA256SUMS`.
+- Patch loops fail when an expected patch is missing; build guards fail
+  when the pattern they check finds nothing.
+- New static tests in `tests/build/` (run in CI): ISO size gate, ISO label
+  and file name consistency, lock-screen contrast, tray icon names,
+  `nm-tray-start`. The desktop boot test now also requires the network icon
+  to be a Nuke glyph.
+- Version 0.2.2. New README with screenshots of the configuration preview.
 
 ## 0.2.1 Alpha (development build)
 
