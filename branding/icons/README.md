@@ -13,7 +13,14 @@ are at the top of the script. Installed as `/usr/share/icons/Nuke` by
 `tray-icon-names.txt` lists every icon name the tray programs ask for
 (volume, notifications, battery, nm-tray) with its source;
 `tests/build/tray-icons-test.sh` (also in CI) fails if one of them is not
-drawn here as a status glyph, so the dock never falls back to a
-Papirus-Dark tile for them. nm-tray's own names are not in the pinned
-reference sources: that part of the list is the freedesktop names plus the
-NetworkManager-applet family, to be confirmed on a running system.
+drawn here as a status glyph, and not shadowed by an app tile.
+nm-tray's names are verified against its pinned source (src/icons.cpp).
+
+The grey network tile of NUKE-016 passes 8-10 was not a Papirus icon: it is
+nm-tray's own bundled fallback (resources/images/default.svg, sent to the
+panel as pixels), which nm-tray uses when its icon theme resolves none of
+its names at the moment it sets the icon. It resolves them in the theme it
+started with and does not pick up a later theme switch, so after changing
+the icon theme of a running session, restart nm-tray. With icon_theme=Nuke
+system-wide (the build's default) it publishes a Nuke name from the start;
+the boot test checks this (network_icon_is_nuke_glyph).

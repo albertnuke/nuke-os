@@ -860,7 +860,7 @@ for k, nm in enumerate(("none", "weak", "ok", "good", "excellent")):
          "network-wireless-signal-%s-secure" % nm, "network-wireless-signal-%s-secure-symbolic" % nm,
          "network-wireless-connected-%s" % ("00", "25", "50", "75", "100")[k],
          "network-wireless-connected-%s-symbolic" % ("00", "25", "50", "75", "100")[k],
-         # NetworkManager-applet spellings (nm-tray, and the Papirus panel set)
+         # NetworkManager-applet spellings (other applets, and the Papirus panel set)
          "nm-signal-%s" % ("00", "25", "50", "75", "100")[k],
          "nm-signal-%s-secure" % ("00", "25", "50", "75", "100")[k]] +
         (["network-wireless-acquiring", "network-wireless-acquiring-symbolic"] if k == 1 else []) +
@@ -880,8 +880,8 @@ _st("network-wired", lambda: s_wired(), ["network-wired-symbolic", "network-wire
                                           "network-idle", "network-transmit-receive-symbolic", "network-idle-symbolic",
                                           "network-transmit", "network-receive", "network-transmit-symbolic",
                                           "network-receive-symbolic",
-                                          # NetworkManager-applet spellings (nm-tray, the Papirus panel set):
-                                          # the grey tile in the pass-8 dock was one of these from Papirus
+                                          # NetworkManager-applet spellings (other applets, the Papirus panel set;
+                                          # the pass-8 grey tile was nm-tray's bundled fallback, not these)
                                           "nm-device-wired", "nm-device-wired-secure", "nm-device-wired-autoip"])
 _st("network-wired-acquiring", lambda: s_wired_partial(True),
     ["network-wired-acquiring-symbolic"] +

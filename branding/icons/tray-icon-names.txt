@@ -23,51 +23,61 @@ battery-caution-charging	lxqt-powermanagement
 battery-low-charging	lxqt-powermanagement
 battery-good-charging	lxqt-powermanagement
 battery-full-charging	lxqt-powermanagement
-# nm-tray 0.5.1: its source is not in the pinned reference set (dl/ref), so
-# these are the freedesktop network names plus the NetworkManager-applet
-# family that Papirus-Dark draws as panel icons (UNVERIFIED against nm-tray's
-# src/icons.cpp; confirm on a running system with the preview helper
-# tray-icon-names.sh, which prints the IconName each tray item publishes).
-network-wired	nm-tray (wired, connected)
-network-wired-symbolic	nm-tray
-network-wired-disconnected	nm-tray
-network-wired-acquiring	nm-tray
-network-wired-no-route	nm-tray
-network-offline	nm-tray (no connection)
-network-offline-symbolic	nm-tray
-network-error	nm-tray
-network-idle	nm-tray
-network-transmit	nm-tray (fallback)
-network-receive	nm-tray
-network-transmit-receive	nm-tray
-network-vpn	nm-tray
-network-wireless-disconnected	nm-tray
-network-wireless-acquiring	nm-tray
-network-wireless-no-route	nm-tray
-network-wireless-encrypted	nm-tray
-network-wireless-signal-none	nm-tray
-network-wireless-signal-none-symbolic	nm-tray
-network-wireless-signal-weak	nm-tray
-network-wireless-signal-weak-symbolic	nm-tray
-network-wireless-signal-ok	nm-tray
-network-wireless-signal-ok-symbolic	nm-tray
-network-wireless-signal-good	nm-tray
-network-wireless-signal-good-symbolic	nm-tray
-network-wireless-signal-excellent	nm-tray
-network-wireless-signal-excellent-symbolic	nm-tray
-network-wireless-connected-00	nm-tray
+# nm-tray 0.5.1 (verified against the pinned source, src/icons.cpp:57-120,
+# src/tray.cpp:177, src/nmmodel.cpp:1219-1265): the tray icon asks for the
+# plain names (useSymbolic=false) below, first candidate first, then
+# "network-transmit"; if the icon theme resolves none of them nm-tray sends
+# the pixels of its bundled resources/images/default.svg (a 50 % white
+# rounded tile with dark arrows: the "grey tile" of NUKE-016 passes 8-10).
+# Its windows and network list ask for the same names + "-symbolic"
+# (icons.cpp:116; main.cpp:34, nmmodel.cpp:913,1272), also listed here.
+# States: no connection = network-offline; wired up/down = network-wired /
+# network-wired-disconnected; Wi-Fi connecting = network-wireless-acquiring;
+# Wi-Fi down = network-wireless-disconnected; Wi-Fi up = signal-none..excellent
+# (0, <=25, <=50, <=75, >75 %; then network-wireless-connected-NN); VPN and
+# WireGuard = network-vpn. A connecting wired link keeps its wired icon.
+# The "network-*" names without "(nm-tray ...)" and the nm-* names are other
+# applets' spellings of the same states (not asked for by nm-tray 0.5.1).
+network-wired	nm-tray: wired, connected
+network-wired-symbolic	nm-tray: windows
+network-wired-disconnected	nm-tray: wired, disconnected
+network-wired-acquiring	other network applets
+network-wired-no-route	other network applets
+network-offline	nm-tray: no connection
+network-offline-symbolic	nm-tray: windows
+network-error	other network applets
+network-idle	other network applets
+network-transmit	nm-tray: last themed fallback (icons.cpp:120)
+network-receive	other network applets
+network-transmit-receive	other network applets
+network-vpn	nm-tray: VPN, WireGuard
+network-wireless-disconnected	nm-tray: Wi-Fi, disconnected
+network-wireless-acquiring	nm-tray: Wi-Fi, connecting
+network-wireless-no-route	other network applets
+network-wireless-encrypted	other network applets
+network-wireless-signal-none	nm-tray: Wi-Fi signal
+network-wireless-signal-none-symbolic	nm-tray: windows
+network-wireless-signal-weak	nm-tray: Wi-Fi signal
+network-wireless-signal-weak-symbolic	nm-tray: windows
+network-wireless-signal-ok	nm-tray: Wi-Fi signal
+network-wireless-signal-ok-symbolic	nm-tray: windows
+network-wireless-signal-good	nm-tray: Wi-Fi signal
+network-wireless-signal-good-symbolic	nm-tray: windows
+network-wireless-signal-excellent	nm-tray: Wi-Fi signal
+network-wireless-signal-excellent-symbolic	nm-tray: windows
+network-wireless-connected-00	nm-tray: Wi-Fi signal, 2nd candidate
 nm-signal-00	NM applet family
 nm-signal-00-secure	NM applet family
-network-wireless-connected-25	nm-tray
+network-wireless-connected-25	nm-tray: Wi-Fi signal, 2nd candidate
 nm-signal-25	NM applet family
 nm-signal-25-secure	NM applet family
-network-wireless-connected-50	nm-tray
+network-wireless-connected-50	nm-tray: Wi-Fi signal, 2nd candidate
 nm-signal-50	NM applet family
 nm-signal-50-secure	NM applet family
-network-wireless-connected-75	nm-tray
+network-wireless-connected-75	nm-tray: Wi-Fi signal, 2nd candidate
 nm-signal-75	NM applet family
 nm-signal-75-secure	NM applet family
-network-wireless-connected-100	nm-tray
+network-wireless-connected-100	nm-tray: Wi-Fi signal, 2nd candidate
 nm-signal-100	NM applet family
 nm-signal-100-secure	NM applet family
 nm-device-wired	NM applet family
@@ -80,3 +90,12 @@ nm-stage01-connecting01	NM applet family
 nm-stage03-connecting11	NM applet family
 nm-vpn-connecting01	NM applet family
 nm-vpn-connecting14	NM applet family
+network-wired-disconnected-symbolic	nm-tray: windows
+network-wireless-disconnected-symbolic	nm-tray: windows
+network-wireless-acquiring-symbolic	nm-tray: windows
+network-vpn-symbolic	nm-tray: windows
+network-wireless-connected-00-symbolic	nm-tray: windows
+network-wireless-connected-25-symbolic	nm-tray: windows
+network-wireless-connected-50-symbolic	nm-tray: windows
+network-wireless-connected-75-symbolic	nm-tray: windows
+network-wireless-connected-100-symbolic	nm-tray: windows

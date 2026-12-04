@@ -2,8 +2,9 @@
 # tray-icons-test.sh: every icon name a tray/status program asks for
 # (branding/icons/tray-icon-names.txt) is drawn by the Nuke icon theme as a
 # status glyph (symbolic/status), not left to Papirus-Dark, and no status
-# name is shadowed by an app tile of the same name (NUKE-016 pass 9: the
-# network icon in the dock was a grey Papirus tile).
+# name is shadowed by an app tile of the same name (NUKE-016 pass 9; the
+# grey network tile itself was nm-tray's bundled fallback, see
+# branding/icons/README.md).
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 T=$ROOT/branding/icons/Nuke
