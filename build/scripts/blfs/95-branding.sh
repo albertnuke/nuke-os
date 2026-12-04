@@ -275,6 +275,7 @@ b_nuke-branding() {
   # Terminal: Nuke colour scheme, JetBrains Mono, no tab bar for one tab.
   install -vm644 "$B/qterminal/Nuke.colorscheme" /usr/share/qtermwidget6/color-schemes/
   install -vDm644 "$B/qterminal/qterminal.ini" /etc/xdg/qterminal.org/qterminal.ini
+  grep -q '^MenuVisible=false$' /etc/xdg/qterminal.org/qterminal.ini
 
   # Distribution defaults (/etc/xdg overrides the upstream files in /usr/share;
   # LXQt uses the first file it finds along /etc:/etc/xdg:/usr/share).
