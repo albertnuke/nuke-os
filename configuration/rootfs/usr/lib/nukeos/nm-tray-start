@@ -13,6 +13,9 @@
 # not known, so this does not guess at a delay: it starts nm-tray, reads the
 # icon name it publishes (StatusNotifierItem IconName) and, only if it is
 # empty, restarts it, at most NUKE_NMTRAY_RETRIES times, then leaves it.
+# Only the start at the FIRST login after boot has shown the tile (a new
+# session later in the same boot did not), so the restarts are spread over
+# about a minute (5, 15, 40 s) in case that condition lasts a while.
 #
 # It never loops: every wait has a timeout, and it exits once the icon has a
 # name, when it gives up, or when nm-tray exits by itself (the user quit it).
@@ -20,10 +23,10 @@
 # Log: the journal (tag nm-tray-start) and ~/.cache/nukeos/nm-tray-start.log.
 set -u
 BIN=${NUKE_NMTRAY_BIN:-nm-tray}
-RETRIES=${NUKE_NMTRAY_RETRIES:-2}          # restarts after the first start
+RETRIES=${NUKE_NMTRAY_RETRIES:-3}          # restarts after the first start
 HOST_WAIT=${NUKE_NMTRAY_HOST_WAIT:-30}     # s: panel's StatusNotifierHost
 ITEM_WAIT=${NUKE_NMTRAY_ITEM_WAIT:-30}     # s: nm-tray's item on the bus
-BACKOFF=(${NUKE_NMTRAY_BACKOFF:-3 10})     # s before restart 1, 2, ...
+BACKOFF=(${NUKE_NMTRAY_BACKOFF:-5 15 40})  # s before restart 1, 2, ...
 W=org.kde.StatusNotifierWatcher
 LOG=${XDG_CACHE_HOME:-$HOME/.cache}/nukeos/nm-tray-start.log
 mkdir -p "${LOG%/*}" 2>/dev/null && : > "$LOG" 2>/dev/null || LOG=/dev/null

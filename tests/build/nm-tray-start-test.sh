@@ -1,6 +1,6 @@
 #!/bin/bash
 # nm-tray-start (configuration/rootfs/usr/lib/nukeos/nm-tray-start) starts the
-# network applet at login and restarts it, at most twice, only while its tray
+# network applet at login and restarts it, at most 3 times, only while its tray
 # item shows the grey fallback tile (empty IconName; NUKE-016 pass 10/11).
 # Static part: the build installs it and points nm-tray's autostart entry at
 # it. Behaviour part (when dbus-launch and Python GObject are present): a fake
@@ -97,7 +97,7 @@ scenario() {
     "$py" -I "$tmp/watcher.py" & wp=$!
     rc=0
     HOME=$h XDG_CACHE_HOME=$h/cache FAKE_COUNT=$h/count FAKE_NAMES=$names NUKE_NMTRAY_BIN=$tmp/bin/nm-tray \
-      NUKE_NMTRAY_BACKOFF="0.2 0.5" NUKE_NMTRAY_HOST_WAIT=5 NUKE_NMTRAY_ITEM_WAIT=5 timeout 60 bash "$W" || rc=$?
+      NUKE_NMTRAY_BACKOFF="0.2 0.3 0.5" NUKE_NMTRAY_HOST_WAIT=5 NUKE_NMTRAY_ITEM_WAIT=5 timeout 60 bash "$W" || rc=$?
     echo "$rc" > "$h/rc"
     pkill -f "^$py -I $tmp/bin/nm-tray" 2> /dev/null || true
     kill "$wp" 2> /dev/null || true
@@ -109,6 +109,6 @@ scenario() {
 }
 scenario "network-offline"   0 1 'IconName "network-offline"'
 scenario "- network-wired"   0 2 'OK: named icon after 1 restart'
-scenario "- -"               1 3 'GAVE UP'
+scenario "- -"               1 4 'GAVE UP: still the fallback tile after 3 restart'
 scenario "die"               0 1 'exited by itself; not restarted'
 echo "nm-tray-start-test: PASS"
