@@ -8,6 +8,17 @@
 /build/checkpoints/state.json
 /tests/results/*.log
 .DS_Store
+# Editors
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+# Leftovers of patch(1) runs and rejected (oversized) images
+*.orig
+*.rej
+*.iso
+*.iso.OVERSIZE
 # Never commit private keys or credentials
 *.key
 *.pem
@@ -16,6 +27,7 @@ signing_key*
 *.gpg
 secring*
 .env
+.env.*
 # Python bytecode
 __pycache__/
 *.pyc
