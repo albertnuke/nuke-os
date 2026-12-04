@@ -4,48 +4,116 @@
 source.** Every program in the image is compiled by this project's own
 toolchain from pinned, checksum-verified upstream sources, following
 [Linux From Scratch](https://www.linuxfromscratch.org/) 13.1 (systemd) and
-BLFS 13.1. It is not a rebrand of another distribution.
+Beyond Linux From Scratch 13.1. It is not a rebrand of another distribution.
 
-Dark, fast and quiet: a Wayland desktop (LXQt on labwc), no telemetry, a
-hardened base, and an installer.
+Dark, fast and quiet: a Wayland desktop (LXQt on the labwc compositor) in
+Nuke OS's own "Ion" look, no telemetry, a hardened base, and a graphical
+installer.
 
-![Nuke OS desktop](docs/screenshots/desktop.png)
+![Nuke OS desktop: the Ion Night wallpaper and the Reactor Islands dock](docs/screenshots/preview-desktop.jpg)
 
-| Login | Lock screen |
+<sub>Configuration preview on v0.2.1, not a final build: the v0.2.1 live
+system with this repository's desktop configuration applied.</sub>
+
+> [!WARNING]
+> **Alpha software.** The version in this repository, **0.2.2** (the "Ion"
+> desktop overhaul), **has not been built into an ISO yet**; the screenshots
+> on this page are configuration previews. The last built release is
+> **0.2.1** (2026-11-29). Every build is boot-, desktop- and install-tested
+> in virtual machines (QEMU, BIOS and UEFI), but real hardware is barely
+> tested: one laptop so far, whose report led to the 0.2.1 fixes. Start the
+> live system before installing, keep backups, and read
+> [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+
+## Contents
+
+- [The new look](#the-new-look)
+- [Features](#features)
+- [System requirements](#system-requirements)
+- [Download and flash a USB stick](#download-and-flash-a-usb-stick)
+- [Install](#install)
+- [Build it yourself](#build-it-yourself)
+- [Documentation](#documentation)
+- [Contributing and security](#contributing-and-security)
+- [License and credits](#license-and-credits)
+
+## The new look
+
+"Ion" is dark graphite glass on a luminous electric-blue field, with one
+accent colour, Ion Blue, for whatever is selected or focused. The
+wallpapers, logo and icons are original; the widget and panel themes are
+generated during the build from Kvantum's KvAdaptaDark and LXQt's dark
+theme. All of
+it lives in [`branding/`](branding/README.md).
+
+| | |
 |---|---|
-| ![Login screen](docs/screenshots/login.png) | ![Lock screen](docs/screenshots/lock.png) |
-| **Installer** | **Nuke Software** |
+| ![The launcher: a search field, category chips and a grid of apps](docs/screenshots/preview-launcher.jpg) | ![A terminal window and the dock with two running apps](docs/screenshots/preview-windows.jpg) |
+| **Launcher**: "Search anything", categories as chips, apps as a grid. | **Windows**: rounded corners, a small centred title; running apps sit on the dock's orbit rail. |
+| ![The login screen: a stacked clock above a glass card](docs/screenshots/preview-login.jpg) | |
+| **Login screen**: a large stacked clock over a glass card. | |
+
+<sub>Like the desktop above, these are configuration previews on v0.2.1,
+not a final build. In the launcher and windows previews the network icon in
+the tray is still nm-tray's grey fallback tile; the fix (`nm-tray-start`,
+see [CHANGELOG.md](CHANGELOG.md)) came later and shows in the desktop
+preview at the top. The login screen is a live
+preview of the login theme; the lock screen's matching clock needs a
+patched swaylock, so it is not shown.</sub>
+
+- **Reactor Islands dock**: floating shapes instead of a bar. A round
+  launcher "core" with the Nuke logo, an island of pinned apps, a thin orbit
+  rail on which running apps sit as glass chips (the focused one in Ion
+  Blue), and a status island with the tray, volume and the time over the
+  date.
+- **Icon theme "Nuke"**: original icons for apps, folders, devices, file
+  types, settings and the tray, on top of Papirus-Dark for everything else.
+- **Launcher and run dialog**: Nuke OS's own menu categories, favourites,
+  and a large centred search field for Super+Space.
+- **Login and lock screens** with the same stacked clock (hours over
+  minutes); the lock screen shows a thin ring only while you type.
+- **Windows and widgets**: 14 px rounded windows with thin line buttons,
+  rounded Qt widgets (Kvantum), pill-shaped selections, a rounded focus
+  ring, and the same palette in the boot menu, boot splash, installer,
+  notifications and terminal.
+- **Welcome window** at the first login of an installed system, and
+  keyboard shortcuts: Super for the menu, Super+T terminal, Super+E files,
+  Super+L lock, Super+arrows to snap windows (full list in
+  [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md)).
+
+<details>
+<summary>Screens from the v0.2.1 build (the previous look)</summary>
+
+These were captured on the built 0.2.1 ISO, before the Ion overhaul.
+
+| Installer | Nuke Software |
+|---|---|
 | ![Installer](docs/screenshots/installer.png) | ![Nuke Software](docs/screenshots/software.png) |
 | **Wi-Fi** | **Displays** |
 | ![Wi-Fi](docs/screenshots/wifi.png) | ![Displays](docs/screenshots/displays.png) |
 
-> **Status: alpha.** Nuke OS boots, installs and runs in virtual machines
-> (QEMU: BIOS and UEFI, standard and virtio graphics), where it is tested
-> automatically: live desktop, installation onto a blank disk, the installed
-> system, security checks. **It has not yet been confirmed on real
-> hardware**: start the live system first to check your computer, and keep
-> backups ([how to install](#install-it-on-your-pc)). Applications install and
-> update from Flathub, but the base system itself has no update channel yet.
-> See [KNOWN_ISSUES.md](KNOWN_ISSUES.md) before installing.
+</details>
 
-## What you get
+## Features
 
-- **Desktop:** LXQt 2.4 on the labwc Wayland compositor, XWayland for X11
-  apps, SDDM login, Qt 6.11. A dark theme throughout: Kvantum widget style,
-  Papirus icons, Inter and JetBrains Mono fonts, rounded window frames.
+- **Desktop:** LXQt 2.4 on labwc 0.20 (Wayland), XWayland for X11 apps,
+  SDDM login, Qt 6.11; Inter and JetBrains Mono fonts.
 - **Installer:** Calamares 3.4 ("Nuke Installer") in the Nuke OS theme:
-  erase a disk or partition by hand (tested), or install alongside another
-  system (offered, not yet tested); ext4; UEFI and BIOS; GRUB with other
-  systems (Windows) in its menu. No disk encryption yet.
-- **Applications:** Flatpak with Flathub: **Nuke Software**, the store
-  (search, install, update, remove), or the `nuke` command
-  (`nuke install firefox`). Apps install for your account without a
-  password.
+  erase a disk (tested) or partition by hand; install alongside another
+  system is offered but not yet tested; ext4; UEFI and BIOS; GRUB lists other
+  systems (Windows). No disk encryption yet.
+- **Applications:** Flatpak with Flathub, through **Nuke Software** (search,
+  install, update, remove) or the `nuke` command (`nuke install firefox`).
+  Apps install for your account without a password.
 - **Hardware:** Linux 6.18 LTS configured from a mainstream distribution
   kernel (about 6,350 driver modules), linux-firmware, Intel laptop audio
   firmware (SOF), early CPU microcode (Intel and AMD), Mesa 26.1 (AMD, Intel,
   NVIDIA nouveau, virtual GPUs; Vulkan), hardware video decoding (VA-API),
   NetworkManager with Wi-Fi, BlueZ, PipeWire sound.
+- **Desktop services:** **Wi-Fi** (click the network icon), **Displays**
+  for several monitors (arrange, resolution, scale, rotation; the layout
+  comes back when the monitors are plugged in again), USB drives from the
+  file manager, Trash, Bluetooth (`bluetoothctl`), sound, a lock screen.
 - **Security:** default-deny firewall, hardened kernel and sysctls, AppArmor
   and Landlock enabled, root account locked (sudo for the first user),
   minimal setuid programs, a lock screen on idle and suspend. See
@@ -53,36 +121,36 @@ hardened base, and an installer.
 - **Privacy:** no telemetry or tracking, no connectivity checks, the hostname
   is not sent over DHCP, randomised Wi-Fi MAC addresses, no location lookups
   in the installer. See [docs/PRIVACY.md](docs/PRIVACY.md).
-- **Desktop services:** **Wi-Fi** (click the network icon in the panel),
-  **Displays** for several monitors (arrange, resolution, scale, rotation;
-  the layout comes back when the monitors are plugged in again), USB drives
-  from the file manager (udisks2), Trash, Bluetooth
-  (`bluetoothctl`), sound, a lock screen.
-- **Stability:** compressed swap in RAM (zram) and systemd-oomd; every build
-  is boot-, desktop- and install-tested in QEMU.
+- **Stability:** compressed swap in RAM (zram) and systemd-oomd.
 
-## Install it on your PC
+Not there yet: Secure Boot, disk encryption, updates for the base system
+(apps update through Flathub). See [KNOWN_ISSUES.md](KNOWN_ISSUES.md) and
+[ROADMAP.md](ROADMAP.md).
 
-Nuke OS runs on ordinary 64-bit **Intel and AMD** laptops and desktops, with
-UEFI or legacy BIOS firmware. Every build passes its install tests in virtual
-machines, but it has **not yet been confirmed on real hardware**: run the live
-system first to check your hardware, and back up anything you want to keep
-before you install.
+## System requirements
 
-**You need:**
-- a 64-bit Intel or AMD PC with 2 GB of RAM (4 GB recommended) and 10 GB of
-  free disk space;
-- a USB stick of 2 GB or more, which will be erased;
-- Secure Boot turned off (step 3).
+| To run or install Nuke OS | |
+|---|---|
+| Computer | 64-bit **Intel or AMD** PC, UEFI or legacy BIOS. Apple Silicon Macs and other ARM computers cannot run it. |
+| Memory | 2 GB of RAM, 4 GB recommended (the installer requires 2 GB) |
+| Disk | 10 GB for the installed system (the installer requires it) |
+| USB stick | 2 GB or more; it is erased |
+| Firmware | **Secure Boot turned off** (Nuke OS is not signed for it yet) |
+| Virtual machine | QEMU, VirtualBox, VMware or GNOME Boxes: attach the ISO as a CD, give it 4 GB of RAM, enable EFI for a UEFI install |
 
-Apple Silicon Macs (M1 and later) and other ARM computers cannot run Nuke OS.
+The ISO may be at most 2 GiB (2,147,483,648 bytes, GitHub's limit per
+release file); the build fails if it is larger. The 0.2.1 ISO is 1,632,407,552
+bytes.
+
+## Download and flash a USB stick
 
 ### 1. Download and check the image
 
 From the [Releases page](https://github.com/albertnuke/nuke-os/releases),
 download `NukeOS-x86_64.iso` and `SHA256SUMS` into the same folder and check
 the download. The line for the ISO must say `OK`, or on Windows the two values
-must match.
+must match. (Builds from 0.2.2 on also write `NukeOS-x86_64.iso.sha256`,
+which checks the same way with `sha256sum -c NukeOS-x86_64.iso.sha256`.)
 
 | System | Command, run in that folder |
 |---|---|
@@ -92,7 +160,11 @@ must match.
 
 ### 2. Write it to a USB stick
 
-The image must be written onto the whole stick. Copying the `.iso` file onto
+The ISO is a hybrid image: GRUB's `grub-mkrescue` gives it El Torito boot
+records for BIOS and for UEFI (x86_64 and 32-bit) plus a partition table, so
+the same file boots from a CD or, written to the whole stick, from USB. The
+0.2.1 ISO passed its USB boot tests under both BIOS and UEFI in QEMU. The
+image must be written onto the whole stick; copying the `.iso` file onto
 the stick does not work. **Everything on the stick is erased.**
 
 - **Windows:** [Rufus](https://rufus.ie/). Select the stick and the ISO,
@@ -118,87 +190,56 @@ the stick does not work. **Everything on the stick is erased.**
   sudo dd if=NukeOS-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync
   ```
 
-### 3. Prepare the computer
+## Install
 
-- **Keeping Windows on the same computer?**
-  - Write down your BitLocker recovery key first: in your Microsoft
-    account, *Devices* > *BitLocker recovery keys*. Changing firmware
-    settings can make Windows ask for it.
-  - Turn off *Fast Startup*: Control Panel > Power Options > *Choose what the
-    power buttons do*.
-- **Turn off Secure Boot.** Nuke OS is not signed for Secure Boot yet, and
-  with it on the computer refuses to start Nuke OS.
-  1. Open the firmware setup by pressing the key in the table below right
-     after power-on.
-  2. Find *Secure Boot*, usually under *Security*, *Boot* or
-     *Authentication*, and set it to *Disabled*.
-  3. Save and exit (often F10).
+1. **Prepare the computer.** Turn off **Secure Boot** in the firmware setup.
+   Keeping Windows? Write down your BitLocker recovery key first and turn
+   off Windows' *Fast Startup*.
+2. **Start the live system.** Plug in the stick, switch the computer on and
+   press its boot-menu key right away, then pick the stick (on UEFI
+   computers, the entry starting with **UEFI:**).
 
-### 4. Start the live system
+   | Make | Boot menu | Firmware setup |
+   |---|---|---|
+   | Acer | F12 (enable "F12 Boot Menu" in setup first) | F2 |
+   | ASUS | Esc (laptops), F8 (desktops) | F2 or Del |
+   | Dell | F12 | F2 |
+   | HP | Esc, then F9 | Esc, then F10 |
+   | Lenovo | F12 or Fn+F12; the small Novo button on IdeaPads | F1 (ThinkPad), F2 (IdeaPad) |
+   | MSI | F11 | Del |
+   | Microsoft Surface | hold Volume Down while pressing Power | hold Volume Up while pressing Power |
+   | Framework | F12 | F2 |
+   | Other desktops | F12, F11 or F8 | Del or F2 |
 
-Plug in the stick, switch the computer on and immediately press its
-boot-menu key, then choose the USB stick. On UEFI computers, pick the entry
-starting with **UEFI:**.
+3. **Try it.** Choose **Try Nuke OS**. The desktop runs from the stick and
+   changes nothing on the computer's disks. Check Wi-Fi, sound, the
+   touchpad, the brightness keys and the screen. If the picture is garbled
+   or black, restart and choose **Safe Graphics Mode**.
+4. **Install.** Double-click **Install Nuke OS** on the desktop. *Erase
+   disk* is the tested choice and **deletes everything on that disk**;
+   *Install alongside* is offered but not yet tested. The account you create
+   is the administrator (`sudo`); the root account stays locked.
+5. Restart and remove the stick when the screen goes dark.
 
-| Make | Boot menu | Firmware setup |
-|---|---|---|
-| Acer | F12 (enable "F12 Boot Menu" in setup first) | F2 |
-| ASUS | Esc (laptops), F8 (desktops) | F2 or Del |
-| Dell | F12 | F2 |
-| HP | Esc, then F9 | Esc, then F10 |
-| Lenovo | F12 or Fn+F12; the small Novo button on IdeaPads | F1 (ThinkPad), F2 (IdeaPad) |
-| MSI | F11 | Del |
-| Microsoft Surface | hold Volume Down while pressing Power | hold Volume Up while pressing Power |
-| Framework | F12 | F2 |
-| Other desktops | F12, F11 or F8 | Del or F2 |
-
-From Windows you can also hold **Shift** while clicking *Restart*, then
-choose *Use a device* and pick the USB stick.
-
-In the Nuke OS menu, choose **Try Nuke OS**. The desktop runs from the stick
-and changes nothing on the computer's disks. Before installing, check that
-Wi-Fi (click the network icon in the panel), sound, the touchpad, the
-brightness keys and the screen work. With a second monitor, arrange it in
-**Displays** (in the menu under Preferences). If the picture is garbled or black, restart and choose
-**Safe Graphics Mode**.
-
-### 5. Install
-
-Plug a laptop into power, then double-click **Install Nuke OS** on the
-desktop.
-
-1. **Location** and **Keyboard:** time zone, language and keyboard layout.
-2. **Partitions:**
-   - *Erase disk* puts Nuke OS on the whole disk and **deletes everything on
-     it**. It is the tested choice.
-   - *Install alongside* shrinks an existing system such as Windows to make
-     room. This is offered but not yet tested, so back up first.
-   - *Manual partitioning* is for experienced users.
-3. **Users:** your name, user name, computer name and password. This account
-   is the administrator (`sudo`), and the root account stays locked.
-4. **Summary:** check what will happen to which disk, then click
-   **Install**. It takes a few minutes.
-5. Restart, and remove the USB stick when the screen goes dark.
-
-The computer now starts Nuke OS. If Windows was found, the boot menu lists it
-too. Install apps with **Nuke Software** or in a terminal
-(`nuke install firefox`).
-
-**Something not working on your computer?** Open a
+Step-by-step details and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md).
+Something not working on your computer? Open a
 [hardware report](https://github.com/albertnuke/nuke-os/issues/new?template=hardware.md)
-with its make and model. Reports from real hardware are the most useful
-contribution right now. Step-by-step details and troubleshooting are in
-[docs/INSTALL.md](docs/INSTALL.md).
-
-To try Nuke OS in a virtual machine instead (QEMU, VirtualBox, VMware, GNOME
-Boxes), attach the ISO as a CD and give the VM 4 GB of RAM; enable EFI for a
-UEFI install.
+with its make and model: reports from real hardware are the most useful
+contribution right now.
 
 ## Build it yourself
 
-The build runs in an isolated virtual machine (Lima) on an Apple Silicon Mac
-and never touches the host's disks. A complete build from a clean checkout is
-one command:
+The build runs inside an isolated Lima virtual machine on an **Apple
+Silicon Mac** and never touches the host's disks: the target system lives on
+the VM's own virtual disk. Native x86_64 Linux hosts are planned, not yet
+supported.
+
+| Build host | |
+|---|---|
+| Machine | Apple Silicon Mac (arm64) with [Homebrew](https://brew.sh/) |
+| Tools | `lima` and `qemu` (`brew install lima qemu`), Python 3 |
+| Build VM | Debian 13, 14 vCPUs, 16 GiB RAM, 160 GiB sparse disk ([`tools/lima/nukeos-builder.yaml`](tools/lima/nukeos-builder.yaml); lower `cpus`/`memory` for smaller Macs) |
+| Time | several hours for a clean build (the chroot runs x86_64 code under Rosetta) |
 
 ```bash
 brew install lima qemu
@@ -208,27 +249,84 @@ brew install lima qemu
 make all
 ```
 
-See [docs/BUILDING.md](docs/BUILDING.md) for requirements, the stages, and
-how each one is checkpointed and verified.
+`make all` runs every stage in order: `vm`, `check` (LFS host
+requirements), `download` (every source checked against its pinned SHA-256,
+plus the upstream MD5, SHA-256 or GPG signature where one exists), the
+`toolchain` and `base` LFS stages, the `desktop` BLFS batches, the `kernel`,
+`configure`, `iso` and `test`. Each step is checkpointed, so a stopped build
+resumes where it left off; `make status` shows progress. The result is in
+`build/output/`: `NukeOS-x86_64.iso`, `NukeOS-x86_64.iso.sha256`,
+`SHA256SUMS`, an SBOM (`SBOM.json`) and build and test reports.
+
+More tests: `make test-desktop` (graphical session in QEMU), `make
+test-install` (installs onto a blank virtual disk and boots it), `make
+security` (static checks of the security baseline). The quick static checks
+that CI runs need no build: `bash tests/build/<name>.sh`.
+
+See [docs/BUILDING.md](docs/BUILDING.md) for the stages, checkpoints and
+debugging, [ARCHITECTURE.md](ARCHITECTURE.md) for how the pieces fit, and
+[docs/RELEASE.md](docs/RELEASE.md) for publishing a release.
 
 ## Documentation
 
 | | |
 |---|---|
 | [docs/INSTALL.md](docs/INSTALL.md) | installing on a PC or in a VM |
-| [docs/LIVE.md](docs/LIVE.md) | the live system |
+| [docs/LIVE.md](docs/LIVE.md) | the live system and its boot options |
+| [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md) | first steps and keyboard shortcuts |
 | [KNOWN_ISSUES.md](KNOWN_ISSUES.md) | every known limitation |
 | [BUILD_STATUS.md](BUILD_STATUS.md) | what is built and tested, with evidence |
 | [ROADMAP.md](ROADMAP.md) | milestones and what comes next |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | how the build and the system fit together |
+| [docs/BUILDING.md](docs/BUILDING.md) | building from source |
+| [branding/README.md](branding/README.md) | the Ion look: palette, artwork, themes |
 | [SECURITY.md](SECURITY.md) | security baseline and reporting vulnerabilities |
 | [docs/PRIVACY.md](docs/PRIVACY.md) | what the system does and does not send |
 | [CHANGELOG.md](CHANGELOG.md) | changes per release |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | reporting bugs and contributing |
 
-## License
+## Contributing and security
 
-The Nuke OS build system, configuration, artwork and documentation are MIT
-licensed ([LICENSE](LICENSE)). Each program in the image keeps its upstream
-license; see [LICENSES/README.md](LICENSES/README.md) and the SBOM published
-with each release.
+Bug reports, hardware reports and feature requests are welcome as GitHub
+issues; [CONTRIBUTING.md](CONTRIBUTING.md) says what to include and how
+changes are made. Please report security vulnerabilities privately, as
+described in [SECURITY.md](SECURITY.md#reporting-a-vulnerability), not in a
+public issue.
+
+## License and credits
+
+The Nuke OS build system, configuration, artwork (wallpapers, logo, icon
+theme), tests and documentation are released under the **MIT License**
+([LICENSE](LICENSE)). The Kvantum theme KvNuke is a recoloured KvAdaptaDark
+and stays GPL-3.0-or-later like its source
+([branding/README.md](branding/README.md)). Each program in the image keeps its own upstream
+license: see [LICENSES/README.md](LICENSES/README.md),
+[`packages/sources/licenses.tsv`](packages/sources/licenses.tsv) and the
+SBOM published with each release.
+
+Nuke OS is built on the work of many projects, among them:
+
+| Project | Used for | License (as declared upstream, recorded in `licenses.tsv`) |
+|---|---|---|
+| [Linux From Scratch / BLFS](https://www.linuxfromscratch.org/) 13.1 | the build instructions | instructions MIT; the books' text (CC BY-NC-SA 2.0) is not redistributed here |
+| Linux 6.18 LTS | kernel | GPL-2.0-only WITH Linux-syscall-note |
+| systemd | init and services | LGPL-2.1-or-later AND GPL-2.0-or-later |
+| GRUB 2.14 | boot loader, hybrid ISO | GPL-3.0-or-later |
+| Plymouth | boot splash | GPL-2.0-or-later |
+| labwc, wlroots | Wayland compositor | GPL-2.0-only; MIT |
+| Qt 6.11 | toolkit | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only |
+| LXQt 2.4 (liblxqt, lxqt-panel, lxqt-session, ...) | desktop | LGPL-2.1-or-later |
+| pcmanfm-qt, QTerminal | files, terminal | GPL-2.0-or-later |
+| Kvantum | Qt widget style engine | GPL-3.0-or-later |
+| Papirus icon theme | icons the Nuke theme does not draw | GPL-3.0-only |
+| Adwaita | cursors | LGPL-3.0-only OR CC-BY-SA-3.0 |
+| Inter, JetBrains Mono | fonts | OFL-1.1 |
+| SDDM | login manager | GPL-2.0-or-later |
+| swaylock, swayidle | lock screen, idle handling | MIT |
+| NetworkManager, nm-tray | networking, tray icon | GPL-2.0-or-later AND LGPL-2.1-or-later; GPL-2.0-or-later |
+| PipeWire | sound | MIT |
+| Mesa | graphics drivers | MIT |
+| Calamares | installer | GPL-3.0-or-later |
+| Flatpak | applications from Flathub | LGPL-2.1-or-later |
+
+The licenses above are upstream declarations, not a legal audit.
