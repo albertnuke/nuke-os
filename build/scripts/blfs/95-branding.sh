@@ -260,6 +260,7 @@ b_nuke-branding() {
   cat "$B/lxqt/nuke-panel.qss" >> $L/lxqt-panel.qss
   cat "$B/lxqt/nuke-notificationd.qss" >> $L/lxqt-notificationd.qss
   cat "$B/lxqt/nuke-runner.qss" >> $L/lxqt-runner.qss
+  cat "$B/lxqt/nuke-config.qss" >> $L/lxqt-config.qss
   install -vm644 "$B/lxqt/nuke-search.svg" $L/nuke-search.svg
   install -vm644 "$A/nukeos-mark-small.svg" $L/mainmenu.svg
   printf 'wallpapers/size=1\nwallpapers/1/file=../../../backgrounds/nukeos/nukeos-wallpaper-midnight.png\n' > $L/wallpaper.cfg

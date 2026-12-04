@@ -1,0 +1,26 @@
+/* Nuke OS "Ion": the Configuration Center (lxqt-config), appended to the
+ * LXQt theme's lxqt-config.qss. Its window is one QCategorizedView in icon
+ * mode (lxqt-config 2.4.0 src/mainwindow.cpp:245-345); the grid follows the
+ * icon size (setSizing), so 48 px shows the Nuke settings tiles at the size
+ * they are drawn for. Each module sits on a soft 12 px tile that lights up
+ * Slate on hover and Ion Blue when chosen. The category headers are drawn by
+ * QCategoryDrawerV3 from the palette (bold Frost, a faint rule), not by the
+ * stylesheet. Original work, MIT. */
+QCategorizedView {
+    qproperty-iconSize: 48px 48px;
+    background: #1C1F26;
+    border: none;
+    padding: 6px 10px;
+}
+QCategorizedView::item {
+    border-radius: 12px;
+    padding: 8px 4px 6px 4px;
+    color: #E8ECF4;
+}
+QCategorizedView::item:hover { background: #252A33; }
+QCategorizedView::item:selected {
+    background: rgba(31, 107, 255, 56);
+    border: 1px solid #1F6BFF;
+    color: #FFFFFF;
+}
+QCategorizedView::item:selected:hover { background: rgba(31, 107, 255, 80); }

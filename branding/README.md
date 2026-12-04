@@ -82,7 +82,7 @@ artwork's wordmark (bold "NUKE", regular Reactor Cyan "OS") and the GRUB menu.
 | `icons/Nuke/` (from `icons/make-icons.py`) | icon theme `Nuke` (`/usr/share/icons/Nuke`), the default in LXQt, GTK, GSettings, pcmanfm-qt and labwc; inherits Papirus-Dark |
 | `fonts/` | default fonts (fontconfig) |
 | `qterminal/` | terminal colour scheme `Nuke` and defaults |
-| `lxqt/` | LXQt theme `nuke` (derived from LXQt's "dark", with `nuke-*.qss` appended), palette `Nuke`, panel layout |
+| `lxqt/` | LXQt theme `nuke` (derived from LXQt's "dark", with `nuke-*.qss` appended: panel/dock and launcher, notifications, runner, Configuration Center), palette `Nuke`, panel layout |
 | `labwc/Nuke/` | window decorations (labwc/openbox theme `Nuke`) |
 | `labwc/rc.xml`, `menu.xml`, `autostart` | the LXQt session's labwc defaults (`/usr/share/lxqt/wayland/labwc/`, copied to `~/.config/labwc/` at first login): theme, fonts, keyboard shortcuts (listed at the top of `rc.xml`), root menu |
 | `gtk/` | GTK 3/4 defaults (`/etc/xdg/gtk-{3,4}.0/settings.ini`) and GSettings defaults (`90_nukeos.gschema.override`): dark, same icons, cursor and fonts |
