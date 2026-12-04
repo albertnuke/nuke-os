@@ -36,7 +36,8 @@ fi
 [[ -x /usr/lib/nukeos/nuke-power-defaults ]] && /usr/lib/nukeos/nuke-power-defaults || true   # no "No battery!" on desktops
 
 # The installer is not needed on the installed system.
-rm -f /usr/share/applications/nuke-installer.desktop /etc/xdg/autostart/nuke-installer-autostart.desktop
+rm -f /usr/share/applications/nuke-installer.desktop /etc/xdg/autostart/nuke-installer-autostart.desktop \
+  /usr/lib/nukeos/nuke-installer-autostart
 
 # Live-session setup must never run on the installed system, even if it is
 # booted with 'nuke.live': it would create a passwordless sudo account

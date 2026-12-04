@@ -2,6 +2,6 @@
 Type=Application
 Name=Nuke OS installer (when chosen at boot)
 Comment=Marks the desktop installer icon as trusted; starts the installer when the live system was booted with "Install Nuke OS"
-Exec=sh -c 'gio set "$HOME/Desktop/nuke-installer.desktop" metadata::trust true 2>/dev/null; [ -e /run/nukeos/install-requested ] && exec nuke-installer'
+Exec=/usr/lib/nukeos/nuke-installer-autostart
 NoDisplay=true
 OnlyShowIn=LXQt;

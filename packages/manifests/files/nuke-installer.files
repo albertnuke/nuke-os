@@ -30,4 +30,5 @@
 /usr/bin/nuke-installer
 /usr/lib/nukeos/nuke-install-finish
 /usr/lib/nukeos/nuke-install-verify
+/usr/lib/nukeos/nuke-installer-autostart
 /usr/share/applications/nuke-installer.desktop

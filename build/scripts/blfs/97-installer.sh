@@ -149,7 +149,9 @@ b_nuke-installer() {
   install -v -m755 "$I/nuke-install-finish" /usr/lib/nukeos/nuke-install-finish
   install -v -m755 "$I/nuke-install-verify" /usr/lib/nukeos/nuke-install-verify
   install -v -m644 "$I/nuke-installer.desktop" /usr/share/applications/
+  install -v -m755 "$I/nuke-installer-autostart" /usr/lib/nukeos/nuke-installer-autostart
   install -v -m644 "$I/nuke-installer-autostart.desktop" /etc/xdg/autostart/
+  grep -qx 'Exec=/usr/lib/nukeos/nuke-installer-autostart' /etc/xdg/autostart/nuke-installer-autostart.desktop
   ls -la /etc/calamares/branding/nuke/
   QT_QPA_PLATFORM=offscreen calamares --version
 }

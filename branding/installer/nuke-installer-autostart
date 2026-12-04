@@ -1,0 +1,13 @@
+#!/bin/sh
+# nuke-installer-autostart — run at login of the live session through
+# /etc/xdg/autostart/nuke-installer-autostart.desktop.
+#   * marks the installer icon on the live user's desktop as trusted, so
+#     pcmanfm-qt starts it without asking;
+#   * starts the installer when the live system was booted with "Install
+#     Nuke OS" (live-setup.sh creates /run/nukeos/install-requested for the
+#     nuke.install boot option).
+# (A script rather than an "sh -c '...'" Exec= line: the Desktop Entry
+# specification reserves single quotes, ";", "&" and ">" in Exec.)
+gio set "$HOME/Desktop/nuke-installer.desktop" metadata::trust true 2>/dev/null
+[ -e /run/nukeos/install-requested ] && exec nuke-installer
+exit 0
