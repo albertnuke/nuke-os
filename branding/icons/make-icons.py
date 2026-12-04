@@ -243,7 +243,12 @@ def g_bell():
 
 
 def g_globe_a():
-    return (g_network())
+    """Language: a speech bubble with an "A" cut out of it."""
+    return ('<path d="M 20 15 L 44 15 C 47.5 15 49.5 17 49.5 20.5 L 49.5 37 C 49.5 40.5 47.5 42.5 44 42.5 '
+            'L 30 42.5 L 21.5 49.5 L 22.5 42.5 L 20 42.5 C 16.5 42.5 14.5 40.5 14.5 37 L 14.5 20.5 '
+            'C 14.5 17 16.5 15 20 15 Z" stroke="none"/>' +
+            '<g fill="#2F6BEA" stroke="none"><path d="M 29.5 20 L 34.5 20 L 41 37.5 L 36.8 37.5 L 35.4 33.5 '
+            'L 28.6 33.5 L 27.2 37.5 L 23 37.5 Z M 29.7 30.2 L 34.3 30.2 L 32 23.6 Z" fill-rule="evenodd"/></g>')
 
 
 def g_keyboard():
@@ -813,7 +818,7 @@ def gen_settings():
 
 GENERATORS = {"apps": gen_apps, "settings": gen_settings, "places": gen_places, "mimes": gen_mimes,
               "status": gen_status}
-GROUPS = ("apps", "places", "mimes", "status")
+GROUPS = ("apps", "settings", "places", "mimes", "status")
 
 INDEX = """[Icon Theme]
 Name=Nuke
