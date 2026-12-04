@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Nuke OS "Ion": the dock's "running" mark under an application's icon
-     (a small Mist dot). Original work, MIT. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="20" height="7" viewBox="0 0 20 7">
-  <circle cx="10" cy="3.5" r="2.25" fill="#C9CFDA" fill-opacity="0.85"/>
+<!-- Nuke OS "Ion": the dock's "running" mark under an application's icon,
+     an electron: a Halo dot in a faint Halo ring (nuke-panel.qss). 7 px
+     tall = the running chip's bottom padding. Original work, MIT. -->
+<svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny" width="16" height="7" viewBox="0 0 16 7">
+  <circle cx="8" cy="3.5" r="3.4" fill="#9FE6FF" fill-opacity="0.22"/>
+  <circle cx="8" cy="3.5" r="1.9" fill="#9FE6FF"/>
 </svg>

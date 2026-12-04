@@ -76,7 +76,6 @@ LXQtPanel #BackgroundWidget {
  * size between states (no padding/margin/border-width change), so the dock
  * does not move under the pointer. */
 #QuickLaunch QToolButton,
-#TaskBar QToolButton,
 #StatusNotifier QToolButton,
 #Volume {
     border: 1px solid transparent;
@@ -86,14 +85,12 @@ LXQtPanel #BackgroundWidget {
     background-color: transparent;
 }
 #QuickLaunch QToolButton:hover,
-#TaskBar QToolButton:hover,
 #StatusNotifier QToolButton:hover,
 #Volume:hover {
     background-color: rgba(255, 255, 255, 26);
     border-color: rgba(255, 255, 255, 30);
 }
 #QuickLaunch QToolButton:pressed,
-#TaskBar QToolButton:pressed,
 #StatusNotifier QToolButton:pressed,
 #Volume:pressed {
     background-color: rgba(31, 107, 255, 90);
@@ -140,32 +137,87 @@ LXQtPanel #BackgroundWidget {
                       stop:0 #1F6BFF, stop:0.6 #1A56D6, stop:1 #04105E);
 }
 
-/* Running applications: icon only, a small dot under each one (as a dock
- * shows them), the active window on a soft blue tile with a short Ion Blue
- * pill instead of the dot. The marks are SVGs of this theme, drawn as the
- * button's background image (LXQt resolves url() against the theme). */
+/* Running applications: each one is its own glass chip on the orbit rail
+ * (a satellite), icon only, with an "electron" under the icon. The focused
+ * window's chip is Ion Blue glass with an Ion Hover edge and an "orbit arc"
+ * mark. Task buttons are checkable, checked = the active window
+ * (plugin-taskbar/lxqttaskbutton.cpp:93, lxqttaskgroup.cpp:312); "urgent" is
+ * a dynamic property (lxqttaskbutton.cpp:735). The marks are SVGs of this
+ * theme drawn as the button's background image (LXQt resolves url() against
+ * the theme) in the 7 px bottom padding: 46 px chip = 1 + 1 + 36 (icon) +
+ * 7 + 1. Width: panel.conf buttonWidth=48 (2 px margins, 2 px padding).
+ * The box is the same in every state, so the dock never moves. */
 #TaskBar QToolButton {
     color: #C9CFDA;
+    border: 1px solid rgba(255, 255, 255, 34);
+    border-bottom-color: rgba(0, 0, 0, 110);
+    border-radius: 14px;
+    margin: 7px 2px;
+    padding: 1px 2px 7px 2px;
+    background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                      stop:0 rgba(40, 45, 56, 224), stop:1 rgba(18, 21, 27, 224));
     background-image: url(nuke-dock-running.svg);
     background-position: bottom center;
     background-repeat: no-repeat;
-    background-origin: border;
+    background-origin: padding;
 }
-#TaskBar QToolButton:on {
+#TaskBar QToolButton:hover {
+    border-color: rgba(255, 255, 255, 64);
+    border-bottom-color: rgba(0, 0, 0, 110);
+    background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                      stop:0 rgba(62, 69, 84, 235), stop:1 rgba(30, 34, 43, 235));
+}
+#TaskBar QToolButton:checked {
     color: #FFFFFF;
-    background-color: rgba(31, 107, 255, 45);
+    border-color: rgba(61, 130, 255, 200);
+    background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                      stop:0 rgba(61, 130, 255, 110), stop:1 rgba(31, 107, 255, 70));
     background-image: url(nuke-dock-active.svg);
     /* Qt does not carry these over from the rule above once the image is
-     * set again: without them the pill tiles over the whole button. */
+     * set again: without them the mark tiles over the whole button. */
     background-position: bottom center;
     background-repeat: no-repeat;
-    background-origin: border;
+    background-origin: padding;
 }
-#TaskBar QToolButton:on:hover { background-color: rgba(31, 107, 255, 70); }
+#TaskBar QToolButton:checked:hover {
+    border-color: #3D82FF;
+    background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                      stop:0 rgba(61, 130, 255, 150), stop:1 rgba(31, 107, 255, 100));
+}
+#TaskBar QToolButton:pressed {
+    background-color: rgba(31, 107, 255, 90);
+    border-color: rgba(61, 130, 255, 160);
+}
 #TaskBar QToolButton[urgent="true"] {
-    background-color: rgba(245, 165, 36, 80);
+    border-color: rgba(245, 165, 36, 220);
+    background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                      stop:0 rgba(245, 165, 36, 110), stop:1 rgba(245, 165, 36, 60));
 }
 
+/* The window list of a group (showGroupOnHover) is a pop-up child of the
+ * group's button (lxqttaskgroup.cpp:55), so it inherits the rules above:
+ * reset them to plain rounded rows with the title beside the icon. */
+#TaskBar LXQtGroupPopup {
+    background: #1C1F26;
+    border: 1px solid #343A46;
+}
+#TaskBar LXQtGroupPopup QToolButton,
+#TaskBar LXQtGroupPopup QToolButton:hover,
+#TaskBar LXQtGroupPopup QToolButton:checked,
+#TaskBar LXQtGroupPopup QToolButton:checked:hover,
+#TaskBar LXQtGroupPopup QToolButton:pressed {
+    background-image: none;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    margin: 1px;
+    padding: 4px 8px;
+    color: #E8ECF4;
+}
+#TaskBar LXQtGroupPopup QToolButton { background-color: transparent; }
+#TaskBar LXQtGroupPopup QToolButton:hover { background-color: #252A33; }
+#TaskBar LXQtGroupPopup QToolButton:checked,
+#TaskBar LXQtGroupPopup QToolButton:checked:hover { background-color: rgba(31, 107, 255, 72); color: #FFFFFF; }
+#TaskBar LXQtGroupPopup QToolButton:pressed { background-color: rgba(31, 107, 255, 90); }
 
 /* ---------------------------------------------------------------------------
  * Launcher (the fancy menu's popup window, objectName "TopLevelFancyMenu"):
