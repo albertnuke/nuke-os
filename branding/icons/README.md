@@ -9,3 +9,11 @@ symbolic links). Original work, MIT (LICENSES/README.md). It inherits
 Papirus-Dark, so it only draws the icons people see most; the style rules
 are at the top of the script. Installed as `/usr/share/icons/Nuke` by
 `build/scripts/blfs/95-branding.sh`, which also makes it the default.
+
+`tray-icon-names.txt` lists every icon name the tray programs ask for
+(volume, notifications, battery, nm-tray) with its source;
+`tests/build/tray-icons-test.sh` (also in CI) fails if one of them is not
+drawn here as a status glyph, so the dock never falls back to a
+Papirus-Dark tile for them. nm-tray's own names are not in the pinned
+reference sources: that part of the list is the freedesktop names plus the
+NetworkManager-applet family, to be confirmed on a running system.

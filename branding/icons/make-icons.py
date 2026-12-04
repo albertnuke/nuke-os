@@ -20,6 +20,12 @@ Style rules (palette "Ion", branding/README.md):
     at the foot, the type's glyph in its colour above it.
   * Tray/status: flat Frost (#E8ECF4) shapes on a 16-unit grid, filled
     shapes and whole/half-pixel coordinates so they stay crisp at 16-24 px.
+    Drawn at 75 % of the box, centred (2 units of air on each side): the
+    dock gives every plugin button one icon size (36 px, lxqt-panel 2.4.1
+    panel/lxqtpanel.cpp:1149-1150), so a full-box glyph looked as heavy as
+    an app tile; at 75 % it is 27 px there and 12 px in 16 px menus.
+    Every name a tray program asks for is listed in tray-icon-names.txt
+    and checked by tests/build/tray-icons-test.sh.
   * Reactor Cyan (#22D3EE) is not used: it belongs to the logo artwork only.
 Qt draws these with its SVG Tiny 1.2 renderer: no filters, masks or CSS;
 gradients, opacity, paths, rects, circles only. Each file defines its own
@@ -750,8 +756,9 @@ FROST = "#E8ECF4"
 
 
 def sym(body):
-    """A flat Frost status icon on the 16-unit grid."""
-    return doc(16, '<g fill="%s" stroke="%s">%s</g>' % (FROST, FROST, body))
+    """A flat Frost status icon on the 16-unit grid, drawn at 75 % (12 units)
+    and centred, so it reads light next to the dock's app tiles."""
+    return doc(16, '<g transform="translate(2 2) scale(0.75)" fill="%s" stroke="%s">%s</g>' % (FROST, FROST, body))
 
 
 DIM = ' opacity="0.32"'
@@ -800,6 +807,24 @@ def s_wired(off=False):
     return g
 
 
+def s_bang(x):
+    """A small exclamation mark at x (connected, but no route / limited)."""
+    return rrect(x - 0.9, 8.6, 1.8, 3.6, 0.9, None, ' stroke="none"') + '<circle cx="%s" cy="14" r="1" stroke="none"/>' % n(x)
+
+
+def s_wired_partial(lit_top, bang=False):
+    """The wired glyph with only the upper box lit (connecting) or with the
+    right box replaced by "!" (no route to the internet)."""
+    top = rrect(5.5, 1.5, 5, 4, 1, None, ' stroke="none"')
+    left = rrect(1, 10.5, 5, 4, 1, None, ' stroke="none"')
+    right = rrect(10, 10.5, 5, 4, 1, None, ' stroke="none"')
+    links = '<path d="M 8 5.5 L 8 8 M 3.5 10.5 L 3.5 8 L 12.5 8 L 12.5 10.5" fill="none" stroke-width="1.3"/>'
+    if bang:
+        links = '<path d="M 8 5.5 L 8 8 M 3.5 10.5 L 3.5 8 L 8 8" fill="none" stroke-width="1.3"/>'
+        return top + left + links + s_bang(12.5)
+    return top + '<g%s>%s%s%s</g>' % (DIM, left, right, links) if lit_top else ""
+
+
 def s_battery(level, charging=False):
     frac = {"full": 1.0, "good": 0.7, "low": 0.35, "caution": 0.18, "empty": 0.0}[level]
     # body drawn upright (a phone-style battery), the cap on top
@@ -817,6 +842,9 @@ STATUS = {}
 
 
 def _st(name, body, aliases=()):
+    taken = set(STATUS) | {a for _, al in STATUS.values() for a in al}
+    clash = taken & ({name} | set(aliases))
+    assert not clash, "status icon name defined twice: %s" % sorted(clash)
     STATUS[name] = (body, list(aliases))
 
 
@@ -829,18 +857,41 @@ _st("notifications-disabled", lambda: s_bell(True), ["notifications-disabled-sym
 for k, nm in enumerate(("none", "weak", "ok", "good", "excellent")):
     _st("network-wireless-signal-" + nm, lambda k=k: s_wifi(min(k, 3) if k else 0),
         ["network-wireless-signal-%s-symbolic" % nm,
-         "network-wireless-connected-%s" % ("00", "25", "50", "75", "100")[k]] +
+         "network-wireless-signal-%s-secure" % nm, "network-wireless-signal-%s-secure-symbolic" % nm,
+         "network-wireless-connected-%s" % ("00", "25", "50", "75", "100")[k],
+         "network-wireless-connected-%s-symbolic" % ("00", "25", "50", "75", "100")[k],
+         # NetworkManager-applet spellings (nm-tray, and the Papirus panel set)
+         "nm-signal-%s" % ("00", "25", "50", "75", "100")[k],
+         "nm-signal-%s-secure" % ("00", "25", "50", "75", "100")[k]] +
         (["network-wireless-acquiring", "network-wireless-acquiring-symbolic"] if k == 1 else []) +
-        (["network-wireless-hotspot", "network-wireless-hotspot-symbolic"] if k == 4 else []))
+        (["network-wireless-hotspot", "network-wireless-hotspot-symbolic",
+          "network-wireless-encrypted", "network-wireless-encrypted-symbolic"] if k == 4 else []))
 _st("network-wireless-offline", lambda: s_wifi(None), ["network-wireless-disconnected", "network-wireless-offline-symbolic",
-                                                       "network-wireless-disabled"])
+                                                       "network-wireless-disabled", "network-wireless-disconnected-symbolic",
+                                                       "network-wireless-disabled-symbolic",
+                                                       "network-wireless-hardware-disabled",
+                                                       "network-wireless-hardware-disabled-symbolic"])
+_st("network-wireless-no-route", lambda: s_wifi(0) + s_bang(14), ["network-wireless-no-route-symbolic"])
 _st("network-vpn", lambda: (rrect(3, 7, 10, 7.5, 1.6, None, ' stroke="none"') +
                              '<path d="M 5.2 7.5 L 5.2 5.5 A 2.8 2.8 0 0 1 10.8 5.5 L 10.8 7.5" fill="none" stroke-width="1.5"/>'),
-    ["network-vpn-symbolic", "nm-vpn-active-lock", "network-vpn-acquiring"])
+    ["network-vpn-symbolic", "nm-vpn-active-lock", "nm-vpn-standalone-lock", "network-vpn-acquiring",
+     "network-vpn-acquiring-symbolic"])
 _st("network-wired", lambda: s_wired(), ["network-wired-symbolic", "network-wired-activated", "network-transmit-receive",
-                                          "network-idle", "network-wired-acquiring", "network-wired-acquiring-symbolic"])
+                                          "network-idle", "network-transmit-receive-symbolic", "network-idle-symbolic",
+                                          "network-transmit", "network-receive", "network-transmit-symbolic",
+                                          "network-receive-symbolic",
+                                          # NetworkManager-applet spellings (nm-tray, the Papirus panel set):
+                                          # the grey tile in the pass-8 dock was one of these from Papirus
+                                          "nm-device-wired", "nm-device-wired-secure", "nm-device-wired-autoip"])
+_st("network-wired-acquiring", lambda: s_wired_partial(True),
+    ["network-wired-acquiring-symbolic"] +
+    ["nm-stage%02d-connecting%02d" % (st, fr) for st in (1, 2, 3) for fr in range(1, 12)] +
+    ["nm-vpn-connecting%02d" % fr for fr in range(1, 15)])
+_st("network-wired-no-route", lambda: s_wired_partial(False, bang=True), ["network-wired-no-route-symbolic"])
 _st("network-offline", lambda: s_wired(True), ["network-wired-disconnected", "network-wired-offline",
-                                               "network-offline-symbolic", "network-error"])
+                                               "network-offline-symbolic", "network-error", "network-error-symbolic",
+                                               "network-wired-disconnected-symbolic", "network-wired-offline-symbolic",
+                                               "nm-no-connection"])
 for lv in ("full", "good", "low", "caution", "empty"):
     _st("battery-" + lv, lambda lv=lv: s_battery(lv), ["battery-%s-symbolic" % lv])
     _st("battery-%s-charging" % lv, lambda lv=lv: s_battery(lv, True),
