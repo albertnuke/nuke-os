@@ -349,7 +349,7 @@ def main():
                 out = probe('theme', 'grep -h -E "^(theme|icon_theme|style)=" /etc/xdg/lxqt/lxqt.conf; grep -h "^theme" /etc/xdg/Kvantum/kvantum.kvconfig; '
                             'fc-match sans-serif; fc-match monospace; '
                             'grep -h "^cursor_theme" /etc/xdg/lxqt/session.conf; grep -o "<name>[^<]*</name>" /home/nuke/.config/labwc/rc.xml | head -1')
-                ok('nuke_theme', 'theme=nuke' in out and 'icon_theme=Papirus-Dark' in out and 'style=kvantum' in out
+                ok('nuke_theme', 'theme=nuke' in out and 'icon_theme=Nuke' in out and 'style=kvantum' in out
                    and 'theme=KvNuke' in out and 'Adwaita' in out and '<name>Nuke</name>' in out)
                 ok('nuke_fonts', re.search(r'^Inter', out, re.M) and re.search(r'^JetBrainsMono', out, re.M))
             # Stability: compressed swap in RAM, the userspace OOM killer.
@@ -525,6 +525,17 @@ def main():
                 item = re.search(r'nmtray-item=(\S+?)(/\S+)', out)
                 ok('network_icon_in_panel', item)
                 ok('wifi_no_password_prompt', 'applet-polkit=0' in out)
+                if item:
+                    # The icon is a Nuke glyph, named: nm-tray publishes an
+                    # IconName only when its icon theme resolves one of its names
+                    # (src/icons.cpp:114-120); otherwise it sends the pixels of
+                    # its bundled default.svg, the grey tile of NUKE-016 pass 8-10.
+                    out = probe('network_icon_name', 'for i in $(seq 15); do n=$(' + SESSION_ENV + ' dbus-send --session --print-reply '
+                                f'--dest={item.group(1)} {item.group(2)} org.freedesktop.DBus.Properties.Get '
+                                'string:org.kde.StatusNotifierItem string:IconName | sed -n \'s/.*string "\\(.*\\)".*/\\1/p\'); '
+                                '[ -n "$n" ] && break; sleep 2; done; echo "icon-name=$n"; '
+                                '[ -n "$n" ] && [ -e "/usr/share/icons/Nuke/symbolic/status/$n.svg" ] && echo NUKE-GLYPH', 60)
+                    ok('network_icon_is_nuke_glyph', 'NUKE-GLYPH' in out)
                 if 'NetworkManager' in have and item:
                     out = probe('wifi_ap', 'sudo modprobe mac80211_hwsim radios=2 && for i in $(seq 30); do '
                                 '[ $(nmcli -t -f TYPE device | grep -cx wifi) -ge 2 ] && break; sleep 1; done; '
