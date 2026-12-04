@@ -7,6 +7,7 @@
 /etc/xdg/lxqt/lxqt.conf
 /etc/xdg/lxqt/panel.conf
 /etc/xdg/lxqt/session.conf
+/etc/xdg/menus/nuke-launcher.menu
 /etc/xdg/pcmanfm-qt/lxqt/settings.conf
 /etc/xdg/qterminal.org/qterminal.ini
 /usr/bin/neofetch
@@ -20,6 +21,15 @@
 /usr/share/backgrounds/nukeos/nukeos-wallpaper-midnight.svg
 /usr/share/backgrounds/nukeos/nukeos-wallpaper.png
 /usr/share/backgrounds/nukeos/nukeos-wallpaper.svg
+/usr/share/desktop-directories/nuke-development.directory
+/usr/share/desktop-directories/nuke-games.directory
+/usr/share/desktop-directories/nuke-internet.directory
+/usr/share/desktop-directories/nuke-multimedia.directory
+/usr/share/desktop-directories/nuke-other.directory
+/usr/share/desktop-directories/nuke-power.directory
+/usr/share/desktop-directories/nuke-productivity.directory
+/usr/share/desktop-directories/nuke-settings.directory
+/usr/share/desktop-directories/nuke-system.directory
 /usr/share/fontconfig/conf.avail/56-nukeos-fonts.conf
 /usr/share/glib-2.0/schemas/90_nukeos.gschema.override
 /usr/share/icons/hicolor/128x128/apps/nukeos.png

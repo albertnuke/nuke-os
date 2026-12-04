@@ -85,24 +85,29 @@ SpacerWidget[type="lined"][orientation="horizontal"] {
 
 /* ---------------------------------------------------------------------------
  * Launcher (the fancy menu's popup window, objectName "TopLevelFancyMenu"):
- * a large "Search anything" field, the categories as pill-shaped chips, the
+ * a large "Search anything" field, the categories as a column of pill-shaped
+ * chips on the left (like the Settings sidebar of the reference), the
  * applications as an icon grid with labels under the icons, the about /
  * settings / power buttons at the bottom.
  *
- * Chips: lxqt-panel 2.4.1 puts the category list (a QListView, "CategoryView")
- * beside the grid, never above it (plugin-fancymenu/lxqtfancymenuwindow.cpp:
- * an QHBoxLayout, left or right). Its flow is switched here from a column to
- * rows that wrap, so the categories read as a block of chips in the left
- * column. The list's three separators stay (the plugin paints them itself,
- * as a faint line above the row they fall in).
+ * lxqt-panel 2.4.1 puts the category list (a QListView, "CategoryView")
+ * beside the grid, never above it (plugin-fancymenu/lxqtfancymenuwindow.cpp
+ * :227-229, a QHBoxLayout). Its separators are painted by the plugin as a
+ * line from the item to the list's right edge (:90-113): in a wrapping block
+ * of chips they cut through the rows. So the chips are one column (each
+ * line then is a full-width divider), and the categories come from Nuke OS's
+ * own menu file (panel.conf menu_file, lxqt/launcher/nuke-launcher.menu)
+ * without separators; only the plugin's own divider under "All
+ * Applications" remains (lxqtfancymenuappmap.cpp:61-64).
  * A Wayland popup cannot be translucent here, so the window's own corners
  * stay square; the rounding is on everything inside it.
  * --------------------------------------------------------------------------- */
 #TopLevelFancyMenu {
     background: #1C1F26;
     border: 1px solid #3A404C;
-    min-width: 860px;
-    min-height: 600px;
+    /* sidebar 176 + 5 grid columns of 116 + margins and scroll bar */
+    min-width: 820px;
+    min-height: 560px;
     color: #E8ECF4;
 }
 #TopLevelFancyMenu QLineEdit {
@@ -147,28 +152,31 @@ SpacerWidget[type="lined"][orientation="horizontal"] {
 #TopLevelFancyMenu #AppView::item:hover { background: rgba(255, 255, 255, 20); }
 #TopLevelFancyMenu #AppView::item:selected { background: rgba(31, 107, 255, 70); color: #FFFFFF; }
 
-/* Category chips: pill-shaped, Slate, the current one filled Ion Blue. */
+/* Category chips: a column of pills, quiet until hovered, the current one
+ * filled Ion Blue (the reference's selected sidebar item). */
 #TopLevelFancyMenu #CategoryView {
-    qproperty-flow: LeftToRight;
-    qproperty-isWrapping: true;
-    qproperty-resizeMode: Adjust;
-    qproperty-spacing: 3;
-    qproperty-iconSize: 16px 16px;
+    qproperty-flow: TopToBottom;
+    qproperty-isWrapping: false;
+    qproperty-spacing: 2;
+    qproperty-iconSize: 18px 18px;
     border: none;
+    border-right: 1px solid #2C313B;
     background: transparent;
     color: #C9CFDA;
-    max-width: 330px;
-    margin: 0px 6px 0px 2px;
+    min-width: 176px;
+    max-width: 176px;
+    padding: 0px 10px 0px 0px;
+    margin: 0px 4px 0px 6px;
 }
 #TopLevelFancyMenu #CategoryView::item {
-    border: 1px solid #343A46;
-    border-radius: 15px;
-    background: #252A33;
-    padding: 5px 12px 5px 9px;
-    margin: 3px 1px;
+    border: none;
+    border-radius: 17px;
+    background: transparent;
+    padding: 7px 12px 7px 10px;
+    margin: 1px 0px;
 }
-#TopLevelFancyMenu #CategoryView::item:hover { background: #2C313B; border-color: #4A5263; color: #FFFFFF; }
-#TopLevelFancyMenu #CategoryView::item:selected { background: #1F6BFF; border-color: #1F6BFF; color: #FFFFFF; }
+#TopLevelFancyMenu #CategoryView::item:hover { background: #252A33; color: #FFFFFF; }
+#TopLevelFancyMenu #CategoryView::item:selected { background: #1F6BFF; color: #FFFFFF; }
 
 #TopLevelFancyMenu QLabel { color: #9AA3B2; }
 /* Footer buttons (about, settings, power): round, quiet until hovered. */

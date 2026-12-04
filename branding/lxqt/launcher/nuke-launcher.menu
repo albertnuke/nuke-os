@@ -1,0 +1,122 @@
+<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN"
+ "http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd">
+<!--
+  Nuke OS launcher categories (the dock's application menu, LXQt fancy menu:
+  panel.conf menu_file). Installed as /etc/xdg/menus/nuke-launcher.menu.
+  Original work for Nuke OS, MIT.
+
+  Why not LXQt's lxqt-applications.menu: its <Separator/>s are drawn by the
+  fancy menu as lines across the category column, and it has both "LXQt
+  Settings" and "Preferences", plus "Leave". Here: one short list of
+  categories (the chips), no separators, settings in one place. The menu
+  puts "Favorites", "All Applications" and one divider above them itself.
+  Menus with no application are not shown; <Name> is also the title if the
+  .directory file is not found.
+-->
+<Menu>
+  <Name>Applications</Name>
+  <DefaultAppDirs/>
+  <DefaultDirectoryDirs/>
+
+  <Layout>
+    <Menuname>Productivity</Menuname>
+    <Menuname>Internet</Menuname>
+    <Menuname>Multimedia</Menuname>
+    <Menuname>Development</Menuname>
+    <Menuname>Games</Menuname>
+    <Menuname>System</Menuname>
+    <Menuname>Settings</Menuname>
+    <Menuname>Other</Menuname>
+    <Menuname>Power</Menuname>
+  </Layout>
+
+  <Menu>
+    <Name>Productivity</Name>
+    <Directory>nuke-productivity.directory</Directory>
+    <Include>
+      <And>
+        <Or><Category>Office</Category><Category>Utility</Category><Category>TextEditor</Category></Or>
+        <Not><Or><Category>Settings</Category><Category>System</Category><Category>Development</Category></Or></Not>
+      </And>
+    </Include>
+  </Menu>
+
+  <Menu>
+    <Name>Internet</Name>
+    <Directory>nuke-internet.directory</Directory>
+    <Include>
+      <And>
+        <Category>Network</Category>
+        <Not><Or><Category>Settings</Category><Category>System</Category></Or></Not>
+      </And>
+    </Include>
+  </Menu>
+
+  <Menu>
+    <Name>Multimedia</Name>
+    <Directory>nuke-multimedia.directory</Directory>
+    <Include>
+      <And>
+        <Or><Category>AudioVideo</Category><Category>Audio</Category><Category>Video</Category><Category>Graphics</Category></Or>
+        <Not><Category>Settings</Category></Not>
+      </And>
+    </Include>
+  </Menu>
+
+  <Menu>
+    <Name>Development</Name>
+    <Directory>nuke-development.directory</Directory>
+    <Include>
+      <Category>Development</Category>
+    </Include>
+  </Menu>
+
+  <Menu>
+    <Name>Games</Name>
+    <Directory>nuke-games.directory</Directory>
+    <Include>
+      <Category>Game</Category>
+    </Include>
+  </Menu>
+
+  <Menu>
+    <Name>System</Name>
+    <Directory>nuke-system.directory</Directory>
+    <Include>
+      <And>
+        <Category>System</Category>
+        <Not><Or><Category>Settings</Category><Category>X-Leave</Category><Category>Screensaver</Category></Or></Not>
+      </And>
+    </Include>
+  </Menu>
+
+  <Menu>
+    <Name>Settings</Name>
+    <Directory>nuke-settings.directory</Directory>
+    <Include>
+      <Category>Settings</Category>
+    </Include>
+  </Menu>
+
+  <!-- Applications no category above takes (none in the image itself). -->
+  <Menu>
+    <Name>Other</Name>
+    <Directory>nuke-other.directory</Directory>
+    <OnlyUnallocated/>
+    <Include>
+      <And>
+        <All/>
+        <Not><Or><Category>X-Leave</Category><Category>Screensaver</Category></Or></Not>
+      </And>
+    </Include>
+  </Menu>
+
+  <!-- Lock, log out, suspend, restart, shut down: also found by the search. -->
+  <Menu>
+    <Name>Power</Name>
+    <Directory>nuke-power.directory</Directory>
+    <Include>
+      <Or><Category>X-Leave</Category><Category>Screensaver</Category></Or>
+    </Include>
+  </Menu>
+</Menu>

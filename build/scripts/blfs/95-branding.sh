@@ -279,6 +279,12 @@ b_nuke-branding() {
       /usr/share/lxqt/session.conf > /etc/xdg/lxqt/session.conf
   grep -q '^cursor_size=24' /etc/xdg/lxqt/session.conf
   install -vm644 "$B/lxqt/panel.conf" /etc/xdg/lxqt/panel.conf
+  # The launcher's categories (panel.conf menu_file): Nuke OS's own menu
+  # file, no separators, one Settings category, and their titles and icons.
+  install -vDm644 "$B/lxqt/launcher/nuke-launcher.menu" /etc/xdg/menus/nuke-launcher.menu
+  install -vd /usr/share/desktop-directories
+  install -vm644 "$B"/lxqt/launcher/nuke-*.directory /usr/share/desktop-directories/
+  grep -q '^menu_file=/etc/xdg/menus/nuke-launcher.menu$' /etc/xdg/lxqt/panel.conf
   # (The Nuke Software launcher is built later, in batch 98; finalize.sh checks it.)
   for s in pcmanfm-qt qterminal lxqt-config; do
     [[ -f /usr/share/applications/$s.desktop ]] || die "panel launcher $s.desktop missing"
