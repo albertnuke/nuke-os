@@ -126,7 +126,7 @@ chroot: vm
 	limactl shell $(VM) sudo bash $(SCRIPTS)/host/chroot.sh /bin/bash -l
 
 clean-output:
-	rm -f build/output/NukeOS-x86_64.iso build/output/SHA256SUMS
+	rm -f build/output/NukeOS-x86_64.iso build/output/NukeOS-x86_64.iso.sha256 build/output/SHA256SUMS
 
 # Stages from the master specification that do not exist yet. They fail loudly
 # instead of pretending to work; see ROADMAP.md for when each one lands.

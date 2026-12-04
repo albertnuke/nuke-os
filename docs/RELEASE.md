@@ -29,7 +29,8 @@ All must pass. `build/output/` then holds:
 | File | What |
 |---|---|
 | `NukeOS-x86_64.iso` | the image (must stay under GitHub's 2 GiB limit per release file) |
-| `SHA256SUMS` | its checksum |
+| `NukeOS-x86_64.iso.sha256` | the ISO's checksum alone (`sha256sum -c NukeOS-x86_64.iso.sha256`) |
+| `SHA256SUMS` | checksums of the ISO, `SBOM.json` and `PACKAGE_MANIFEST.json` |
 | `SBOM.json` | CycloneDX list of every source package, version, checksum and declared license |
 | `PACKAGE_MANIFEST.json` | which files each package installed |
 | `BUILD_REPORT.md`, `TEST_REPORT.md` | build steps and test results |
@@ -54,7 +55,8 @@ tree; it is not a release key.
 1. Tag the commit: `git tag -s v0.2.0-alpha -m "Nuke OS 0.2 Alpha"` and push
    the tag.
 2. Create a release from the tag, marked as a **pre-release**.
-3. Attach `NukeOS-x86_64.iso`, `SHA256SUMS` (and `SHA256SUMS.asc`),
+3. Attach `NukeOS-x86_64.iso`, `NukeOS-x86_64.iso.sha256`, `SHA256SUMS`
+   (and `SHA256SUMS.asc`),
    `SBOM.json`, `PACKAGE_MANIFEST.json`, `BUILD_REPORT.md`, `TEST_REPORT.md`.
 4. Release notes: the CHANGELOG section, the known issues that matter most
    (no real-hardware testing yet, Secure Boot off, no base-system updates,

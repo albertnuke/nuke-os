@@ -43,7 +43,7 @@ iso_size_gate_finish() {
         rejection="ISO size gate failed. Could not move rejected image to $path.OVERSIZE"
       fi
     fi
-    rm -f "$(dirname "$path")/SHA256SUMS" || rejection+=". Could not remove stale SHA256SUMS"
+    rm -f "$(dirname "$path")/SHA256SUMS" "$path.sha256" || rejection+=". Could not remove stale checksum files"
     if declare -F die >/dev/null; then
       die "$rejection"
     else
@@ -51,5 +51,10 @@ iso_size_gate_finish() {
     fi
     return 1
   fi
-  ( cd "$(dirname "$path")" && sha256sum "$(basename "$path")" > SHA256SUMS )
+  # SHA256SUMS (release-files.py later adds the metadata files to it) and
+  # <iso>.sha256 next to the image, for whoever downloads the ISO alone. Both
+  # are "sha256sum -c" input naming the file by its basename, so they check
+  # from the folder that holds the ISO.
+  ( cd "$(dirname "$path")" && sha256sum "$(basename "$path")" > SHA256SUMS &&
+    cp SHA256SUMS "$(basename "$path").sha256" )
 }
