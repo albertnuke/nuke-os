@@ -1,0 +1,134 @@
+#!/bin/bash
+# nm-tray-start: start the network applet (nm-tray) for the LXQt session and
+# make sure its panel icon is a named theme icon, not its grey fallback tile.
+# Run by /etc/xdg/autostart/nm-tray-autostart.desktop (Exec=, set by
+# build/scripts/blfs/91-network.sh); lxqt-session starts it as a tray app.
+#
+# Why (NUKE-016 pass 10/11): nm-tray 0.5.1 started by lxqt-session at login
+# sometimes resolves none of its icon names (src/icons.cpp:114-120) and sends
+# the pixels of its bundled default.svg with an empty IconName: the grey tile.
+# The same binary started later in the same session sends "network-offline"
+# under Papirus-Dark and under Nuke, and nm-tray never looks its icon up
+# again unless the connection state changes. The cause inside Qt/nm-tray is
+# not known, so this does not guess at a delay: it starts nm-tray, reads the
+# icon name it publishes (StatusNotifierItem IconName) and, only if it is
+# empty, restarts it, at most NUKE_NMTRAY_RETRIES times, then leaves it.
+#
+# It never loops: every wait has a timeout, and it exits once the icon has a
+# name, when it gives up, or when nm-tray exits by itself (the user quit it).
+# It only stops an nm-tray that it started itself and that shows the tile.
+# Log: the journal (tag nm-tray-start) and ~/.cache/nukeos/nm-tray-start.log.
+set -u
+BIN=${NUKE_NMTRAY_BIN:-nm-tray}
+RETRIES=${NUKE_NMTRAY_RETRIES:-2}          # restarts after the first start
+HOST_WAIT=${NUKE_NMTRAY_HOST_WAIT:-30}     # s: panel's StatusNotifierHost
+ITEM_WAIT=${NUKE_NMTRAY_ITEM_WAIT:-30}     # s: nm-tray's item on the bus
+BACKOFF=(${NUKE_NMTRAY_BACKOFF:-3 10})     # s before restart 1, 2, ...
+W=org.kde.StatusNotifierWatcher
+LOG=${XDG_CACHE_HOME:-$HOME/.cache}/nukeos/nm-tray-start.log
+mkdir -p "${LOG%/*}" 2>/dev/null && : > "$LOG" 2>/dev/null || LOG=/dev/null
+T0=$(date +%s%N)
+
+log() {
+  local t=$(( ($(date +%s%N) - T0) / 1000000 ))
+  printf '%s +%d.%03ds %s\n' "$(date +%T)" $((t / 1000)) $((t % 1000)) "$*" >> "$LOG" 2>/dev/null
+  logger -t nm-tray-start -- "$*" 2>/dev/null || true
+}
+bus() { dbus-send --session --print-reply --reply-timeout=2000 "$@" 2>/dev/null; }
+prop() { bus --dest="$1" "$2" org.freedesktop.DBus.Properties.Get string:"$3" string:"$4"; }
+
+# A boolean property of the watcher, or of the bus itself.
+watcher_ready() {
+  bus --dest=org.freedesktop.DBus / org.freedesktop.DBus.NameHasOwner string:$W | grep -q 'boolean true' &&
+    prop $W /StatusNotifierWatcher $W IsStatusNotifierHostRegistered | grep -q 'boolean true'
+}
+
+# item_of PID: the "service/path" of the tray item that PID registered.
+item_of() {
+  local it svc pid
+  for it in $(prop $W /StatusNotifierWatcher $W RegisteredStatusNotifierItems | grep -o '"[^"]*"' | tr -d '"'); do
+    svc=${it%%/*}
+    pid=$(bus --dest=org.freedesktop.DBus / org.freedesktop.DBus.GetConnectionUnixProcessID string:"$svc" | awk '/uint32/{print $2}')
+    [[ $pid == "$1" ]] && { [[ $it == */* ]] && echo "$it" || echo "$it/StatusNotifierItem"; return 0; }
+  done
+  return 1
+}
+
+icon_name() {  # icon_name SERVICE/PATH
+  prop "${1%%/*}" "/${1#*/}" org.kde.StatusNotifierItem IconName | sed -n 's/.*string "\(.*\)".*/\1/p'
+}
+
+start_tray() {
+  "$BIN" < /dev/null > /dev/null 2>&1 &
+  PID=$!
+  disown "$PID" 2>/dev/null || true
+  log "started $BIN, pid $PID"
+}
+
+# check PID: 0 = named icon, 1 = fallback tile (empty IconName), 2 = nm-tray
+# exited, 3 = its item never appeared (no verdict).
+check() {
+  local i it n
+  for ((i = 0; i < ITEM_WAIT * 2; i++)); do
+    kill -0 "$1" 2>/dev/null || return 2
+    it=$(item_of "$1") && break
+    sleep 0.5
+  done
+  [[ -n ${it:-} ]] || { log "pid $1: no tray item after ${ITEM_WAIT}s"; return 3; }
+  # The icon is set before the item is shown (tray.cpp:244-251), so the
+  # first name is already the final one; read it three times over 2 s.
+  for i in 1 2 3; do
+    n=$(icon_name "$it")
+    kill -0 "$1" 2>/dev/null || return 2
+    [[ -n $n ]] || { log "pid $1: item $it IconName EMPTY (fallback tile)"; return 1; }
+    ((i < 3)) && sleep 1
+  done
+  log "pid $1: item $it IconName \"$n\""
+  return 0
+}
+
+log "session: WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-} DISPLAY=${DISPLAY:-} bus=${DBUS_SESSION_BUS_ADDRESS:-unset}"
+
+# 1. The panel's tray host. lxqt-session already waited for a tray
+# (QSystemTrayIcon::isSystemTrayAvailable, lxqtmodman.cpp:114-151); on
+# Wayland that is this watcher with a registered host. Checked again because
+# lxqt-session starts tray apps anyway after 15 s.
+for ((i = 0; i < HOST_WAIT * 2; i++)); do watcher_ready && break; sleep 0.5; done
+if watcher_ready; then log "tray ready: $W owned, IsStatusNotifierHostRegistered true"
+else log "tray NOT ready after ${HOST_WAIT}s; starting nm-tray anyway"; fi
+
+# 2. An nm-tray left from an ending session gets a few seconds to go. One
+# that stays and has its icon in THIS session's tray (the user started it)
+# is only checked, never replaced; one without an item here is ignored.
+for ((i = 0; i < 20; i++)); do OLD=$(pgrep -u "$(id -u)" -x nm-tray | head -1); [[ -n $OLD ]] || break; sleep 0.5; done
+if [[ -n ${OLD:-} ]] && ! item_of "$OLD" > /dev/null; then
+  log "nm-tray pid $OLD has no item in this session's tray (another session?); starting ours"
+  OLD=
+fi
+if [[ -n ${OLD:-} ]]; then
+  log "nm-tray already running (pid $OLD); not starting another one"
+  check "$OLD"; log "result for pid $OLD: $? (0 named, 1 tile, 2 exited, 3 no item); left alone"
+  exit 0
+fi
+
+# 3. Start, check, restart only on the fallback tile.
+start_tray
+for ((try = 0; ; try++)); do
+  check "$PID"; rc=$?
+  case $rc in
+    0) log "OK: named icon after $try restart(s)"; exit 0 ;;
+    2) log "nm-tray (pid $PID) exited by itself; not restarted"; exit 0 ;;
+    3) log "no verdict; nm-tray left running"; exit 0 ;;
+  esac
+  if ((try >= RETRIES)); then
+    log "GAVE UP: still the fallback tile after $try restart(s); nm-tray left running"
+    exit 1
+  fi
+  kill "$PID" 2>/dev/null
+  for ((i = 0; i < 50; i++)); do kill -0 "$PID" 2>/dev/null || break; sleep 0.1; done
+  if kill -0 "$PID" 2>/dev/null; then log "pid $PID did not exit; left alone"; exit 1; fi
+  d=${BACKOFF[try]:-${BACKOFF[-1]}}
+  log "restart $((try + 1))/$RETRIES in ${d}s"
+  sleep "$d"
+  start_tray
+done

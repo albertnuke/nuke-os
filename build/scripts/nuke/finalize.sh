@@ -35,7 +35,8 @@ b_config() {
   # 1. Configuration overlay from the project (configuration/rootfs -> /)
   cp -a --no-preserve=ownership "$NUKE_ROOT/configuration/rootfs/." /
   chmod 755 /usr/lib/nukeos/live-setup.sh /usr/lib/systemd/system-generators/nukeos-live-generator
-  chmod 755 /usr/sbin/nuke-mkinitramfs /usr/sbin/nuke-mkmicrocode /usr/lib/nukeos/initramfs/init /usr/lib/nukeos/nuke-zram
+  chmod 755 /usr/sbin/nuke-mkinitramfs /usr/sbin/nuke-mkmicrocode /usr/lib/nukeos/initramfs/init /usr/lib/nukeos/nuke-zram \
+    /usr/lib/nukeos/nm-tray-start
 
   # 2. Identity (os-release(5)); no URLs are claimed for infrastructure that does not exist.
   cat > /usr/lib/os-release << EOF

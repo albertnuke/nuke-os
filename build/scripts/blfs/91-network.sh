@@ -143,6 +143,13 @@ b_nm-tray() {
   cmake_build -D WITH_MODEMMANAGER_SUPPORT=OFF -D NM_TRAY_XDG_AUTOSTART_DIR=/etc/xdg/autostart
   ninja install
   [[ -f /etc/xdg/autostart/nm-tray-autostart.desktop && ! -e /usr/etc ]]
+  # Started at login by lxqt-session, nm-tray sometimes sends its grey
+  # fallback tile instead of a named icon; started later it does not
+  # (NUKE-016 pass 10). The session starts it through nm-tray-start
+  # (configuration overlay, /usr/lib/nukeos), which checks the icon name it
+  # publishes and restarts it, at most twice, only if it is the tile.
+  sed -i 's|^Exec=nm-tray$|Exec=/usr/lib/nukeos/nm-tray-start|' /etc/xdg/autostart/nm-tray-autostart.desktop
+  grep -qx 'Exec=/usr/lib/nukeos/nm-tray-start' /etc/xdg/autostart/nm-tray-autostart.desktop
 }
 
 b_nuke-wifi() {
