@@ -23,8 +23,15 @@ Ownership rules (ROADMAP.md, 0.4 step 2):
 
 Package versions come from the source list; pkgrel increases when a
 package's content changes from the previous run (build/output/repo/state.json).
+
+Signatures (0.3.1): every package and the repository database are signed
+with an ephemeral GnuPG key generated for this run in the build's work dir
+(/work/packages, never in the project tree or the image) and deleted at the
+end, as kernel.sh does with its module-signing key. The image's database is
+registered by pacman with SigLevel/LocalFileSigLevel = Required, against a
+throwaway pacman keyring (pacman-key --gpgdir) that trusts only that key.
 """
-import calendar, fnmatch, hashlib, json, os, re, shutil, stat, subprocess, sys, tempfile, time
+import atexit, calendar, fnmatch, hashlib, json, os, re, shutil, stat, subprocess, sys, tempfile, time
 
 PROJECT = '/nukeos'
 MANIFESTS = PROJECT + '/packages/manifests/files'
@@ -223,6 +230,54 @@ def file_digest(path, st):
     return h.digest()
 
 
+class Signer:
+    """Ephemeral per-run signing key (GnuPG home under WORK) and a throwaway
+    pacman keyring that trusts it. close() kills the agents and deletes both."""
+
+    def __init__(self, work):
+        self.closed = False
+        self.home = tempfile.mkdtemp(dir=work, prefix='sign-')
+        self.keyring = tempfile.mkdtemp(dir=work, prefix='keyring-')
+        os.chmod(self.home, 0o700)
+        self.env = dict(os.environ, GNUPGHOME=self.home)
+        self.gpg(['--passphrase', '', '--pinentry-mode', 'loopback', '--quick-gen-key',
+                  f'Nuke OS ephemeral package signing key ({time.strftime("%Y-%m-%d", time.gmtime())}) '
+                  '<packages@nukeos.invalid>', 'ed25519', 'sign', '1d'])
+        out = self.gpg(['--list-secret-keys', '--with-colons'], capture=True)
+        fprs = [l.split(':')[9] for l in out.splitlines() if l.startswith('fpr:')]
+        if len(fprs) != 1:
+            sys.exit(f'ephemeral signing key: expected one key, found {len(fprs)}')
+        self.fpr = fprs[0]
+        pub = os.path.join(work, 'signing-key.pub.asc')
+        open(pub, 'w').write(self.gpg(['--armor', '--export', self.fpr], capture=True))
+        for args in (['--init'], ['--add', pub], ['--lsign-key', self.fpr]):
+            subprocess.run(['pacman-key', '--gpgdir', self.keyring] + args, check=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        os.remove(pub)
+        log(f'ephemeral package signing key {self.fpr}')
+
+    def gpg(self, args, capture=False):
+        r = subprocess.run(['gpg', '--batch', '--quiet', '--no-tty'] + args, env=self.env,
+                           stdin=subprocess.DEVNULL, capture_output=True, text=True)
+        if r.returncode != 0:
+            sys.exit(f'gpg {args[0]} failed: {r.stderr[-2000:]}')
+        return r.stdout if capture else None
+
+    def sign(self, path):
+        if os.path.exists(path + '.sig'):
+            os.remove(path + '.sig')
+        self.gpg(['--detach-sign', '--no-armor', '--local-user', self.fpr, '--output', path + '.sig', path])
+
+    def close(self):
+        if self.closed:
+            return
+        self.closed = True
+        for home in (self.home, self.keyring):
+            subprocess.run(['gpgconf', '--homedir', home, '--kill', 'all'],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            shutil.rmtree(home, ignore_errors=True)
+
+
 def main():
     t0 = time.time()
     order = build_order()
@@ -290,6 +345,9 @@ def main():
     shutil.rmtree(WORK, ignore_errors=True)
     os.makedirs(WORK)
     built = []
+    # Signing key for this run; atexit also removes it if the stage fails.
+    signer = Signer(WORK)
+    atexit.register(signer.close)
     for name in sorted(packages):
         files = sorted(packages[name])
         dirs = set()
@@ -356,17 +414,21 @@ def main():
                 sys.exit(f'bsdtar failed for {name}')
         os.replace(out + '.part', out)
         shutil.rmtree(tmp)
+        signer.sign(out)
         built.append(out)
 
     # 4. Repository: only the current packages.
     keep = set(os.path.basename(b) for b in built)
     for f in os.listdir(REPO):
-        if f.endswith('.pkg.tar.zst') and f not in keep:
+        if (f.endswith('.pkg.tar.zst') and f not in keep) or (f.endswith('.pkg.tar.zst.sig') and f[:-4] not in keep):
             os.remove(os.path.join(REPO, f))
     for f in os.listdir(REPO):
         if f.startswith(REPO_NAME + '.db') or f.startswith(REPO_NAME + '.files'):
             os.remove(os.path.join(REPO, f))
-    subprocess.run(['repo-add', '-q', os.path.join(REPO, f'{REPO_NAME}.db.tar.zst')] + sorted(built), check=True)
+    # --sign: the database (nuke.db.tar.zst.sig) is signed with the same key;
+    # repo-add reads the package signatures into the database.
+    subprocess.run(['repo-add', '-q', '--sign', '--key', signer.fpr,
+                    os.path.join(REPO, f'{REPO_NAME}.db.tar.zst')] + sorted(built), check=True, env=signer.env)
     json.dump(state, open(state_file, 'w'), indent=1, sort_keys=True)
 
     # 5. The image's database: every package registered as installed, files
@@ -374,9 +436,15 @@ def main():
     shutil.rmtree(os.path.join(DBPATH, 'local'), ignore_errors=True)
     os.makedirs(os.path.join(DBPATH, 'local'))
     conf = os.path.join(WORK, 'pacman.conf')
-    open(conf, 'w').write(f'[options]\nArchitecture = {ARCH}\nSigLevel = Never\nLocalFileSigLevel = Never\n')
+    # Every package must carry a valid signature by this run's key, checked by
+    # pacman (gpgme) against the throwaway keyring.
+    open(conf, 'w').write(f'[options]\nArchitecture = {ARCH}\nSigLevel = Required\n'
+                          f'LocalFileSigLevel = Required\nGPGDir = {signer.keyring}\n')
     subprocess.run(['pacman', '-U', '--dbonly', '--noconfirm', '--noscriptlet', '--config', conf,
-                    '--dbpath', DBPATH] + sorted(built), check=True, stdout=subprocess.DEVNULL)
+                    '--dbpath', DBPATH, '--gpgdir', signer.keyring] + sorted(built),
+                   check=True, stdout=subprocess.DEVNULL)
+    os.remove(conf)
+    signer.close()           # destroys the private key (as kernel.sh does)
     # --dbonly records no checksums for configuration files ("(null)"): without
     # them an update takes every file in /etc for a user edit and never
     # installs a new default. Record the installed (packaged) files' MD5.
