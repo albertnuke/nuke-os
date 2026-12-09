@@ -171,8 +171,8 @@ b_readline() {
 }
 
 b_pcre2() {
-  unpack pcre2-10.47.tar.bz2
-  ./configure --prefix=/usr --docdir=/usr/share/doc/pcre2-10.47 --enable-unicode \
+  unpack pcre2-10.48.tar.bz2
+  ./configure --prefix=/usr --docdir=/usr/share/doc/pcre2-10.48 --enable-unicode \
     --enable-jit --enable-pcre2-16 --enable-pcre2-32 --enable-pcre2grep-libz \
     --enable-pcre2grep-libbz2 --enable-pcre2test-libreadline --disable-static
   make; t all make check; make install
@@ -497,10 +497,10 @@ b_gperf() {
 }
 
 b_expat() {
-  unpack expat-2.8.3.tar.xz
-  ./configure --prefix=/usr --disable-static --docdir=/usr/share/doc/expat-2.8.3
+  unpack expat-2.11.0.tar.xz
+  ./configure --prefix=/usr --disable-static --docdir=/usr/share/doc/expat-2.11.0
   make; t all make check; make install
-  install -v -m644 doc/*.{html,css} /usr/share/doc/expat-2.8.3
+  install -v -m644 doc/*.{html,css} /usr/share/doc/expat-2.11.0
 }
 
 b_inetutils() {
@@ -577,7 +577,7 @@ b_libffi() {
 }
 
 b_sqlite() {
-  unpack sqlite-autoconf-3530400.tar.gz
+  unpack sqlite-autoconf-3550000.tar.gz
   ./configure --prefix=/usr --disable-static --enable-fts{4,5} \
     CPPFLAGS="-D SQLITE_ENABLE_COLUMN_METADATA=1 -D SQLITE_ENABLE_UNLOCK_NOTIFY=1 \
               -D SQLITE_ENABLE_DBSTAT_VTAB=1 -D SQLITE_SECURE_DELETE=1"

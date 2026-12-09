@@ -18,6 +18,6 @@ no debug info, module signing with a per-build key.
 The file is unmodified. To move to a newer kernel release, take the matching
 `config.x86_64` from the same repository and record it here.
 
-Since NUKE-010 the kernel built is 6.18.66 (one stable release newer); this
+Since NUKE-018 (0.3.1) the kernel built is 6.18.67 (two stable releases newer); this
 6.18.65-2 base config is still used and `make olddefconfig` resolves any new
-options. Replace it with Arch's 6.18.66 config when one is published.
+options. Replace it with Arch's config for the built release when one is published.

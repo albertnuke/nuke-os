@@ -16,3 +16,7 @@ License: GPL-2.0-only, like the kernel.
 
 NUKE-010 (2026-12-02): both patches still apply to linux-6.18.66 in order
 (`git apply --check` and `patch -Np1 --dry-run`, offsets only, no fuzz).
+
+NUKE-018 (2026-12-08): both patches are still needed with linux-6.18.67 (neither
+is in the 6.18.67 ChangeLog; neither reverse-applies) and still apply in order
+(`patch -Np1 --dry-run`: 0001 with a 1-line offset, 0002 cleanly on top of 0001).

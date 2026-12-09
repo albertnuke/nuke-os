@@ -181,7 +181,7 @@ def main():
                     'test -f /mnt/t/boot/grub/grub.cfg && echo GRUBCFG-OK; sudo grep -c "menuentry" /mnt/t/boot/grub/grub.cfg; '
                     'ls /mnt/t/etc/sddm.conf.d/; test -e /mnt/t/usr/share/applications/nuke-installer.desktop && echo LAUNCHER-LEFT; '
                     'cat /mnt/t/etc/hostname; sudo umount /mnt/t; }', 120)
-        ok('installed_kernel_initrd_microcode', all(f in out for f in ('vmlinuz-6.18.66-nukeos', 'initrd.img-6.18.66-nukeos', 'microcode.cpio')))
+        ok('installed_kernel_initrd_microcode', all(f in out for f in ('vmlinuz-6.18.67-nukeos', 'initrd.img-6.18.67-nukeos', 'microcode.cpio')))
         ok('installed_fstab', re.search(r'UUID=\S+\s+/\s+ext4', out))
         ok('installed_user', 'USER-OK' in out and 'HASH-OK' in out)
         ok('installed_grub_cfg', 'GRUBCFG-OK' in out)

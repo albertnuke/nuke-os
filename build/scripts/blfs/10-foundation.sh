@@ -52,7 +52,7 @@ b_icu() {
 }
 
 b_libxml2() {
-  unpack libxml2-2.15.3.tar.xz
+  unpack libxml2-2.15.4.tar.xz
   sed -i "/'git'/,+3d" meson.build
   meson_build -D history=enabled -D icu=enabled
   t all ninja test

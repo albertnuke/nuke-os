@@ -13,7 +13,7 @@ source "$(dirname "$0")/../lib/common.sh"
 source "$NUKE_SCRIPTS/lib/blfs.sh"
 
 b_rsync() {
-  unpack rsync-3.5.0.tar.gz
+  unpack rsync-3.5.2.tar.gz
   # (No rsync daemon account or configuration: only the client is used.)
   ./configure --prefix=/usr --disable-xxhash --without-included-zlib
   make
