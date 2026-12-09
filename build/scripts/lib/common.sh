@@ -60,19 +60,37 @@ tests_wanted() { # tests_wanted critical|all
   case $NUKE_TESTS in all) return 0 ;; critical) [[ $1 == critical ]] ;; *) return 1 ;; esac
 }
 
-# unpack TARBALL — extract a source tarball into this step's private work dir
-# ($NUKE_WORK/src.<pkg>, set by step) and cd into it. Steps running at the same
-# time (e.g. the kernel cross build next to a chroot build) never share a tree.
+# verify_source FILE — FILE (in build/cache/sources) must match its SHA-256 pin
+# in packages/manifests/sources.sha256 (read-only inside the chroot), so no
+# stage builds from a cached file that was changed after 'make verify'.
+verify_source() {
+  local f=$NUKE_SOURCES/$1 pin pinned sha
+  pin=$NUKE_MANIFESTS/sources.sha256
+  [[ -f $f ]] || die "missing source $1 (run: make download)"
+  [[ -f $pin ]] || die "missing $pin"
+  pinned=$(awk -v f="$1" '$2 == f {print $1}' "$pin")
+  [[ -n $pinned ]] || die "no SHA-256 pin for $1 in packages/manifests/sources.sha256"
+  [[ $pinned != *$'\n'* ]] || die "several SHA-256 pins for $1 in packages/manifests/sources.sha256"
+  sha=$(sha256sum "$f") || die "cannot read source $1"
+  [[ ${sha%% *} == "$pinned" ]] || die "SHA-256 MISMATCH for source $1 (delete it and run: make download)"
+}
+
+# unpack TARBALL — verify a source tarball against its pin, extract it into this
+# step's private work dir ($NUKE_WORK/src.<pkg>, set by step) and cd into it.
+# Steps running at the same time (e.g. the kernel cross build next to a chroot
+# build) never share a tree.
 unpack() {
   local tb=$NUKE_SOURCES/$1 sd=${NUKE_STEP_SRC:-$NUKE_WORK/src.manual}
-  [[ -f $tb ]] || die "missing source $1 (run: make download)"
+  verify_source "$1"
   rm -rf "$sd"; mkdir -p "$sd"
   tar -xf "$tb" -C "$sd" --no-same-owner
   local d=("$sd"/*/)
   [[ ${#d[@]} -eq 1 ]] || die "unexpected layout in $1"
   cd "${d[0]}"
 }
-src() { echo "$NUKE_SOURCES/$1"; }
+# src FILE — path of a verified source file. On a missing pin or a mismatch it
+# prints nothing (and the error), so the command using "$(src FILE)" fails.
+src() { verify_source "$1"; echo "$NUKE_SOURCES/$1"; }
 
 # Per-package file manifests (chroot stages only): every file whose inode changed
 # (ctime) during the step is recorded. This is the ownership data the native

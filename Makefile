@@ -7,6 +7,8 @@
 #   make all        vm → check → download → toolchain → base → desktop → kernel → configure → iso → test
 #   make status     show checkpoint state
 # Stages are resumable: completed steps are skipped while their checkpoint is valid.
+# toolchain, base, desktop and kernel first re-verify every source against its
+# SHA-256 pin (make verify), and unpack() checks each tarball again before use.
 
 VM        ?= nukeos-builder
 VMCONF    := tools/lima/nukeos-builder.yaml
@@ -40,10 +42,10 @@ download: vm
 verify: vm
 	@$(LIMA) bash $(SCRIPTS)/host/download.sh --verify
 
-toolchain: vm
+toolchain: vm verify
 	@$(LIMA) sudo NUKE_TESTS=$(NUKE_TESTS) bash $(SCRIPTS)/host/toolchain.sh
 
-base: vm
+base: vm verify
 	@$(LIMA) sudo NUKE_TESTS=$(NUKE_TESTS) bash $(SCRIPTS)/host/base.sh
 
 configure: vm
@@ -57,7 +59,7 @@ packages: vm
 
 # Cross-compile natively on the VM with the project's own chapter-5 cross GCC,
 # then install into the system from inside the chroot (records the manifest).
-kernel: vm
+kernel: vm verify
 	@$(LIMA) sudo bash $(SCRIPTS)/nuke/kernel.sh
 	@$(CHROOT) $(SCRIPTS)/nuke/kernel.sh
 	@cp build/output/kernel/config-*-nukeos kernel/config/ 2>/dev/null || true
@@ -65,7 +67,7 @@ kernel: vm
 # Milestone 0.2 desktop stage (BLFS packages). BATCH="10 20" runs only those
 # batches; NUKE_XCC=0 builds with the chroot's own compiler.
 NUKE_XCC ?= 1
-desktop: vm
+desktop: vm verify
 	@$(LIMA) sudo env NUKE_XCC=$(NUKE_XCC) NUKE_TESTS=$(NUKE_TESTS) bash $(SCRIPTS)/host/desktop.sh $(BATCH)
 
 # Native-speed compiler for the chroot (build acceleration for the desktop stages).
