@@ -29,7 +29,11 @@ rescue() {
 }
 
 live=0 label=NUKEOS_01 toram=0 check=0 shell=0 root= fstype=auto rflags= rwmode=ro init=/usr/lib/systemd/systemd
-for arg in $(cat /proc/cmdline); do
+# Command-line values are data: split into words without pathname expansion (an
+# unquoted $(cat /proc/cmdline) would glob, e.g. root=/dev/sd*), and never
+# evaluated as code.
+read -r -a cmdline < /proc/cmdline || true
+for arg in "${cmdline[@]}"; do
   case $arg in
     nuke.live) live=1 ;;
     nuke.label=*) label=${arg#*=} ;;
@@ -107,7 +111,8 @@ boot_installed() {
   [[ -n $root ]] || { rescue "no root= given and not a live boot"; return 1; }
   case $root in
     UUID=*|LABEL=*|PARTUUID=*|PARTLABEL=*) dev=$(wait_for findfs "$root") ;;
-    /dev/*) dev=$(wait_for bash -c "[[ -b $root ]] && echo $root") ;;
+    # root= is passed as an argument, never interpolated into the code.
+    /dev/*) dev=$(wait_for bash -c '[[ -b $1 ]] && echo "$1"' _ "$root") ;;
   esac
   [[ -n ${dev:-} ]] || { rescue "root device $root not found"; return 1; }
   mount -t "$fstype" -o "$rwmode${rflags:+,$rflags}" "$dev" /sysroot || { rescue "cannot mount $dev"; return 1; }
