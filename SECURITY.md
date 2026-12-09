@@ -58,6 +58,11 @@ nftables, loaded by `nftables.service` before the network comes up
 ICMP/ICMPv6 types needed for path-MTU discovery and IPv6 neighbour
 discovery, and DHCP client replies. Echo requests (ping) are dropped. No
 forwarding. Outbound is allowed. Users add rules as `/etc/nftables.d/*.nft`.
+Packets arriving on a non-loopback interface with a loopback *source*
+(`127.0.0.0/8`, `::1`) are dropped before conntrack is consulted. Loading or
+reloading replaces only `table inet nuke_filter` (no `flush ruleset`), and
+stopping the service deletes only that table, so tables created by other
+tools (Flatpak, libvirt, Docker) are left alone (0.3.1, SENTINEL F10).
 **Validation:** the boot test checks the `inet nuke_filter input` chain has
 `policy drop`; manual check `sudo nft list ruleset`. **Status:** implemented.
 

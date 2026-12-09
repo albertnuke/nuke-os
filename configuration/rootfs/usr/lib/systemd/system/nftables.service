@@ -14,7 +14,7 @@ ProtectSystem=full
 ProtectHome=true
 ExecStart=/usr/sbin/nft -f /etc/nftables.conf
 ExecReload=/usr/sbin/nft -f /etc/nftables.conf
-ExecStop=/usr/sbin/nft flush ruleset
+ExecStop=-/usr/sbin/nft delete table inet nuke_filter
 
 [Install]
 WantedBy=sysinit.target
