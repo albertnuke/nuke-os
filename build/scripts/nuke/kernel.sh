@@ -29,6 +29,10 @@ OUT=$NUKE_BUILD/output/kernel
 STAGE=$NUKE_WORK/kernel-stage
 CROSS=/var/lib/nukeos/cross-tools/bin/x86_64-lfs-linux-gnu-
 
+# Neutral build identity in the kernel banner (/proc/version) instead of the
+# build machine's user and host name (SENTINEL F16).
+export KBUILD_BUILD_USER=nukeos KBUILD_BUILD_HOST=nukeos
+
 if [[ -z $ROOTFS ]]; then KMAKE=(make); else
   [[ $EUID -eq 0 ]] || die "run as root on the build VM"
   if [[ ! -x ${CROSS}gcc ]]; then
