@@ -49,7 +49,7 @@ b_glibc() {
   # rseq... are missing, NUKE-002) and takes hours, so it runs only with
   # NUKE_TESTS=all. The full suite must run on native x86_64 before 1.0.
   TIMEOUTFACTOR=8 t all make check
-  grep "Timed out" $(find -name \*.out) || true
+  grep "Timed out" $(find -name \*.out) </dev/null || true
   touch /etc/ld.so.conf
   sed '/test-installation/s@$(PERL)@echo not running@' -i ../Makefile
   make DESTDIR=$PWD/dest install
@@ -279,7 +279,7 @@ b_binutils() {
     --with-system-zlib --with-lib-path=/usr/lib --enable-default-hash-style=gnu
   make tooldir=/usr
   t critical make -k check
-  grep '^FAIL:' $(find -name '*.log') || true
+  grep '^FAIL:' $(find -name '*.log') </dev/null || true
   make tooldir=/usr install
   rm -rfv /usr/lib/lib{bfd,ctf,ctf-nobfd,gprofng,opcodes,sframe}.a /usr/share/doc/gprofng/
 }
