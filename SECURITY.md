@@ -123,6 +123,10 @@ Machine-id is regenerated on every live boot. See [docs/PRIVACY.md](docs/PRIVACY
 - AppArmor userspace and profiles — **0.5**.
 - Secure Boot (shim + signed GRUB/kernel) — **evaluated for 1.0**; not
   supported now. Boot with Secure Boot disabled (NUKE-007).
-- Signed package repositories (pacman + GPG) — **0.4**.
+- Signed package repositories (pacman + GPG) — **0.4**. Since 0.3.1 the
+  build signs its packages and repository database with an ephemeral
+  per-build key and registers the image's package database only with valid
+  signatures (`SigLevel = Required`); a persistent repository key for
+  updates is still 0.4 work.
 - LUKS2 full-disk encryption in the installer — **0.3**.
 - Nuke Security dashboard — **0.5**.

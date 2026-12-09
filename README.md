@@ -16,12 +16,13 @@ installer.
 system with this repository's desktop configuration applied.</sub>
 
 > [!WARNING]
-> **Alpha software.** The version in this repository, **0.3.0** (the "Ion"
-> desktop overhaul), **has not been built into an ISO yet**; the screenshots
-> on this page are configuration previews. The last built release is
-> **0.2.1** (2026-11-29). 0.2.1 passed the recorded boot, desktop and
-> install tests in QEMU, BIOS and UEFI (`tests/results/`); 0.3.0 has no
-> recorded test results yet. Real hardware: one user report from a laptop
+> **Alpha software.** The version in this repository, **0.3.1** (a security
+> refresh of the 0.3.0 "Ion" desktop overhaul), **has not been built into an
+> ISO yet**. 0.3.0 was released on 2026-12-08 as pre-release
+> **v0.3.0-alpha.1** and boot-tested in QEMU, BIOS and UEFI; 0.3.1 updates
+> its kernel and several libraries for known CVEs (CHANGELOG.md). 0.2.1
+> passed the recorded boot, desktop and install tests in QEMU, BIOS and
+> UEFI (`tests/results/`). Real hardware: one user report from a laptop
 > (it led to the 0.2.1 fixes); the fixes are verified only in QEMU. Start the
 > live system before installing, keep backups, and read
 > [KNOWN_ISSUES.md](KNOWN_ISSUES.md).

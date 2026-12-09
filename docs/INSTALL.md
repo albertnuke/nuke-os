@@ -1,8 +1,8 @@
 # Installing Nuke OS
 
 Nuke OS is **alpha software**. 0.2.1 passed the recorded boot, desktop and
-install tests in QEMU, BIOS and UEFI (`tests/results/`); 0.3.0 has no
-recorded test results yet. Real hardware: one user report from a laptop; the
+install tests in QEMU, BIOS and UEFI (`tests/results/`); 0.3.0 (pre-release
+v0.3.0-alpha.1) was boot-tested in QEMU, BIOS and UEFI; 0.3.1 is not built yet. Real hardware: one user report from a laptop; the
 fixes are verified only in QEMU. Before
 installing on a computer you use: back up everything on it, and read
 [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
