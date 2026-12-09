@@ -10,9 +10,17 @@
 # toolchain, base, desktop and kernel first re-verify every source against its
 # SHA-256 pin (make verify), and unpack() checks each tarball again before use.
 
+# NUKE_HOST=lima (default): the Lima VM on macOS, as above.
+# NUKE_HOST=native: a native x86_64 Linux host (Debian 13). No VM is created;
+#   LIMA="<runner> --" must be given: a runner that executes its command as
+#   root in a Debian 13 build root where this checkout is at /nukeos (see
+#   docs/BUILDING.md). Use NUKE_XCC=0 there: the chroot compiler is native.
+NUKE_HOST ?= lima
 VM        ?= nukeos-builder
 VMCONF    := tools/lima/nukeos-builder.yaml
 LIMA      := limactl shell $(VM) --
+# Keeps a Mac awake during the long QEMU tests; not needed (or present) elsewhere.
+CAFFEINATE := $(shell command -v caffeinate >/dev/null 2>&1 && echo caffeinate -i)
 ROOT_VM   := /nukeos
 SCRIPTS   := $(ROOT_VM)/build/scripts
 CHROOT    := $(LIMA) sudo bash $(SCRIPTS)/host/chroot.sh
@@ -26,12 +34,20 @@ export NUKE_TESTS
 
 all: vm check download toolchain base desktop kernel configure packages iso test
 
+ifeq ($(NUKE_HOST),native)
+vm:
+	@case '$(LIMA)' in limactl*) echo 'NUKE_HOST=native needs LIMA="<runner> --" (see docs/BUILDING.md)' >&2; exit 2;; esac
+	@$(LIMA) sudo bash $(SCRIPTS)/host/vm-provision.sh
+else ifeq ($(NUKE_HOST),lima)
 vm:
 	@mkdir -p build/cache/lima
 	@sed 's|@PROJECT_DIR@|$(CURDIR)|' $(VMCONF) > build/cache/lima/$(VM).yaml
 	@limactl list -q 2>/dev/null | grep -qx $(VM) || limactl create --name=$(VM) --tty=false build/cache/lima/$(VM).yaml
 	@limactl list --format '{{.Status}}' $(VM) | grep -q Running || limactl start $(VM)
 	@$(LIMA) sudo bash $(SCRIPTS)/host/vm-provision.sh
+else
+$(error NUKE_HOST must be lima or native, not '$(NUKE_HOST)')
+endif
 
 check: vm
 	@$(LIMA) bash $(SCRIPTS)/host/check.sh
@@ -90,22 +106,22 @@ test:
 	@python3 -I tools/test-report.py
 
 test-bios:
-	caffeinate -i python3 -I tests/boot/qemu-boot-test.py $(ISO) bios-cd
+	$(CAFFEINATE) python3 -I tests/boot/qemu-boot-test.py $(ISO) bios-cd
 test-uefi:
-	caffeinate -i python3 -I tests/boot/qemu-boot-test.py $(ISO) uefi-cd
+	$(CAFFEINATE) python3 -I tests/boot/qemu-boot-test.py $(ISO) uefi-cd
 test-usb: test-bios-usb test-uefi-usb
 test-bios-usb:
-	caffeinate -i python3 -I tests/boot/qemu-boot-test.py $(ISO) bios-usb
+	$(CAFFEINATE) python3 -I tests/boot/qemu-boot-test.py $(ISO) bios-usb
 test-uefi-usb:
-	caffeinate -i python3 -I tests/boot/qemu-boot-test.py $(ISO) uefi-usb
+	$(CAFFEINATE) python3 -I tests/boot/qemu-boot-test.py $(ISO) uefi-usb
 test-recovery:
-	caffeinate -i python3 -I tests/boot/qemu-boot-test.py $(ISO) uefi-cd --entry 3
+	$(CAFFEINATE) python3 -I tests/boot/qemu-boot-test.py $(ISO) uefi-cd --entry 3
 # Graphical session (0.2): standard VGA (BIOS) and virtio-gpu (UEFI), plus Safe
 # Graphics Mode under both firmware types.
-DESKTOP_TEST := caffeinate -i python3 -I tests/boot/qemu-desktop-test.py $(ISO)
+DESKTOP_TEST := $(CAFFEINATE) python3 -I tests/boot/qemu-desktop-test.py $(ISO)
 # Installs the ISO with the real installer onto a blank virtual disk (a file
 # in a temporary directory), then boots and checks the installed system.
-INSTALL_TEST := caffeinate -i python3 -I tests/install/qemu-install-test.py $(ISO)
+INSTALL_TEST := $(CAFFEINATE) python3 -I tests/install/qemu-install-test.py $(ISO)
 test-install:
 	-@$(INSTALL_TEST)
 	-@$(INSTALL_TEST) --bios
@@ -126,11 +142,16 @@ status:
 security: vm
 	@$(CHROOT) $(ROOT_VM)/tests/security/check-config.sh
 
+ifeq ($(NUKE_HOST),native)
+shell: vm
+	$(LIMA) bash -l
+else
 shell: vm
 	limactl shell $(VM)
+endif
 
 chroot: vm
-	limactl shell $(VM) sudo bash $(SCRIPTS)/host/chroot.sh /bin/bash -l
+	$(LIMA) sudo bash $(SCRIPTS)/host/chroot.sh /bin/bash -l
 
 clean-output:
 	rm -f build/output/NukeOS-x86_64.iso build/output/NukeOS-x86_64.iso.sha256 build/output/SHA256SUMS

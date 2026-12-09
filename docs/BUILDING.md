@@ -6,12 +6,41 @@ Supported today: **Apple Silicon Mac** (arm64) with Homebrew, `lima` and
 `qemu`. The build runs entirely inside a Lima VM; the target root filesystem is
 on that VM's virtual disk. Nothing touches host partitions or devices.
 
-Planned: native **x86_64 Linux** hosts (the same scripts run on any LFS-capable
-host without the Rosetta layer; `make vm` will be skipped there).
+Also supported (0.3.1): a native **x86_64 Linux** host, for example a Debian 13
+x86_64 machine. See [Native x86_64 Linux host](#native-x86_64-linux-host).
 
 Resources used by the VM (`tools/lima/nukeos-builder.yaml`): 14 vCPUs, 16 GiB
 RAM, 160 GiB sparse disk. Adjust `cpus`/`memory` for smaller machines;
 `NUKE_JOBS` overrides parallelism.
+
+### Native x86_64 Linux host
+
+`NUKE_HOST=native` replaces the Lima VM with a Debian 13 x86_64 *build root*
+that you provide: a directory tree (or machine) with this checkout at
+`/nukeos`, on a block-device-backed filesystem with at least 60 GiB free. Every
+command that goes into the VM on a Mac goes through a *runner* instead: a
+program of yours that executes its arguments as root inside that build root
+(for example a small `chroot`/`systemd-nspawn`/`unshare` wrapper). The runner
+is operator tooling and is not part of this repository.
+
+```sh
+make NUKE_HOST=native LIMA="sudo /path/to/runner --" NUKE_XCC=0 all
+make NUKE_HOST=native LIMA="sudo /path/to/runner --" NUKE_XCC=0 desktop BATCH="10 20"
+```
+
+- `make vm` does not call `limactl`: it only runs
+  `$(LIMA) sudo bash /nukeos/build/scripts/host/vm-provision.sh` (Debian
+  packages; the build root needs `sudo`). Every other stage uses `$(LIMA)` as
+  on a Mac, so the chroot stages follow automatically.
+- `NUKE_XCC=0` is right on x86_64: `make xcc` exists only to speed up the
+  emulated x86_64 chroot on an aarch64 VM; on x86_64 the chroot's own
+  compiler already runs natively.
+- `make check` reports "native x86_64 host" instead of the Rosetta check and
+  accepts any block-device-backed root. `vm-provision.sh` sets up Rosetta,
+  `rosettad` and the 8 GiB `/swapfile` only on aarch64 and never calls
+  `systemctl` on x86_64.
+- The QEMU test targets use `caffeinate -i` only where it exists (macOS).
+- Without `NUKE_HOST=native` (default `NUKE_HOST=lima`) nothing changes on a Mac.
 
 ## Pipeline
 
