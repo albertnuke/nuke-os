@@ -157,6 +157,9 @@ EOF
   : > /etc/machine-id
   ln -sf /etc/machine-id /var/lib/dbus/machine-id
   rm -f /root/.bash_history /etc/ssh/ssh_host_* 2>/dev/null || true
+  # alsa-ucm-conf used to be unpacked with the tarball's owner (uid/gid 50501,
+  # a build-host uid; SENTINEL F14): system data belongs to root.
+  [[ ! -d /usr/share/alsa ]] || chown -R root:root /usr/share/alsa
   ldconfig
   echo "nukeos $ver $(date -u +%FT%TZ)" > /etc/nukeos-build
 }
