@@ -12,27 +12,28 @@ installer.
 
 ![Nuke OS desktop: the Ion Night wallpaper and the Reactor Islands dock](docs/screenshots/preview-desktop.jpg)
 
-<sub>Configuration preview on v0.2.1, not a final build: the v0.2.1 live
-system with this repository's desktop configuration applied.</sub>
+<sub>Configuration preview, not a screenshot of the 0.3.0 ISO: the v0.2.1
+live system with this repository's desktop configuration applied.</sub>
 
 > [!WARNING]
-> **Alpha software.** The version in this repository, **0.3.0** (the "Ion"
-> desktop overhaul), **has not been built into an ISO yet**; the screenshots
-> on this page are configuration previews. The last built release is
-> **0.2.1** (2026-11-29). 0.2.1 passed the recorded boot, desktop and
-> install tests in QEMU, BIOS and UEFI (`tests/results/`); 0.3.0 has no
-> recorded test results yet. Real hardware: one user report from a laptop
-> (it led to the 0.2.1 fixes); the fixes are verified only in QEMU. Start the
-> live system before installing, keep backups, and read
-> [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+> **Alpha software.** **0.3.0** (the "Ion" desktop overhaul) is out as the
+> pre-release
+> [**v0.3.0-alpha.1**](https://github.com/albertnuke/nuke-os/releases/tag/v0.3.0-alpha.1).
+> Its ISO boots to the live desktop in QEMU under both BIOS and UEFI; real
+> hardware is still mostly untested (one user report from a laptop, which led
+> to the 0.2.1 fixes). Start the live system before installing, keep backups,
+> don't put sensitive data on it, and read the [known issues](#known-issues).
 
 ## Contents
 
 - [The new look](#the-new-look)
+- [Release](#release)
 - [Features](#features)
 - [System requirements](#system-requirements)
 - [Download and flash a USB stick](#download-and-flash-a-usb-stick)
 - [Install](#install)
+- [Known issues](#known-issues)
+- [Roadmap](#roadmap)
 - [Build it yourself](#build-it-yourself)
 - [Documentation](#documentation)
 - [Contributing and security](#contributing-and-security)
@@ -55,8 +56,8 @@ it lives in [`branding/`](branding/README.md).
 | **Login screen**: a large stacked clock over a glass card. | |
 
 <sub>Like the desktop above, these are configuration previews on v0.2.1,
-not a final build. In the launcher and windows previews the network icon in
-the tray is still nm-tray's grey fallback tile; the fix (`nm-tray-start`,
+not screenshots of the 0.3.0 ISO. In the launcher and windows previews the
+network icon in the tray is still nm-tray's grey fallback tile; the fix (`nm-tray-start`,
 see [CHANGELOG.md](CHANGELOG.md)) came later and shows in the desktop
 preview at the top. The login screen is a live
 preview of the login theme; the lock screen's matching clock needs a
@@ -95,17 +96,41 @@ These were captured on the built 0.2.1 ISO, before the Ion overhaul.
 
 </details>
 
+## Release
+
+The current release is the pre-release **Nuke OS 0.3.0 Alpha 1**, tag
+[`v0.3.0-alpha.1`](https://github.com/albertnuke/nuke-os/releases/tag/v0.3.0-alpha.1).
+
+| | |
+|---|---|
+| Image | `NukeOS-x86_64.iso`, 1,640,871,936 bytes (about 1.64 GB) |
+| Checksum file | `NukeOS-x86_64.iso.sha256` |
+| SHA-256 | `7cfd72ccfa3a04747ec0c5dba05f9ea29d2306bf417aca19fc7c38f55585ad89` |
+| Volume label | `NUKEOS_01` |
+| Kernel | Linux 6.18.66 LTS |
+| Tested | boots to the live desktop (autologin as `nuke`) in QEMU under both BIOS and UEFI; real hardware mostly untested |
+
+It ships LXQt 2.4 on labwc 0.20 (Wayland), the Calamares 3.4.3 installer
+("Nuke Installer"), the Ion look with the KvNuke Kvantum theme, Flatpak 1.18
+with Flathub, and the `nuke` command and the Nuke Software store for apps.
+
+The `main` branch has moved on since the release: it already contains work
+for 0.4 (pacman 7.1.0 in the build and a packaging stage) that is **not in
+the 0.3.0 ISO** and has not been built into any released image.
+
 ## Features
 
 - **Desktop:** LXQt 2.4 on labwc 0.20 (Wayland), XWayland for X11 apps,
   SDDM login, Qt 6.11; Inter and JetBrains Mono fonts.
-- **Installer:** Calamares 3.4 ("Nuke Installer") in the Nuke OS theme:
+- **Installer:** Calamares 3.4.3 ("Nuke Installer") in the Nuke OS theme:
   erase a disk (tested) or partition by hand; install alongside another
   system is offered but not yet tested; ext4; UEFI and BIOS; GRUB lists other
   systems (Windows). No disk encryption yet.
-- **Applications:** Flatpak with Flathub, through **Nuke Software** (search,
-  install, update, remove) or the `nuke` command (`nuke install firefox`).
-  Apps install for your account without a password.
+- **Applications:** Flatpak 1.18 with Flathub, through **Nuke Software**
+  (search, install, update, remove) or the `nuke` command
+  (`nuke install firefox`). Apps install for your account without a
+  password. Both handle Flatpak apps from Flathub only; they do not update
+  the base system.
 - **Hardware:** Linux 6.18 LTS configured from a mainstream distribution
   kernel (about 6,350 driver modules), linux-firmware, Intel laptop audio
   firmware (SOF), early CPU microcode (Intel and AMD; untested on real CPUs),
@@ -127,7 +152,8 @@ These were captured on the built 0.2.1 ISO, before the Ion overhaul.
 - **Stability:** compressed swap in RAM (zram) and systemd-oomd.
 
 Not there yet: Secure Boot, disk encryption, updates for the base system
-(apps update through Flathub). See [KNOWN_ISSUES.md](KNOWN_ISSUES.md) and
+(apps update through Flathub). pacman 7.1.0 is in the repository for 0.4, not
+in the 0.3.0 release, and there is no package repository yet. See [KNOWN_ISSUES.md](KNOWN_ISSUES.md) and
 [ROADMAP.md](ROADMAP.md).
 
 ## System requirements
@@ -142,31 +168,34 @@ Not there yet: Secure Boot, disk encryption, updates for the base system
 | Virtual machine | Tested in QEMU only (VirtualBox, VMware and GNOME Boxes are untested): attach the ISO as a CD, give it 4 GB of RAM, enable EFI for a UEFI install |
 
 The build fails if the ISO is larger than 2 GiB (2,147,483,648 bytes);
-GitHub accepts release files under 2 GiB. The 0.2.1 ISO is 1,632,407,552
-bytes.
+GitHub accepts release files under 2 GiB. The 0.3.0 ISO is 1,640,871,936
+bytes (about 1.64 GB).
 
 ## Download and flash a USB stick
 
 ### 1. Download and check the image
 
-From the [Releases page](https://github.com/albertnuke/nuke-os/releases),
-download `NukeOS-x86_64.iso` and `SHA256SUMS` into the same folder and check
-the download. The line for the ISO must say `OK`, or on Windows the two values
-must match. (Builds from 0.3.0 on also write `NukeOS-x86_64.iso.sha256`,
-which checks the same way with `sha256sum -c NukeOS-x86_64.iso.sha256`.)
+From the
+[v0.3.0-alpha.1 release](https://github.com/albertnuke/nuke-os/releases/tag/v0.3.0-alpha.1),
+download `NukeOS-x86_64.iso` and `NukeOS-x86_64.iso.sha256` into the same
+folder and check the download. The result must say `OK`, or on Windows the two
+values must match.
 
 | System | Command, run in that folder |
 |---|---|
-| Linux | `sha256sum -c --ignore-missing SHA256SUMS` |
-| macOS | `shasum -a 256 -c --ignore-missing SHA256SUMS` |
-| Windows (PowerShell) | `Get-FileHash .\NukeOS-x86_64.iso`, then compare with the value in `SHA256SUMS` |
+| Linux | `sha256sum -c NukeOS-x86_64.iso.sha256` |
+| macOS | `shasum -a 256 -c NukeOS-x86_64.iso.sha256` |
+| Windows (PowerShell) | `Get-FileHash .\NukeOS-x86_64.iso`, then compare the `Hash` with the value in `NukeOS-x86_64.iso.sha256` (or in [Release](#release)); case does not matter |
+
+The SHA-256 of the 0.3.0 ISO is
+`7cfd72ccfa3a04747ec0c5dba05f9ea29d2306bf417aca19fc7c38f55585ad89`.
 
 ### 2. Write it to a USB stick
 
 The ISO is a hybrid image: GRUB's `grub-mkrescue` gives it El Torito boot
 records for BIOS and for UEFI (x86_64 and 32-bit) plus a partition table, so
 the same file boots from a CD or, written to the whole stick, from USB. The
-0.2.1 ISO passed its USB boot tests under both BIOS and UEFI in QEMU. The
+0.3.0 ISO boots to the live desktop in QEMU under both BIOS and UEFI. The
 image must be written onto the whole stick; copying the `.iso` file onto
 the stick does not work. **Everything on the stick is erased.**
 
@@ -229,6 +258,39 @@ Something not working on your computer? Open a
 [hardware report](https://github.com/albertnuke/nuke-os/issues/new?template=hardware.md)
 with its make and model: reports from real hardware are the most useful
 contribution right now.
+
+## Known issues
+
+The main ones for 0.3.0; the full list is in
+[KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+
+- **0.3.0 is an alpha pre-release.** Expect bugs; real hardware is mostly
+  untested.
+- **Kernel and library security fixes are behind.** 0.3.0 ships Linux
+  6.18.66. Upstream Linux 6.18.67 fixes a large number of kernel security
+  issues (CVEs) that affect 6.18.66, and some library versions are one
+  release behind their security fixes. 0.3.1 (in progress) updates the kernel
+  to 6.18.67 and refreshes those libraries. There is no base-system update
+  mechanism yet, so getting 0.3.1 means downloading a new ISO.
+- **The live session is open to anyone at the computer.** It logs in
+  automatically as the user `nuke`, which has no password and passwordless
+  `sudo`, so anyone with access to the computer while the live session is
+  running has full control of it. This applies only to the live session:
+  an installed system uses the password you set in the installer, and its
+  root account is locked.
+- **Don't put sensitive data on a live or installed alpha system.**
+
+## Roadmap
+
+Everything below is planned, not released. Details in
+[ROADMAP.md](ROADMAP.md).
+
+| Version | Planned |
+|---|---|
+| 0.3.1 | security and kernel update (in progress) |
+| 0.3.2 | the Nuke design kit and Nuke Weather |
+| 0.4 | the pacman package repository and system updates through `nuke install` / `nuke update` |
+| 0.5 | Nuke Browser and the core apps |
 
 ## Build it yourself
 
