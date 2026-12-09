@@ -16,8 +16,9 @@ its current status. A milestone is reached only when its exit criteria are
 
 A version number names the milestone a build works toward, not one it has
 reached: the `VERSION` stage stays "Alpha (development)" until that
-milestone's scope is tested. The current development build, 0.3.0 (not built
-yet), works toward 0.3, which is in progress.
+milestone's scope is tested. The current development build, 0.3.0 (built and
+released as pre-release v0.3.0-alpha.1 on 2026-12-08), works toward 0.3, which
+is in progress, as is 0.3.1 (security and kernel 6.18.67).
 
 ## 0.1 Alpha exit criteria
 
