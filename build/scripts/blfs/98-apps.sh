@@ -13,7 +13,7 @@
 #   * the apps on the kit (Qt 6 Quick): nuke-welcome, the first-login window,
 #     nuke-weather, nuke-system-monitor, nuke-settings,
 #     nuke-calendar, nuke-screenshot (with grim, which takes the picture),
-#     nuke-clock, nuke-notes;
+#     nuke-clock, nuke-notes, nuke-update-notifier;
 #   * FeatherPad, the text editor (with hunspell, which it needs), LXImage-Qt,
 #     the image viewer, and lxqt-archiver with 7-Zip (zip and 7z files),
 #     Qalculate! with libqalculate, the calculator.
@@ -252,6 +252,7 @@ b_nuke-calendar() { nuke_app calendar; }
 b_nuke-screenshot() { nuke_app screenshot; }
 b_nuke-clock() { nuke_app clock; }
 b_nuke-notes() { nuke_app notes; }
+b_nuke-update-notifier() { nuke_app update-notifier; }
 
 b_featherpad() {
   # The text editor: Nuke OS's colours (patch) and defaults, "Text Editor" in
@@ -362,4 +363,5 @@ step blfs.libqalculate          "eval unpack libqalculate-5.13.2.tar.gz && autob
 step blfs.qalculate-qt          b_qalculate-qt          /usr/bin/qalculate-qt /usr/share/applications/io.github.Qalculate.qalculate-qt.desktop
 step blfs.nuke-clock            b_nuke-clock            /usr/bin/nuke-clock /usr/share/applications/nuke-clock.desktop /usr/share/nukeos/sounds/timer.wav
 step blfs.nuke-notes            b_nuke-notes            /usr/bin/nuke-notes /usr/share/applications/nuke-notes.desktop
+step blfs.nuke-update-notifier  b_nuke-update-notifier  /usr/bin/nuke-update-notifier /usr/share/applications/nuke-update-notifier.desktop
 log "batch 98 (applications) complete"

@@ -881,6 +881,12 @@ def s_bell(off=False):
     return b
 
 
+def s_updates():
+    """Two arrows around a circle, as on the System Updates tile."""
+    return (arc(8, 8, 5.4, 200, 325, 1.7) + arc(8, 8, 5.4, 20, 145, 1.7) +
+            poly([(15.1, 3.4), (14.5, 8.2), (10.6, 5.4)]) + poly([(0.9, 12.6), (1.5, 7.8), (5.4, 10.6)]))
+
+
 def s_wifi(k):
     """k = number of lit arcs, 0-3 (plus the dot); None = offline."""
     out = '<circle cx="8" cy="13" r="1.6" stroke="none"%s/>' % ("" if k else DIM)
@@ -960,6 +966,7 @@ for k, nm in enumerate(("none", "weak", "ok", "good", "excellent")):
         (["network-wireless-acquiring", "network-wireless-acquiring-symbolic"] if k == 1 else []) +
         (["network-wireless-hotspot", "network-wireless-hotspot-symbolic",
           "network-wireless-encrypted", "network-wireless-encrypted-symbolic"] if k == 4 else []))
+_st("software-update-available", lambda: s_updates(), ["software-update-available-symbolic"])
 _st("network-wireless-offline", lambda: s_wifi(None), ["network-wireless-disconnected", "network-wireless-offline-symbolic",
                                                        "network-wireless-disabled", "network-wireless-disconnected-symbolic",
                                                        "network-wireless-disabled-symbolic",
