@@ -85,6 +85,9 @@ Linux build host, on which 0.3.1 was built.
   Debian 13 x86_64 build root through an operator-supplied runner, without
   Lima, Rosetta or the swap file (docs/BUILDING.md). The Lima/macOS path is
   the default and unchanged.
+- `BUILD_REPORT.md` states the actual build host (it said Apple Silicon, Lima
+  and Rosetta for a native build) and records the git commit (SENTINEL S3,
+  partial: `SHA256SUMS` coverage and signing are unchanged).
 
 ### Not changed (still open from the review)
 - No base-system update path (F7), MD5-only upstream checks for most LFS/BLFS

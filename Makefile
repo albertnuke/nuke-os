@@ -99,7 +99,7 @@ iso: vm
 	@$(MAKE) --no-print-directory release-files
 
 release-files:
-	@python3 -I tools/release-files.py
+	@NUKE_HOST=$(NUKE_HOST) python3 -I tools/release-files.py
 
 test:
 	-@$(MAKE) --no-print-directory -k test-bios test-uefi test-usb test-recovery

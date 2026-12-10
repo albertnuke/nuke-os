@@ -8,7 +8,7 @@
   SHA256SUMS             checksums of the ISO and the metadata files
   BUILD_REPORT.md        what was built, how long it took, toolchain versions
 """
-import hashlib, importlib.util, json, os, re, sys, time
+import hashlib, importlib.util, json, os, re, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -50,6 +50,24 @@ def sha256(p):
         for b in iter(lambda: f.read(1 << 20), b''):
             h.update(b)
     return h.hexdigest()
+
+
+def build_host():
+    """The report's host and target lines, for the Makefile's NUKE_HOST (native or lima)."""
+    if os.environ.get('NUKE_HOST') == 'native':
+        return ['- Host: native x86_64 Linux (Debian 13 build root, NUKE_HOST=native); no VM, no Rosetta',
+                '- Target: x86_64; all chapters built natively on x86_64 (chapter 7+ in the chroot)']
+    return ['- Host: Apple Silicon Mac (arm64), macOS; build VM: Lima (Virtualization.framework), Debian 13 aarch64',
+            '- Target: x86_64; chapter 5-6 cross-compiled natively on aarch64, chapter 7+ in an x86_64 chroot run by Rosetta 2 for Linux']
+
+
+def git_commit():
+    """Full hash of the checkout's HEAD, or 'unknown' if git fails."""
+    try:
+        return subprocess.run(['git', '-C', ROOT, 'rev-parse', 'HEAD'], check=True,
+                              capture_output=True, text=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return 'unknown'
 
 
 def main():
@@ -112,8 +130,8 @@ def main():
     rep = [f'# Nuke OS {" ".join(nuke_version())} — build report', '',
            f'Generated {time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())} from build/checkpoints and build/logs.', '',
            '## Environment', '',
-           '- Host: Apple Silicon Mac (arm64), macOS; build VM: Lima (Virtualization.framework), Debian 13 aarch64',
-           '- Target: x86_64; chapter 5-6 cross-compiled natively on aarch64, chapter 7+ in an x86_64 chroot run by Rosetta 2 for Linux',
+           *build_host(),
+           f'- Source: git commit {git_commit()}',
            '- Foundation: Linux From Scratch 13.1 (systemd) + BLFS 13.1; kernel Linux 6.18.67 LTS', '',
            '## Steps', '', f'- compiled steps: {len(done)} of {len(st)}',
            f'- total recorded build time: {total // 3600}h {total % 3600 // 60}m', '',
