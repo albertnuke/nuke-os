@@ -9,9 +9,9 @@
 #   * upstream releases: OSTree, Flatpak (sha256 published with the release);
 #   * nuke-apps: Flathub preconfigured from a pinned copy of its repository
 #     file (no download), the Nuke Software store and the `nuke` command;
-#   * nuke-welcome: the first-login window (Qt 6 Widgets only);
 #   * nuke-ui: the Nuke design kit, QML module Nuke.Ui (branding/design-kit.md);
-#   * nuke-weather: Nuke Weather, the first app on the kit (Qt 6 Quick).
+#   * the apps on the kit (Qt 6 Quick): nuke-welcome, the first-login window,
+#     nuke-weather.
 source "$(dirname "$0")/../lib/common.sh"
 source "$NUKE_SCRIPTS/lib/blfs.sh"
 
@@ -208,16 +208,15 @@ b_nuke-apps() {
   [[ -x /usr/bin/nuke-software ]]
 }
 
-b_nuke-welcome() {
-  # The first-login window (applications/welcome): links to the installer
-  # (live system), Wi-Fi, Displays, Software, Settings and the getting-started
-  # guide; started once per user through XDG autostart.
-  local A=$NUKE_ROOT/applications/welcome
-  mkdir -p "$NUKE_STEP_SRC/nuke-welcome"; cd "$NUKE_STEP_SRC/nuke-welcome"
+# nuke_app DIR — build and install applications/DIR, an app on the design kit.
+# Its icon is also in the Nuke icon theme (95-branding.sh).
+nuke_app() {
+  local A=$NUKE_ROOT/applications/$1
+  mkdir -p "$NUKE_STEP_SRC/nuke-$1"; cd "$NUKE_STEP_SRC/nuke-$1"
   cmake "$A" -G Ninja -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=None
   ninja
   ninja install
-  desktop-file-validate /usr/share/applications/nuke-welcome.desktop /etc/xdg/autostart/nuke-welcome-autostart.desktop
+  desktop-file-validate "/usr/share/applications/nuke-$1.desktop"
 }
 
 b_nuke-ui() {
@@ -233,16 +232,15 @@ b_nuke-ui() {
   [[ ! -e /usr/bin/nuke-ui-gallery ]]
 }
 
-b_nuke-weather() {
-  # Nuke Weather (applications/weather): needs Nuke.Ui above at build and run
-  # time. Its icon is also in the Nuke icon theme (95-branding.sh).
-  local A=$NUKE_ROOT/applications/weather
-  mkdir -p "$NUKE_STEP_SRC/nuke-weather"; cd "$NUKE_STEP_SRC/nuke-weather"
-  cmake "$A" -G Ninja -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=None
-  ninja
-  ninja install
-  desktop-file-validate /usr/share/applications/nuke-weather.desktop
+b_nuke-welcome() {
+  # The Welcome Center (applications/welcome), started once per user through
+  # XDG autostart. Needs Nuke.Ui above at build and run time, like every app
+  # below.
+  nuke_app welcome
+  desktop-file-validate /usr/share/applications/nuke-welcome.desktop /etc/xdg/autostart/nuke-welcome-autostart.desktop
 }
+
+b_nuke-weather() { nuke_app weather; }
 
 step blfs.libgpg-error          b_libgpg-error          /usr/lib/libgpg-error.so
 step blfs.libassuan             b_libassuan             /usr/lib/libassuan.so
@@ -273,7 +271,7 @@ step blfs.xdg-desktop-portal    b_xdg-desktop-portal    /usr/libexec/xdg-desktop
 step blfs.xdg-desktop-portal-lxqt "cm xdg-desktop-portal-lxqt-1.4.0.tar.xz" /usr/libexec/xdg-desktop-portal-lxqt
 step blfs.pacman                b_pacman                /usr/bin/pacman /usr/bin/repo-add /usr/bin/pacman-key /etc/pacman.conf
 step blfs.nuke-apps             b_nuke-apps             /usr/bin/nuke /usr/bin/nuke-software
-step blfs.nuke-welcome          b_nuke-welcome          /usr/bin/nuke-welcome /etc/xdg/autostart/nuke-welcome-autostart.desktop
 step blfs.nuke-ui               b_nuke-ui               /usr/lib/qt6/qml/Nuke/Ui/qmldir /usr/lib/qt6/qml/Nuke/Ui/libnukeui.so
+step blfs.nuke-welcome          b_nuke-welcome          /usr/bin/nuke-welcome /etc/xdg/autostart/nuke-welcome-autostart.desktop
 step blfs.nuke-weather          b_nuke-weather          /usr/bin/nuke-weather /usr/share/applications/nuke-weather.desktop /usr/share/icons/hicolor/scalable/apps/nuke-weather.svg
 log "batch 98 (applications) complete"

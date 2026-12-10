@@ -1,10 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=Welcome
+Name=Welcome Center
 GenericName=First steps
 Comment=Install, join Wi-Fi, set up displays, get apps and learn the shortcuts
 Exec=nuke-welcome
 Icon=nukeos
 Terminal=false
 Categories=Utility;Documentation;Qt;
-Keywords=welcome;start;help;getting started;first steps;shortcuts;tour;
+Keywords=welcome;start;help;getting started;first steps;shortcuts;tour;credits;
+StartupWMClass=nuke-welcome
