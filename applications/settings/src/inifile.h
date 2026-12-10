@@ -10,5 +10,6 @@
 QByteArray withKeys(const QByteArray &text, const QByteArray &group, const QList<QPair<QByteArray, QByteArray>> &keys);
 
 // The same on a file (created with its folder if needed, replaced at once or
-// not at all). A link is followed, not replaced.
-bool setKeys(const QString &path, const QByteArray &group, const QList<QPair<QByteArray, QByteArray>> &keys);
+// not at all). False, and nothing is changed, if the path is a link, which could
+// lead to any other file, no regular file, or larger than maxBytes.
+bool setKeys(const QString &path, const QByteArray &group, const QList<QPair<QByteArray, QByteArray>> &keys, qint64 maxBytes = 1024 * 1024);

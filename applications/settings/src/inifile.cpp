@@ -45,23 +45,25 @@ QByteArray withKeys(const QByteArray &text, const QByteArray &group, const QList
     return lines.join('\n') + '\n';
 }
 
-bool setKeys(const QString &path, const QByteArray &group, const QList<QPair<QByteArray, QByteArray>> &keys)
+bool setKeys(const QString &path, const QByteArray &group, const QList<QPair<QByteArray, QByteArray>> &keys, qint64 maxBytes)
 {
     const QFileInfo info(path);
-    const QString target = info.isSymLink() ? info.symLinkTarget() : path;
+    if (info.isSymLink() || (info.exists() && !info.isFile()))
+        return false;
     QByteArray before;
-    QFile f(target);
-    if (f.exists()) {
+    if (info.exists()) {
+        QFile f(path);
         if (!f.open(QIODevice::ReadOnly))
             return false;
-        before = f.readAll();
-        f.close();
+        before = f.read(maxBytes + 1);
+        if (before.size() > maxBytes || f.error() != QFile::NoError)
+            return false;
     }
     const QByteArray after = withKeys(before, group, keys);
     if (after == before)
         return true;
-    if (!QDir().mkpath(QFileInfo(target).absolutePath()))
+    if (!QDir().mkpath(info.absolutePath()))
         return false;
-    QSaveFile out(target);
+    QSaveFile out(path);
     return out.open(QIODevice::WriteOnly) && out.write(after) == after.size() && out.commit();
 }
