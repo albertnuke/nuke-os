@@ -288,8 +288,13 @@ b_nuke-branding() {
   [[ $(fc-match sans-serif) == Inter* && $(fc-match monospace) == JetBrainsMono* ]]
   [[ $(fc-match system-ui) == Inter* ]]
 
-  # Terminal: Nuke colour scheme, JetBrains Mono, no tab bar for one tab.
-  install -vm644 "$B/qterminal/Nuke.colorscheme" /usr/share/qtermwidget6/color-schemes/
+  # Nuke Terminal: QTerminal with the Nuke colour schemes (NukeLight is there
+  # to choose), JetBrains Mono, no tab bar for one tab, its own name and icon.
+  install -vm644 "$B"/qterminal/{Nuke,NukeLight}.colorscheme /usr/share/qtermwidget6/color-schemes/
+  sed -i -f "$B/qterminal/nuke-terminal.sed" /usr/share/applications/qterminal.desktop /usr/share/applications/qterminal-drop.desktop
+  grep -qx 'Name=Nuke Terminal' /usr/share/applications/qterminal.desktop
+  grep -qx 'Name=Nuke Terminal (drop-down)' /usr/share/applications/qterminal-drop.desktop
+  desktop-file-validate /usr/share/applications/qterminal.desktop /usr/share/applications/qterminal-drop.desktop
   install -vDm644 "$B/qterminal/qterminal.ini" /etc/xdg/qterminal.org/qterminal.ini
   grep -q '^MenuVisible=false$' /etc/xdg/qterminal.org/qterminal.ini
 

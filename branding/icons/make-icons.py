@@ -444,7 +444,7 @@ def g_archive():
 APPS = {
     # name: (hue, glyph, aliases)
     "system-file-manager": ("ion", g_files, ["pcmanfm-qt", "file-manager", "org.xfce.thunar", "folder-manager"]),
-    "utilities-terminal": ("graphite", g_terminal, ["qterminal", "terminal", "org.gnome.Terminal", "xterm"]),
+    "nuke-terminal": ("graphite", g_terminal, ["utilities-terminal", "qterminal", "terminal", "org.gnome.Terminal", "xterm"]),
     "accessories-text-editor": ("amber", g_editor, ["text-editor", "gvim", "vim", "org.gnome.TextEditor", "featherpad"]),
     "system-software-install": ("green", g_store, ["system-software-update", "software-store", "nuke-software"]),
     "preferences-system": ("slate", g_gear, ["lxqt-config", "systemsettings", "preferences-desktop",
