@@ -166,7 +166,7 @@
       <action name="Execute" command="lxqt-runner" />
     </keybind>
     <keybind key="W-i">
-      <action name="Execute" command="lxqt-config" />
+      <action name="Execute" command="nuke-settings" />
     </keybind>
     <keybind key="W-p">
       <action name="Execute" command="nuke-displays" />

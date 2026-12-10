@@ -323,8 +323,8 @@ b_nuke-branding() {
   # The dock clock: time over date as rich text (lxqt-panel worldclock advanced format).
   grep -q '^useAdvancedManualFormat=true$' /etc/xdg/lxqt/panel.conf
   grep -q "^customFormat=\"'<span .*'HH:mm'.*'ddd d MMM'" /etc/xdg/lxqt/panel.conf
-  # (The Nuke Software launcher is built later, in batch 98; finalize.sh checks it.)
-  for s in pcmanfm-qt qterminal lxqt-config; do
+  # (The Nuke apps are built later, in batch 98; finalize.sh checks their launchers.)
+  for s in pcmanfm-qt qterminal; do
     [[ -f /usr/share/applications/$s.desktop ]] || die "panel launcher $s.desktop missing"
   done
   sed -e 's|^Wallpaper=.*|Wallpaper=/usr/share/backgrounds/nukeos/nukeos-wallpaper-midnight.png|' \

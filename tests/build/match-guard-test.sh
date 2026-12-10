@@ -44,7 +44,7 @@ expect_failure "cannot search $tmp/missing" "$tmp/missing" "$slide_re"
 # Today's inputs pass, with the expected number of entries.
 launchers=$(run_guard "$root/branding/lxqt/panel.conf" "$panel_re")
 n=$(wc -l <<< "$launchers")
-(( n == 13 )) || die "expected 13 panel launchers, got $n"
+(( n == 15 )) || die "expected 15 panel launchers, got $n"
 for l in $launchers; do [[ ${l#*=} == /usr/share/applications/*.desktop ]] || die "bad launcher line $l"; done
 slides=$(run_guard "$root/branding/installer/branding/branding.desc" "$slide_re")
 (( $(sort -u <<< "$slides" | wc -l) >= 1 )) || die "expected slides in branding.desc"
