@@ -16,10 +16,10 @@ its current status. A milestone is reached only when its exit criteria are
 
 A version number names the milestone a build works toward, not one it has
 reached: the `VERSION` stage stays "Alpha (development)" until that
-milestone's scope is tested. 0.3.0 was built and released as GitHub
-pre-release v0.3.0-alpha.1 (2026-12-08). The current development build,
-0.3.1 (a security refresh of 0.3.0, not built yet), works toward 0.3, which
-is in progress.
+milestone's scope is tested. 0.3.0 (built and released as pre-release
+v0.3.0-alpha.1 on 2026-12-08) works toward 0.3, which is in progress, as does
+the current development build, 0.3.1 (a security refresh of 0.3.0 with kernel
+6.18.67, not built yet).
 
 | Build | Status |
 |---|---|

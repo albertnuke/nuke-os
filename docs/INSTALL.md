@@ -1,9 +1,16 @@
 # Installing Nuke OS
 
 Nuke OS is **alpha software**. 0.2.1 passed the recorded boot, desktop and
-install tests in QEMU, BIOS and UEFI (`tests/results/`); 0.3.0 (pre-release
-v0.3.0-alpha.1) was boot-tested in QEMU, BIOS and UEFI; 0.3.1 is not built yet. Real hardware: one user report from a laptop; the
-fixes are verified only in QEMU. Before
+install tests in QEMU, BIOS and UEFI (`tests/results/`). 0.3.0 is out as the
+[v0.3.0-alpha.1 pre-release](https://github.com/albertnuke/nuke-os/releases/tag/v0.3.0-alpha.1)
+(`NukeOS-x86_64.iso`, 1,640,871,936 bytes, volume label `NUKEOS_01`). It was
+boot-tested in QEMU (q35), live boot only: under BIOS (SeaBIOS) it reached
+the GRUB menu in about 2 s and the live autologin as `nuke` in about 40 s;
+under UEFI (OVMF/edk2) GRUB in about 4 s and the autologin in about 40 s; both
+reached the LXQt/labwc live desktop. Installing 0.3.0 to disk has **not been
+tested**, and `tests/results/` holds only the 0.2.1 results. 0.3.1 (a security
+refresh of 0.3.0) is not built yet. Real hardware:
+one user report from a laptop; the fixes are verified only in QEMU. Before
 installing on a computer you use: back up everything on it, and read
 [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
 
@@ -21,16 +28,21 @@ installing on a computer you use: back up everything on it, and read
 
 ## 1. Download and check the image
 
-Download `NukeOS-x86_64.iso` and `SHA256SUMS` from the release page, put them
-in the same folder and check the download:
+Download `NukeOS-x86_64.iso` and `NukeOS-x86_64.iso.sha256` from the
+[v0.3.0-alpha.1 release](https://github.com/albertnuke/nuke-os/releases/tag/v0.3.0-alpha.1),
+put them in the same folder and check the download there:
 
 ```bash
-sha256sum -c --ignore-missing SHA256SUMS
+sha256sum -c NukeOS-x86_64.iso.sha256
 ```
 
-The line for `NukeOS-x86_64.iso` must say `OK`. On macOS use
-`shasum -a 256 -c --ignore-missing SHA256SUMS`; on Windows,
-`Get-FileHash NukeOS-x86_64.iso` in PowerShell, and compare with the file.
+The result must say `OK`. On macOS use
+`shasum -a 256 -c NukeOS-x86_64.iso.sha256`; on Windows, run
+`Get-FileHash .\NukeOS-x86_64.iso` in PowerShell and compare the `Hash` with
+the value in `NukeOS-x86_64.iso.sha256` (case does not matter).
+
+The SHA-256 of the 0.3.0 ISO is
+`7cfd72ccfa3a04747ec0c5dba05f9ea29d2306bf417aca19fc7c38f55585ad89`.
 
 ## 2. Make a bootable USB stick
 

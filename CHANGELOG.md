@@ -84,12 +84,15 @@ host, on which 0.3.1 is to be built.
 
 ## 0.3.0 Alpha (development build), released 2026-12-08 as pre-release v0.3.0-alpha.1: desktop overhaul
 
-**Built and released** as GitHub pre-release **v0.3.0-alpha.1**
-(2026-12-08): `NukeOS-x86_64.iso`, 1,640,871,936 bytes, volume label
-`NUKEOS_01`, SHA-256 `7cfd72cc…ad89`; boot-tested under QEMU, BIOS and UEFI.
-The number 0.3.0 (first planned as 0.2.2) is a development build toward the
-0.3 milestone, which is still in progress (ROADMAP.md). A post-release
-security review (SENTINEL, 2026-12-08) led to the 0.3.1 refresh above.
+Built and published as the GitHub pre-release
+[v0.3.0-alpha.1](https://github.com/albertnuke/nuke-os/releases/tag/v0.3.0-alpha.1)
+on 2026-12-08: `NukeOS-x86_64.iso`, 1,640,871,936 bytes, SHA-256
+`7cfd72ccfa3a04747ec0c5dba05f9ea29d2306bf417aca19fc7c38f55585ad89`
+(volume label `NUKEOS_01`). The ISO boots to the live desktop in QEMU under
+both BIOS and UEFI; installing 0.3.0 to disk has not been tested. The number
+0.3.0 (first planned as 0.2.2) is a development build toward the 0.3
+milestone, which is still in progress (ROADMAP.md). A post-release security
+review (SENTINEL, 2026-12-08) led to the 0.3.1 refresh above.
 
 ### Security
 - Linux 6.18.66 LTS (was 6.18.65), OpenSSL 4.0.4 (was 4.0.1), curl 8.23.0
