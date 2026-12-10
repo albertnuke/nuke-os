@@ -29,9 +29,10 @@ live system with this repository's desktop configuration applied.</sub>
 > security issues (CVEs) that affect 6.18.66, and some libraries are behind
 > their security fixes. The version in this repository, **0.3.1** (a security
 > refresh of 0.3.0, in progress), updates the kernel to 6.18.67 and those
-> libraries ([CHANGELOG.md](CHANGELOG.md)) but **has not been built into an
-> ISO yet**; there is no base-system update mechanism yet, so 0.3.1
-> means downloading a new ISO. The live session logs in automatically as
+> libraries ([CHANGELOG.md](CHANGELOG.md)) but **has been built and tested in
+> QEMU, but is not yet released**; there is no base-system update mechanism
+> yet, so 0.3.1 means downloading a new ISO.
+> The live session logs in automatically as
 > `nuke`, with no password and passwordless `sudo`, so anyone at the computer
 > has full control of it (live session only: an installed system uses the
 > password you set in the installer, and its root account is locked). Start
