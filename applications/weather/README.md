@@ -2,7 +2,8 @@
 
 Current conditions, the next 24 hours and a 7-day forecast for the cities you
 choose, in °C and km/h or °F and mph. Data by [Open-Meteo.com](https://open-meteo.com/)
-(CC BY 4.0, free for non-commercial use, no key).
+(CC BY 4.0, no key). Its free service is for non-commercial use; Nuke OS is
+non-commercial, and its maintainer approved using it (December 2026).
 
 - The first run asks for a city. Your location is never looked up. Up to
   eight cities are remembered, the last one chosen is shown.

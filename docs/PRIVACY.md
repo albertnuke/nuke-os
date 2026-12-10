@@ -36,7 +36,7 @@ Nothing else contacts the network unless you start a program that does.
 
 Nuke Weather never looks up your location, and nothing runs after its window
 is closed. Its data is Open-Meteo's, licensed CC BY 4.0; the free service is
-for non-commercial use (<https://open-meteo.com/en/terms>).
+for non-commercial use (<https://open-meteo.com/en/terms>), which Nuke OS is.
 
 There is no background update check and no automatic installation: Nuke
 Software and `nuke` run only when you start them. Flathub is set up from a
