@@ -36,6 +36,10 @@ jobs:
         run: bash tests/build/tray-icons-test.sh
       - name: Design kit tokens match the branding, no colour literals in its apps
         run: bash tests/build/design-kit-test.sh
+      - name: Nuke apps have a build step, a valid desktop file and an icon
+        run: |
+          sudo apt-get install -y --no-install-recommends desktop-file-utils
+          bash tests/build/apps-test.sh
       - name: nm-tray autostart wrapper (installed, restarts only on the grey tile)
         run: bash tests/build/nm-tray-start-test.sh
       - name: Every source has a declared license
