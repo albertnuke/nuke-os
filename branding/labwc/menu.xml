@@ -47,7 +47,7 @@
   <item label="Files" icon="system-file-manager"><action name="Execute" command="pcmanfm-qt" /></item>
   <item label="Nuke Software" icon="system-software-install"><action name="Execute" command="nuke-software" /></item>
   <separator />
-  <item label="Settings" icon="preferences-system"><action name="Execute" command="lxqt-config" /></item>
+  <item label="Settings" icon="nuke-settings"><action name="Execute" command="nuke-settings" /></item>
   <item label="Displays" icon="preferences-desktop-display"><action name="Execute" command="nuke-displays" /></item>
   <item label="Wi-Fi" icon="network-wireless"><action name="Execute" command="nuke-wifi" /></item>
   <separator />

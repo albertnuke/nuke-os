@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+GenericName=System settings
+Comment=Appearance, displays, network, sound, keyboard, power, users and more
+Exec=nuke-settings
+Icon=nuke-settings
+Terminal=false
+Categories=Settings;Qt;
+Keywords=settings;preferences;control;configuration;dark;theme;accent;wallpaper;about;version;
+StartupWMClass=nuke-settings
+Actions=Appearance;About;
+
+[Desktop Action Appearance]
+Name=Appearance
+Exec=nuke-settings appearance
+
+[Desktop Action About]
+Name=About this computer
+Exec=nuke-settings about

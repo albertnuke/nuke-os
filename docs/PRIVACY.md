@@ -20,6 +20,8 @@ default and need explicit consent.
   each time the network changes.
 - The `make-ca` timer that downloads Mozilla's certificate list is not
   enabled. Certificates are updated with the system.
+- The image viewer (LXImage-Qt) is built without its "Upload" menu entry, which
+  would send the picture to imgbb.com.
 - `fastfetch`/`neofetch` use no module that looks up your public IP.
 
 Nothing else contacts the network unless you start a program that does.
@@ -30,7 +32,17 @@ Nothing else contacts the network unless you start a program that does.
 |---|---|---|
 | Flathub (`dl.flathub.org`), from **Nuke Software** | each time you open it: the application catalogue is refreshed | an ordinary HTTPS download; Flatpak sends no account or identifier. Flathub counts downloads per application from its server logs. |
 | Flathub, from Nuke Software or `nuke install/update` | when you install or update an application | as above |
+| Open-Meteo (`geocoding-api.open-meteo.com`), from **Nuke Weather** | when you search for a city, after a short pause in typing | the text you typed, over HTTPS. No account, key, cookie or identifier; the language sent is always English. |
+| Open-Meteo (`api.open-meteo.com`), from Nuke Weather | when you open it with a city chosen, pick a city or press Refresh, and every 30 minutes while it is open | the chosen city's coordinates (from the search, not your own position). As with any web request, the server sees your IP address. |
+| Exchange rate sources (the European Central Bank and others), from **Calculator** | only if you convert currencies, its rates are over a week old, and you answer Yes to "Update exchange rates?"; or from its menu | an ordinary HTTPS download, nothing about you or your calculation |
 | Applications you install | when you run them | depends on the application (a browser, for example) |
+
+Nuke Weather never looks up your location, and nothing runs after its window
+is closed. Its data is Open-Meteo's, licensed CC BY 4.0; the free service is
+for non-commercial use (<https://open-meteo.com/en/terms>), which Nuke OS is.
+For development, the environment variable `NUKE_WEATHER_API_BASE` sends these
+requests to a test server instead; only a server on the same computer is
+accepted. Nuke OS does not set it.
 
 There is no background update check and no automatic installation: Nuke
 Software and `nuke` run only when you start them. Flathub is set up from a
@@ -44,5 +56,12 @@ nothing either.
 
 - `/etc/machine-id` is empty in the image, so every live boot gets a new random
   ID.
+- Nuke Weather keeps the cities you chose in `~/.config/nukeos/weather.conf`
+  and their last forecasts in `~/.cache/nukeos/nuke-weather/`. Removing a city
+  in the app deletes both. If the forecast file cannot be deleted (a read-only
+  or damaged disk, for example), the app does not say so and the file stays
+  until you delete it.
+- Nuke Screenshot saves pictures to `Pictures/Screenshots`; only your account
+  can read them.
 - Core dumps are discarded (`Storage=none`).
 - The journal is capped at 256 MB and kept locally only (not forwarded).

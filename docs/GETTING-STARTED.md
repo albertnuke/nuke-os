@@ -12,9 +12,12 @@ removable media appear in the Files side pane.
 - **Screens**: **Displays** arranges monitors and sets resolution and scale.
 - **Apps**: **Nuke Software** installs applications from Flathub. In a
   terminal: `nuke search NAME`, `nuke install NAME`, `nuke help`.
-- **Look and feel**: **Settings** → Appearance (theme, icons, fonts),
-  Keyboard and Mouse, Power Management, Session Settings. Right-click the
-  desktop → Desktop Preferences for the wallpaper (Nuke OS ships three).
+- **Look and feel**: **Settings** (Super+I) has the dark or light theme, the
+  accent colour and the wallpaper, and leads to the sound, keyboard, power
+  and other system settings. **Reset desktop layout** on its Appearance page
+  goes back to the dock, Files view and shortcuts of a new account, after a backup.
+- **Calendar**, **Clock**, **Notes**, **Weather**, **Calculator**, **System Monitor** and
+  **Screenshot** are in the menu. Calendar and Notes keep what you write on this computer.
 - **Live system only**: **Install Nuke OS** on the desktop puts the system on
   this computer's disk.
 
@@ -28,6 +31,9 @@ removable media appear in the Files side pane.
 | Super+Space, Alt+F2 | run a command |
 | Super+I | settings |
 | Super+P | displays |
+| Print | screenshot |
+| Shift+Print | screenshot of a part of the screen |
+| Alt+Print | screenshot of one window |
 | Super+L, Ctrl+Alt+L | lock the screen |
 | Super+D | show the desktop |
 | Super+Left / Super+Right | snap the window to the left / right half |
@@ -48,8 +54,15 @@ and press Ctrl+Shift+R to apply.
 
 ## Good to know
 
-- Text files open in **Text Editor** (nano in a terminal: Ctrl+O saves,
-  Ctrl+X quits).
+- Text files open in **Text Editor** (FeatherPad). In a terminal there are
+  `nano` (Ctrl+O saves, Ctrl+X quits) and `vim`.
+- **F2** in Text Editor checks the spelling, in Canadian English at first. For
+  American English or French choose `en_US.dic` or `fr_CA.dic` in
+  `/usr/share/hunspell` under Options, Preferences, Text, Spell Checking. `fr_CA`
+  is the dictionary made in France: there is no separate one for Canadian French.
+- Pictures open in **Image Viewer**, zip, 7z and tar files in **Archives**.
+  Right-click files in Files to pack or unpack them. RAR files need an app
+  from Nuke Software.
 - The screen locks after 10 minutes without input and before suspend.
 - Administration uses `sudo` in a terminal; the root account is locked.
 - More: `LIVE.md`, `SECURITY.md` and `KNOWN_ISSUES.md` in

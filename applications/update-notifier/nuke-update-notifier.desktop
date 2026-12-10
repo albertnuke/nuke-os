@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=System Updates
+Comment=How Nuke OS and your apps are updated
+Exec=nuke-update-notifier
+Icon=nuke-update-notifier
+Terminal=false
+Categories=System;Qt;
+Keywords=update;upgrade;version;release;
+StartupWMClass=nuke-update-notifier

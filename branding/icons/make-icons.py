@@ -26,6 +26,10 @@ Style rules (palette "Ion", branding/README.md):
     an app tile; at 75 % it is 27 px there and 12 px in 16 px menus.
     Every name a tray program asks for is listed in tray-icon-names.txt
     and checked by tests/build/tray-icons-test.sh.
+  * Weather (freedesktop weather-* names, used by Nuke Weather): no tile, the
+    sky itself in colour: an amber sun, a pale indigo moon, a grey-blue cloud
+    dark enough for a white card and light enough for a graphite one, Ion
+    Blue rain. Nuke Weather also bundles these files as its fallback.
   * Reactor Cyan (#22D3EE) is not used: it belongs to the logo artwork only.
 Qt draws these with its SVG Tiny 1.2 renderer: no filters, masks or CSS;
 gradients, opacity, paths, rects, circles only. Each file defines its own
@@ -368,18 +372,107 @@ def g_install():
             '<circle cx="42" cy="43" r="2" fill="#1A4FD0" stroke="none"/>')
 
 
+CLOUD = ("M {0} 47 C {1} 47 {2} 42.5 {2} 37 C {2} 31.8 {3} 27.6 {4} 27.1 C {5} 20.6 {6} 16 {7} 16 "
+         "C {8} 16 {9} 20.7 {10} 26.9 C {11} 27.4 {12} 31.4 {12} 36.8 C {12} 42.5 {13} 47 {14} 47 Z").format(
+             18, 12.5, 8, 12, 17, 18.5, 24, 31, 38.5, 44, 45.3, 51.5, 56, 51.5, 46)
+
+
+def g_weather():
+    """A sun behind a cloud; the cloud's edge is cut out in the tile's hue."""
+    rays = "".join(line([(40 + 11.5 * math.cos(math.radians(a)), 24 + 11.5 * math.sin(math.radians(a))),
+                         (40 + 14.5 * math.cos(math.radians(a)), 24 + 14.5 * math.sin(math.radians(a)))], 3)
+                   for a in (-135, -90, -45, 0, 45))
+    cloud = '<g transform="translate(6.5 17.2) scale(0.68)"><path d="%s"%%s/></g>' % CLOUD
+    return ('<g transform="translate(32 32) scale(0.88) translate(-33.3 -29.8)">'
+            '<circle cx="40" cy="24" r="7.5" stroke="none"/>' + rays +
+            cloud % ' fill="#4587F2" stroke="#4587F2" stroke-width="8"' + cloud % ' stroke="none"' + '</g>')
+
+
+def g_screenshot():
+    """The corners of a selection around a lens."""
+    out = ""
+    for x, y, dx, dy in ((17, 18, 1, 1), (47, 18, -1, 1), (17, 46, 1, -1), (47, 46, -1, -1)):
+        out += line([(x + 7 * dx, y), (x, y), (x, y + 7 * dy)], 3.8)
+    return out + '<circle cx="32" cy="32" r="6.6" fill="none" stroke-width="3.8"/>'
+
+
+def g_clock():
+    return ('<circle cx="32" cy="32" r="14.5" fill="none" stroke-width="3.8"/>' +
+            line([(32, 23.5), (32, 32), (38, 35.5)], 3.6))
+
+
+def g_calendar():
+    """A wall calendar: two rings, a header, days, one of them marked."""
+    days = "".join('<circle cx="%s" cy="%s" r="2" stroke="none"/>' % (n(x), n(y))
+                   for y in (33.5, 40.5) for x in (24, 32, 40) if (x, y) != (40, 40.5))
+    return (line([(25, 14.5), (25, 20)], 3.4) + line([(39, 14.5), (39, 20)], 3.4) +
+            rrect(17, 17.5, 30, 30, 5, F, ' stroke="none"') +
+            '<g fill="#C9303A" stroke="none">' + rrect(17, 25, 30, 2.4, 0, None) + days +
+            rrect(36.4, 36.9, 7.2, 7.2, 2, None) + '</g>')
+
+
+def g_notes():
+    """A sheet with a folded corner and three lines."""
+    return ('<path d="M 22 17 L 42 17 A 3 3 0 0 1 45 20 L 45 36 L 35 47 L 22 47 A 3 3 0 0 1 19 44 L 19 20 '
+            'A 3 3 0 0 1 22 17 Z" stroke="none"/>'
+            '<g fill="#6A3FE0" stroke="#6A3FE0">' + line([(25, 25), (39, 25)], 2.8) +
+            line([(25, 31), (39, 31)], 2.8) + line([(25, 37), (31, 37)], 2.8) +
+            '<path d="M 35 47 L 35 39 A 3 3 0 0 1 38 36 L 45 36 Z" stroke="none" opacity="0.55"/></g>')
+
+
+def g_updates():
+    """Two arrows that chase each other around a circle."""
+    return (arc(32, 32, 13, 200, 335, 4) + arc(32, 32, 13, 20, 155, 4) +
+            poly([(48.5, 20.5), (47, 31.5), (38.5, 25.5)]) + poly([(15.5, 43.5), (17, 32.5), (25.5, 38.5)]))
+
+
+def g_calculator():
+    keys = "".join('<circle cx="%d" cy="%s" r="2.5" stroke="none"/>' % (x, y)
+                   for y in (34, 41.5) for x in (25, 32, 39))
+    return (rrect(18, 16, 28, 32, 4.5, F, ' stroke="none"') +
+            '<g fill="#1A4FD0" stroke="none">' + rrect(22.5, 20.5, 19, 7.5, 2, None) + keys + '</g>')
+
+
+def g_picture():
+    return (rrect(16, 19, 32, 26, 4, "none", ' stroke-width="3.6"') +
+            '<circle cx="25" cy="27.5" r="2.9" stroke="none"/>' +
+            '<path d="M 19.5 41.5 L 28 33.5 L 32 37 L 38.5 29.5 L 44.5 36.5 L 44.5 41.5 Z" stroke="none"/>')
+
+
+def g_users():
+    return ('<circle cx="32" cy="25" r="7" stroke="none"/>'
+            '<path d="M 18 46 C 18 38 24 35 32 35 C 40 35 46 38 46 46 Z" stroke="none"/>')
+
+
+def g_archive():
+    """A box with a lid and a label."""
+    return (rrect(16, 18, 32, 9, 2.5, F, ' stroke="none"') +
+            '<path d="M 18.5 29 L 45.5 29 L 45.5 43 A 3 3 0 0 1 42.5 46 L 21.5 46 A 3 3 0 0 1 18.5 43 Z" stroke="none"/>' +
+            '<g fill="#B06600" stroke="#B06600">' + line([(28, 34.5), (36, 34.5)], 3.2) + '</g>')
+
+
 APPS = {
     # name: (hue, glyph, aliases)
     "system-file-manager": ("ion", g_files, ["pcmanfm-qt", "file-manager", "org.xfce.thunar", "folder-manager"]),
-    "utilities-terminal": ("graphite", g_terminal, ["qterminal", "terminal", "org.gnome.Terminal", "xterm"]),
-    "accessories-text-editor": ("amber", g_editor, ["text-editor", "gvim", "vim", "org.gnome.TextEditor"]),
+    "nuke-terminal": ("graphite", g_terminal, ["utilities-terminal", "qterminal", "terminal", "org.gnome.Terminal", "xterm"]),
+    "accessories-text-editor": ("amber", g_editor, ["text-editor", "gvim", "vim", "org.gnome.TextEditor", "featherpad"]),
     "system-software-install": ("green", g_store, ["system-software-update", "software-store", "nuke-software"]),
-    "preferences-system": ("slate", g_gear, ["lxqt-config", "systemsettings", "preferences-desktop",
-                                             "org.gnome.Settings", "applications-system"]),
+    "nuke-settings": ("slate", g_gear, ["preferences-system", "lxqt-config", "systemsettings", "preferences-desktop",
+                                        "org.gnome.Settings", "applications-system"]),
     "multimedia-volume-control": ("violet", g_mixer, ["pavucontrol", "pavucontrol-qt", "audio-mixer"]),
+    "nuke-weather": ("sky", g_weather, []),
+    "nuke-screenshot": ("red", g_screenshot, ["applets-screenshooter", "org.gnome.Screenshot"]),
+    "nuke-clock": ("indigo", g_clock, ["preferences-system-time", "org.gnome.clocks"]),
+    "nuke-calendar": ("red", g_calendar, ["office-calendar", "x-office-calendar", "org.gnome.Calendar"]),
+    "nuke-notes": ("violet", g_notes, ["org.gnome.Notes"]),
+    "nuke-update-notifier": ("green", g_updates, []),
+    "accessories-calculator": ("ion", g_calculator, ["qalculate-qt", "qalculate", "calc", "org.gnome.Calculator"]),
+    "lximage-qt": ("sky", g_picture, ["multimedia-photo-viewer", "eog", "org.gnome.eog"]),
+    "lxqt-archiver": ("amber", g_archive, ["file-roller", "ark", "utilities-file-archiver", "org.gnome.FileRoller"]),
+    "system-users": ("sky", g_users, ["preferences-system-users", "preferences-desktop-user"]),
     "kvantum": ("violet", g_brush, ["kvantummanager"]),
     "lxqt-about": ("sky", g_info, ["help-about", "dialog-information"]),
-    "utilities-system-monitor": ("green", g_monitor_pulse, ["system-monitor", "qps"]),
+    "nuke-system-monitor": ("green", g_monitor_pulse, ["utilities-system-monitor", "system-monitor", "qps"]),
     "system-shutdown": ("red", g_power, ["lxqt-shutdown", "application-exit"]),
     "system-reboot": ("amber", g_reboot, ["lxqt-reboot", "system-restart"]),
     "system-log-out": ("slate", g_logout, ["lxqt-logout", "system-logout"]),
@@ -392,6 +485,7 @@ APPS = {
     "applications-multimedia": ("violet", g_play_note, []),
     "applications-development": ("graphite", g_code, ["applications-engineering"]),
     "applications-games": ("indigo", g_game, []),
+    "applications-all": ("indigo", g_grid, []),
     "applications-other": ("slate", g_more, []),
     # message boxes and notifications (Qt asks the icon theme for these)
     "dialog-warning": ("amber", g_warning, ["data-warning"]),
@@ -787,6 +881,12 @@ def s_bell(off=False):
     return b
 
 
+def s_updates():
+    """Two arrows around a circle, as on the System Updates tile."""
+    return (arc(8, 8, 5.4, 200, 325, 1.7) + arc(8, 8, 5.4, 20, 145, 1.7) +
+            poly([(15.1, 3.4), (14.5, 8.2), (10.6, 5.4)]) + poly([(0.9, 12.6), (1.5, 7.8), (5.4, 10.6)]))
+
+
 def s_wifi(k):
     """k = number of lit arcs, 0-3 (plus the dot); None = offline."""
     out = '<circle cx="8" cy="13" r="1.6" stroke="none"%s/>' % ("" if k else DIM)
@@ -866,6 +966,7 @@ for k, nm in enumerate(("none", "weak", "ok", "good", "excellent")):
         (["network-wireless-acquiring", "network-wireless-acquiring-symbolic"] if k == 1 else []) +
         (["network-wireless-hotspot", "network-wireless-hotspot-symbolic",
           "network-wireless-encrypted", "network-wireless-encrypted-symbolic"] if k == 4 else []))
+_st("software-update-available", lambda: s_updates(), ["software-update-available-symbolic"])
 _st("network-wireless-offline", lambda: s_wifi(None), ["network-wireless-disconnected", "network-wireless-offline-symbolic",
                                                        "network-wireless-disabled", "network-wireless-disconnected-symbolic",
                                                        "network-wireless-disabled-symbolic",
@@ -905,6 +1006,79 @@ def gen_status():
         write("symbolic/status", name, sym(body()), aliases)
 
 
+# --------------------------------------------------------------- weather --
+
+
+def w_defs():
+    return (lin("sun", "#FFD86B", "#FF9F1A") + lin("moon", "#D5DCFF", "#A3B1F5") + lin("cloud", "#E6ECF7", "#A3B3D0") +
+            lin("dark", "#B4C0D6", "#71809F") + lin("rain", "#7DB8FF", "#1F6BFF") + lin("bolt", "#FFE07A", "#FFA61A"))
+
+
+def w_sun(cx, cy, r, rays=range(0, 360, 45)):
+    out = '<circle cx="%s" cy="%s" r="%s" fill="url(#sun)"/>' % (n(cx), n(cy), n(r))
+    if rays:
+        pts = "".join(line([(cx + r * 1.42 * math.cos(math.radians(a)), cy + r * 1.42 * math.sin(math.radians(a))),
+                            (cx + r * 1.85 * math.cos(math.radians(a)), cy + r * 1.85 * math.sin(math.radians(a)))], r * 0.27)
+                      for a in rays)
+        out = '<g stroke="#FFB833">%s</g>' % pts + out
+    return out
+
+
+def w_moon(x, y, k):
+    return ('<path transform="translate(%s %s) scale(%s)" fill="url(#moon)" '
+            'd="M 5 -19 A 20 20 0 1 0 19 8 A 16 16 0 0 1 5 -19 Z"/>' % (n(x), n(y), n(k)))
+
+
+def w_cloud(x=0, y=0, k=1.0, fill="cloud"):
+    return ('<g transform="translate(%s %s) scale(%s)"><path d="%s" fill="#0B1230" opacity="0.14" transform="translate(0 1.6)"/>'
+            '<path d="%s" fill="url(#%s)"/></g>' % (n(x), n(y), n(k), CLOUD, CLOUD, fill))
+
+
+def w_drops(xs, y, length=7.5, w=3.4):
+    """Slanted rain strokes; solid, as a gradient on a line has no box in Qt."""
+    return '<g stroke="#4B93FF">%s</g>' % "".join(
+        line([(x, y + dy), (x - length * 0.36, y + dy + length)], w) for x, dy in xs)
+
+
+def w_flakes(pts, r=3.6):
+    return '<g stroke="#8FC1FF">%s</g>' % "".join(
+        line([(x - r * math.cos(math.radians(a)), y - r * math.sin(math.radians(a))),
+              (x + r * math.cos(math.radians(a)), y + r * math.sin(math.radians(a)))], 1.9)
+        for x, y in pts for a in (30, 90, 150))
+
+
+def w_bars():
+    return '<g stroke="#93A5C6">%s</g>' % (line([(13, 50), (40, 50)], 3.6) + line([(47, 50), (52, 50)], 3.6) +
+                                           line([(19, 57), (24, 57)], 3.6) + line([(31, 57), (47, 57)], 3.6))
+
+
+BACK = w_cloud(19, -1, 0.72, "dark")      # a second, darker cloud behind
+WET = [(22, 0), (33, 3), (44, 0)]
+WEATHER = {
+    "weather-clear": (lambda: w_sun(32, 32, 14), []),
+    "weather-clear-night": (lambda: w_moon(31, 33, 1.12), []),
+    "weather-few-clouds": (lambda: w_sun(41, 22, 10.5, range(-180, 90, 45)) + w_cloud(-2, 13, 0.88), []),
+    "weather-few-clouds-night": (lambda: w_moon(41, 23, 0.82) + w_cloud(-2, 13, 0.88), []),
+    "weather-overcast": (lambda: BACK + w_cloud(-2, 10, 0.94), ["weather-clouds", "weather-clouds-night"]),
+    "weather-fog": (lambda: w_cloud(3, -5, 0.9), []),
+    "weather-showers-scattered": (lambda: w_cloud(0, -7, 1) + w_drops([(26, 0), (40, 0)], 47), []),
+    "weather-showers": (lambda: w_cloud(0, -9, 1, "dark") + w_drops(WET, 44, 10, 3.8), []),
+    "weather-freezing-rain": (lambda: w_cloud(0, -9, 1, "dark") + w_drops([(22, 0), (45, 0)], 45, 10) +
+                              w_flakes([(32, 51)], 4.4), ["weather-snow-rain"]),
+    "weather-snow": (lambda: w_cloud(0, -9, 1) + w_flakes([(20, 46), (32, 52), (44, 46)], 4.4), []),
+    "weather-storm": (lambda: w_cloud(0, -9, 1, "dark") + w_drops([(19, 0), (48, 0)], 44, 9) +
+                      '<path d="M 35 33 L 24.5 47 L 31.5 47 L 28.5 59 L 41 43 L 33.5 43 L 38.5 33 Z" fill="url(#bolt)"/>', []),
+}
+
+
+def gen_weather():
+    for name, (body, aliases) in WEATHER.items():
+        text = body() + (w_bars() if name == "weather-fog" else "")
+        defs = "".join(g + "</linearGradient>" for g in w_defs().split("</linearGradient>")[:-1]
+                       if "url(#%s)" % g.split('"')[1] in text)
+        write("scalable/status", name, doc(64, text, defs), aliases)
+
+
 # ------------------------------------------------------------------ main --
 
 
@@ -919,8 +1093,8 @@ def gen_settings():
 
 
 GENERATORS = {"apps": gen_apps, "settings": gen_settings, "places": gen_places, "mimes": gen_mimes,
-              "status": gen_status}
-GROUPS = ("apps", "settings", "places", "mimes", "status")
+              "status": gen_status, "weather": gen_weather}
+GROUPS = ("apps", "settings", "places", "mimes", "status", "weather")
 
 INDEX = """[Icon Theme]
 Name=Nuke
@@ -938,6 +1112,7 @@ DIRS = [
     ("Places", "scalable/places", 64, 16, 512),
     ("Devices", "scalable/devices", 64, 16, 512),
     ("MimeTypes", "scalable/mimetypes", 64, 16, 512),
+    ("Status", "scalable/status", 64, 16, 512),
     ("Status", "symbolic/status", 16, 8, 512),
 ]
 

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=System Monitor
+GenericName=System and process monitor
+Comment=See what the processor, memory, network and disks are doing, and end programs
+Exec=nuke-system-monitor
+Icon=nuke-system-monitor
+Terminal=false
+Categories=System;Monitor;Qt;
+Keywords=system;monitor;task;manager;process;cpu;memory;ram;network;disk;kill;
+StartupWMClass=nuke-system-monitor

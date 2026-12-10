@@ -288,10 +288,20 @@ b_nuke-branding() {
   [[ $(fc-match sans-serif) == Inter* && $(fc-match monospace) == JetBrainsMono* ]]
   [[ $(fc-match system-ui) == Inter* ]]
 
-  # Terminal: Nuke colour scheme, JetBrains Mono, no tab bar for one tab.
-  install -vm644 "$B/qterminal/Nuke.colorscheme" /usr/share/qtermwidget6/color-schemes/
+  # Nuke Terminal: QTerminal with the Nuke colour schemes (NukeLight is there
+  # to choose), JetBrains Mono, no tab bar for one tab, its own name and icon.
+  install -vm644 "$B"/qterminal/{Nuke,NukeLight}.colorscheme /usr/share/qtermwidget6/color-schemes/
+  sed -i -f "$B/qterminal/nuke-terminal.sed" /usr/share/applications/qterminal.desktop /usr/share/applications/qterminal-drop.desktop
+  grep -qx 'Name=Nuke Terminal' /usr/share/applications/qterminal.desktop
+  grep -qx 'Name=Nuke Terminal (drop-down)' /usr/share/applications/qterminal-drop.desktop
+  desktop-file-validate /usr/share/applications/qterminal.desktop /usr/share/applications/qterminal-drop.desktop
   install -vDm644 "$B/qterminal/qterminal.ini" /etc/xdg/qterminal.org/qterminal.ini
   grep -q '^MenuVisible=false$' /etc/xdg/qterminal.org/qterminal.ini
+
+  # Files: PCManFM-Qt under the name the guide uses.
+  sed -i -f "$B/pcmanfm-qt/files.sed" /usr/share/applications/pcmanfm-qt.desktop
+  grep -qx 'Name=Files' /usr/share/applications/pcmanfm-qt.desktop
+  desktop-file-validate /usr/share/applications/pcmanfm-qt.desktop
 
   # Distribution defaults (/etc/xdg overrides the upstream files in /usr/share;
   # LXQt uses the first file it finds along /etc:/etc/xdg:/usr/share).
@@ -306,6 +316,9 @@ b_nuke-branding() {
   sed -e 's/^cursor_theme=.*/cursor_theme=Adwaita/' -e 's/^cursor_size=.*/cursor_size=24/' \
       /usr/share/lxqt/session.conf > /etc/xdg/lxqt/session.conf
   grep -q '^cursor_size=24' /etc/xdg/lxqt/session.conf
+  # The dock of 0.3.0. Whatever a user has not changed is read from this file, so
+  # a new layout here would change the dock of existing accounts: it goes to
+  # /etc/skel instead (b_nuke-layout in 98-apps.sh). The same holds for Files.
   install -vm644 "$B/lxqt/panel.conf" /etc/xdg/lxqt/panel.conf
   # The launcher's categories (panel.conf menu_file): Nuke OS's own menu
   # file, no separators, one Settings category, and their titles and icons.
@@ -318,8 +331,8 @@ b_nuke-branding() {
   # The dock clock: time over date as rich text (lxqt-panel worldclock advanced format).
   grep -q '^useAdvancedManualFormat=true$' /etc/xdg/lxqt/panel.conf
   grep -q "^customFormat=\"'<span .*'HH:mm'.*'ddd d MMM'" /etc/xdg/lxqt/panel.conf
-  # (The Nuke Software launcher is built later, in batch 98; finalize.sh checks it.)
-  for s in pcmanfm-qt qterminal lxqt-config; do
+  # (The Nuke apps are built later, in batch 98; finalize.sh checks their launchers.)
+  for s in pcmanfm-qt qterminal; do
     [[ -f /usr/share/applications/$s.desktop ]] || die "panel launcher $s.desktop missing"
   done
   sed -e 's|^Wallpaper=.*|Wallpaper=/usr/share/backgrounds/nukeos/nukeos-wallpaper-midnight.png|' \
@@ -327,13 +340,14 @@ b_nuke-branding() {
       -e 's/^DesktopShortcuts=.*/DesktopShortcuts=Home, Trash/' \
       -e 's/^Font=.*/Font="Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"/' \
       -e 's/^IconThemeName=.*/IconThemeName=Nuke/' -e 's/^Terminal=.*/Terminal=qterminal/' \
-      -e 's/^Archiver=.*/Archiver=/' -e 's/^SuCommand=.*/SuCommand=/' \
+      -e 's/^Archiver=.*/Archiver=lxqt-archiver/' -e 's/^SuCommand=.*/SuCommand=/' \
       -e 's/^\(LastWindowWidth\|FixedWidth\)=.*/\1=1000/' -e 's/^\(LastWindowHeight\|FixedHeight\)=.*/\1=640/' \
+      -e 's/^FallbackIconThemeName=.*/FallbackIconThemeName=Papirus-Dark/' \
       -e '/^\[Window\]$/a ShowMenuBar=false' \
       /usr/share/pcmanfm-qt/lxqt/settings.conf > /etc/xdg/pcmanfm-qt/lxqt/settings.conf
-  # (Upstream names the elementary icon theme and the lxqt-archiver and lxsudo
-  # tools, none of which is installed: they are cleared rather than pointing
-  # at missing programs. Window size: room for the side pane and a grid. No
+  # (Upstream names the elementary icon theme and the lxsudo tool, neither of
+  # which is installed: replaced and cleared rather than pointing at missing
+  # programs. lxqt-archiver is built later, in batch 98. Window size: room for the side pane and a grid. No
   # menu bar row: its menus are under the toolbar's "Menu" button, as in the
   # reference's integrated window headers; Ctrl+M shows the bar again.)
   grep -q '^IconThemeName=Nuke$' /etc/xdg/pcmanfm-qt/lxqt/settings.conf
