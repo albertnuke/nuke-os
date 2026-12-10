@@ -153,7 +153,7 @@ b_nuke-branding() {
   # app, settings, folder, file-type and tray icons; everything else from
   # Papirus-Dark, which it inherits (installed above, step blfs.papirus).
   rm -rf /usr/share/icons/Nuke
-  cp -a "$B/icons/Nuke" /usr/share/icons/Nuke
+  cp -a --no-preserve=ownership "$B/icons/Nuke" /usr/share/icons/Nuke
   [[ -f /usr/share/icons/Papirus-Dark/index.theme ]] || die "icon theme Nuke inherits Papirus-Dark, which is missing"
   grep -q '^Inherits=Papirus-Dark,hicolor$' /usr/share/icons/Nuke/index.theme
   if find -L /usr/share/icons/Nuke -name '*.svg' -type l | grep -q .; then die "icon theme Nuke has dangling links"; fi

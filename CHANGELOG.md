@@ -62,6 +62,9 @@ Linux build host, on which 0.3.1 was built.
   default (signatures required) applies.
 - `/usr/share/alsa` is owned by root (F14: 1,172 entries had the build host's
   uid/gid 50501); alsa-ucm-conf is extracted with `--no-same-owner`.
+- `/usr/share/icons/Nuke` is owned by root (SENTINEL S2: its 499 files had
+  uid/gid 1000 from the build checkout); the icon theme is copied with
+  `--no-preserve=ownership`.
 - Kernel banner: built as `nukeos@nukeos` (KBUILD_BUILD_USER/HOST) instead
   of the build VM's user and host name (F16).
 
