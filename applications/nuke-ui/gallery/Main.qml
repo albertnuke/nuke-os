@@ -187,6 +187,17 @@ AppWindow {
                 }
             }
 
+            SectionHeader { Layout.fillWidth: true; Layout.topMargin: Theme.spaceM; text: "Tiles, text and commands" }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Theme.spaceM
+                ActionTile { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.fillHeight: true; primary: true; iconName: "nuke:package"; text: "Primary tile"; subtitle: "The one main action" }
+                ActionTile { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.fillHeight: true; iconName: "preferences-system"; text: "Tile"; subtitle: "Opens something" }
+                ActionTile { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.fillHeight: true; checked: true; iconName: "nuke:region"; text: "Checked tile"; subtitle: "The current choice" }
+            }
+            EditArea { Layout.fillWidth: true; implicitHeight: 88; text: "Text of many lines.\nIt scrolls when it is longer than its box." }
+            CommandLine { Layout.fillWidth: true; command: "nuke install org.videolan.VLC" }
+
             SectionHeader { Layout.fillWidth: true; Layout.topMargin: Theme.spaceM; text: "Banners" }
             GridLayout {
                 Layout.fillWidth: true
@@ -225,7 +236,8 @@ AppWindow {
                     spacing: Theme.spaceL
                     Repeater {
                         model: ["search", "refresh", "back", "forward", "close", "check", "add", "trash", "info", "warning", "error",
-                            "offline", "location", "sun", "moon", "wind", "humidity", "thermometer", "pressure", "rain", "sunrise", "sunset"]
+                            "offline", "location", "sun", "moon", "wind", "humidity", "thermometer", "pressure", "rain", "sunrise", "sunset",
+                            "copy", "save", "screen", "window", "region", "play", "pause", "reset", "flag", "clock", "note", "minus", "package"]
                         AppIcon { required property string modelData; name: "nuke:" + modelData; size: 24 }
                     }
                 }

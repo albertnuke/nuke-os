@@ -388,16 +388,77 @@ def g_weather():
             cloud % ' fill="#4587F2" stroke="#4587F2" stroke-width="8"' + cloud % ' stroke="none"' + '</g>')
 
 
+def g_screenshot():
+    """The corners of a selection around a lens."""
+    out = ""
+    for x, y, dx, dy in ((17, 18, 1, 1), (47, 18, -1, 1), (17, 46, 1, -1), (47, 46, -1, -1)):
+        out += line([(x + 7 * dx, y), (x, y), (x, y + 7 * dy)], 3.8)
+    return out + '<circle cx="32" cy="32" r="6.6" fill="none" stroke-width="3.8"/>'
+
+
+def g_clock():
+    return ('<circle cx="32" cy="32" r="14.5" fill="none" stroke-width="3.8"/>' +
+            line([(32, 23.5), (32, 32), (38, 35.5)], 3.6))
+
+
+def g_notes():
+    """A sheet with a folded corner and three lines."""
+    return ('<path d="M 22 17 L 42 17 A 3 3 0 0 1 45 20 L 45 36 L 35 47 L 22 47 A 3 3 0 0 1 19 44 L 19 20 '
+            'A 3 3 0 0 1 22 17 Z" stroke="none"/>'
+            '<g fill="#6A3FE0" stroke="#6A3FE0">' + line([(25, 25), (39, 25)], 2.8) +
+            line([(25, 31), (39, 31)], 2.8) + line([(25, 37), (31, 37)], 2.8) +
+            '<path d="M 35 47 L 35 39 A 3 3 0 0 1 38 36 L 45 36 Z" stroke="none" opacity="0.55"/></g>')
+
+
+def g_updates():
+    """Two arrows that chase each other around a circle."""
+    return (arc(32, 32, 13, 200, 335, 4) + arc(32, 32, 13, 20, 155, 4) +
+            poly([(48.5, 20.5), (47, 31.5), (38.5, 25.5)]) + poly([(15.5, 43.5), (17, 32.5), (25.5, 38.5)]))
+
+
+def g_calculator():
+    keys = "".join('<circle cx="%d" cy="%s" r="2.5" stroke="none"/>' % (x, y)
+                   for y in (34, 41.5) for x in (25, 32, 39))
+    return (rrect(18, 16, 28, 32, 4.5, F, ' stroke="none"') +
+            '<g fill="#1A4FD0" stroke="none">' + rrect(22.5, 20.5, 19, 7.5, 2, None) + keys + '</g>')
+
+
+def g_picture():
+    return (rrect(16, 19, 32, 26, 4, "none", ' stroke-width="3.6"') +
+            '<circle cx="25" cy="27.5" r="2.9" stroke="none"/>' +
+            '<path d="M 19.5 41.5 L 28 33.5 L 32 37 L 38.5 29.5 L 44.5 36.5 L 44.5 41.5 Z" stroke="none"/>')
+
+
+def g_users():
+    return ('<circle cx="32" cy="25" r="7" stroke="none"/>'
+            '<path d="M 18 46 C 18 38 24 35 32 35 C 40 35 46 38 46 46 Z" stroke="none"/>')
+
+
+def g_archive():
+    """A box with a lid and a label."""
+    return (rrect(16, 18, 32, 9, 2.5, F, ' stroke="none"') +
+            '<path d="M 18.5 29 L 45.5 29 L 45.5 43 A 3 3 0 0 1 42.5 46 L 21.5 46 A 3 3 0 0 1 18.5 43 Z" stroke="none"/>' +
+            '<g fill="#B06600" stroke="#B06600">' + line([(28, 34.5), (36, 34.5)], 3.2) + '</g>')
+
+
 APPS = {
     # name: (hue, glyph, aliases)
     "system-file-manager": ("ion", g_files, ["pcmanfm-qt", "file-manager", "org.xfce.thunar", "folder-manager"]),
     "utilities-terminal": ("graphite", g_terminal, ["qterminal", "terminal", "org.gnome.Terminal", "xterm"]),
-    "accessories-text-editor": ("amber", g_editor, ["text-editor", "gvim", "vim", "org.gnome.TextEditor"]),
+    "accessories-text-editor": ("amber", g_editor, ["text-editor", "gvim", "vim", "org.gnome.TextEditor", "featherpad"]),
     "system-software-install": ("green", g_store, ["system-software-update", "software-store", "nuke-software"]),
     "preferences-system": ("slate", g_gear, ["lxqt-config", "systemsettings", "preferences-desktop",
-                                             "org.gnome.Settings", "applications-system"]),
+                                             "org.gnome.Settings", "applications-system", "nuke-settings"]),
     "multimedia-volume-control": ("violet", g_mixer, ["pavucontrol", "pavucontrol-qt", "audio-mixer"]),
     "nuke-weather": ("sky", g_weather, []),
+    "nuke-screenshot": ("red", g_screenshot, ["applets-screenshooter", "org.gnome.Screenshot"]),
+    "nuke-clock": ("indigo", g_clock, ["preferences-system-time", "org.gnome.clocks"]),
+    "nuke-notes": ("violet", g_notes, ["org.gnome.Notes"]),
+    "nuke-update-notifier": ("green", g_updates, []),
+    "accessories-calculator": ("ion", g_calculator, ["qalculate-qt", "qalculate", "calc", "org.gnome.Calculator"]),
+    "lximage-qt": ("sky", g_picture, ["multimedia-photo-viewer", "eog", "org.gnome.eog"]),
+    "lxqt-archiver": ("amber", g_archive, ["file-roller", "ark", "utilities-file-archiver", "org.gnome.FileRoller"]),
+    "system-users": ("sky", g_users, ["preferences-system-users", "preferences-desktop-user"]),
     "kvantum": ("violet", g_brush, ["kvantummanager"]),
     "lxqt-about": ("sky", g_info, ["help-about", "dialog-information"]),
     "utilities-system-monitor": ("green", g_monitor_pulse, ["system-monitor", "qps"]),

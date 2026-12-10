@@ -26,6 +26,8 @@ static QString kitGlyph(const QString &name)
         {QStringLiteral("dialog-error-symbolic"), QStringLiteral("error")},
         {QStringLiteral("network-offline-symbolic"), QStringLiteral("offline")},
         {QStringLiteral("mark-location-symbolic"), QStringLiteral("location")},
+        {QStringLiteral("edit-copy-symbolic"), QStringLiteral("copy")},
+        {QStringLiteral("document-save-symbolic"), QStringLiteral("save")},
         {QStringLiteral("weather-clear-symbolic"), QStringLiteral("sun")},
         {QStringLiteral("weather-clear-night-symbolic"), QStringLiteral("moon")},
     };

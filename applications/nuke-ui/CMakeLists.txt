@@ -13,7 +13,7 @@ qt_standard_project_setup(REQUIRES 6.5)
 # (Nuke OS: /usr/lib/qt6/qml).
 set(NUKE_UI_QML_DIR "lib/qt6/qml" CACHE STRING "QML import directory, relative to the prefix")
 
-set(qml AppIcon AppText AppWindow AttributionFooter Banner BusySpinner Card Divider EmptyState
+set(qml ActionTile AppIcon AppText AppWindow AttributionFooter Banner BusySpinner Card CommandLine Divider EditArea EmptyState
     FocusRing HeaderBar IconButton InputField ListRow PushButton SearchField SectionHeader
     SegmentedControl Shadow Theme ThinScrollBar Tip Toggle)
 list(TRANSFORM qml PREPEND qml/)
@@ -33,7 +33,7 @@ qt_add_qml_module(nukeui
   PLUGIN_TARGET nukeui
   OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/Nuke/Ui
   RESOURCE_PREFIX /qt/qml
-  SOURCES src/themesource.h src/themesource.cpp src/iconitem.h src/iconitem.cpp
+  SOURCES src/themesource.h src/themesource.cpp src/iconitem.h src/iconitem.cpp src/programs.h src/programs.cpp
   QML_FILES ${qml}
   RESOURCES ${icons})
 target_include_directories(nukeui PRIVATE src)

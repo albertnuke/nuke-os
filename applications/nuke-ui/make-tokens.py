@@ -57,8 +57,12 @@ def problems():
 
 def qml():
     o = ["// " + NOTE, "pragma Singleton", "import QtQuick", "", "QtObject {",
-         "    // \"auto\" (NUKE_UI_THEME, else the desktop, else dark), \"dark\" or \"light\".",
+         "    // \"auto\" (NUKE_UI_THEME, else the preference, else the desktop, else",
+         "    // dark), \"dark\" or \"light\".",
          "    property alias mode: source.mode",
+         "    // The user's choice for every Nuke app: \"auto\", \"dark\" or \"light\"; kept in",
+         "    // ~/.config/nukeos/ui.conf. Only Nuke Settings writes it.",
+         "    property alias preference: source.preference",
          "    readonly property bool dark: source.dark",
          "    readonly property ThemeSource system: ThemeSource { id: source }", ""]
     for c in T["colors"]:

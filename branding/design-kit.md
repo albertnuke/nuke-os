@@ -131,7 +131,10 @@ shadow: window, then card, then hover. Only things that float over the window
 | `AppIcon` | an icon by freedesktop name, `size`, `color` |
 | `PushButton` | `variant:` `primary` (one per view), `secondary`, `flat`, `destructive`; `iconName` |
 | `IconButton` | icon only; `text` is its tool tip and accessible name; `busy` |
+| `ActionTile` | a card that is a button: icon, title, `subtitle`; `primary`, `checked`, `vertical` |
 | `InputField`, `SearchField` | one-line text; `error`; search adds a clear button and `busy` |
+| `EditArea` | text of many lines: an editor, or with `readOnly` a page (Markdown) |
+| `CommandLine` | a terminal command to read and copy; the app never runs it |
 | `Toggle` | a setting that applies at once |
 | `SegmentedControl` | two to four exclusive choices (°C / °F) |
 | `Card`, `Divider`, `SectionHeader` | group content; a heading above each card |
@@ -139,11 +142,15 @@ shadow: window, then card, then hover. Only things that float over the window
 | `Banner` | `kind:` `info`, `success`, `warning`, `error`, `offline`; optional action |
 | `EmptyState` | the middle of an empty view; `error: true` when something failed |
 | `BusySpinner` | work of unknown length |
+| `Programs` | `has(name)`, `start(name, args)`: other programs; leave out what is not installed |
 | `AttributionFooter` | where data comes from, as a link |
 | `ThinScrollBar`, `Tip`, `FocusRing`, `Shadow` | parts for an app's own controls |
 
 The theme is `Theme.mode` if the app sets it, else `NUKE_UI_THEME=dark|light`,
-else the desktop's colour scheme when Qt knows it, else dark.
+else the user's choice in Nuke Settings (`theme=dark|light|auto` in
+`~/.config/nukeos/ui.conf`; open apps follow a change at once), else the
+desktop's colour scheme when Qt knows it, else dark. Apps read the choice
+through `Theme` and never set `Theme.preference`: only Nuke Settings does.
 
 **Icons.** `AppIcon` asks the icon theme first (Nuke, then Papirus-Dark), then
 the app's own `fallback` file, then the kit's glyphs (`icons/*.svg`). Use
