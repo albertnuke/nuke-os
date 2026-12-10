@@ -16,10 +16,12 @@ the icon should appear by itself when there is something to install.
 
 Qt 6 Quick on the design kit (`applications/nuke-ui`); the icon is Qt's
 `QSystemTrayIcon`, so it needs Qt Widgets. One process per session, with the
-D-Bus name `org.nukeos.UpdateNotifier`. Built by
+D-Bus name `org.nukeos.UpdateNotifier`; if the name cannot be had for another
+reason than a running one, the program works without it. Built by
 `build/scripts/blfs/98-apps.sh`. MIT.
 
 ## Development
 
-Build as `applications/weather/README.md` shows. `--window-size <W>x<H>` sets
+Build as `applications/weather/README.md` shows;
+`-D NUKE_UPDATE_NOTIFIER_TESTS=ON` adds `tst_instance`. `--window-size <W>x<H>` sets
 the size.

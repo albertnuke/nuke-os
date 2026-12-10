@@ -7,6 +7,7 @@ project(nuke-update-notifier VERSION 0.1 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_SKIP_INSTALL_RPATH ON)
+option(NUKE_UPDATE_NOTIFIER_TESTS "Build the unit tests (they start dbus-daemon)" OFF)
 set(NUKE_UI_IMPORT_PATH "" CACHE PATH "Directory that holds Nuke/Ui when it is not installed with Qt's modules")
 find_package(Qt6 6.5 REQUIRED COMPONENTS DBus Qml Quick Widgets)
 qt_standard_project_setup(REQUIRES 6.5)
@@ -29,7 +30,7 @@ qt_add_qml_module(nuke-update-notifier
   IMPORT_PATH ${NUKE_UI_IMPORT_PATH}
   DEPENDENCIES QtQuick
   NO_IMPORT_SCAN   # only static Qt links plugins
-  SOURCES src/notifier.h src/notifier.cpp
+  SOURCES src/instance.h src/notifier.h src/notifier.cpp
   QML_FILES ${qml})
 target_include_directories(nuke-update-notifier PRIVATE src)
 target_compile_definitions(nuke-update-notifier PRIVATE NUKE_UPDATE_NOTIFIER_VERSION="${PROJECT_VERSION}")
@@ -40,3 +41,12 @@ install(TARGETS nuke-update-notifier RUNTIME DESTINATION bin)
 install(FILES nuke-update-notifier.desktop DESTINATION share/applications)
 # The Nuke icon theme has this icon too; hicolor's copy serves every other theme.
 install(FILES ${theme}/apps/nuke-update-notifier.svg DESTINATION share/icons/hicolor/scalable/apps)
+
+if(NUKE_UPDATE_NOTIFIER_TESTS)
+  enable_testing()
+  find_package(Qt6 REQUIRED COMPONENTS Test)
+  qt_add_executable(tst_instance tests/tst_instance.cpp)
+  target_include_directories(tst_instance PRIVATE src)
+  target_link_libraries(tst_instance PRIVATE Qt6::DBus Qt6::Test)
+  add_test(NAME instance COMMAND tst_instance)
+endif()

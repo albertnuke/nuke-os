@@ -1,11 +1,10 @@
 // Nuke Update Notifier. MIT.
 // Without options: the window. --tray (at login, if turned on): the panel icon
 // only; the window opens from it. One process per session, found on D-Bus.
+#include "instance.h"
 #include "notifier.h"
 #include <QApplication>
 #include <QCommandLineParser>
-#include <QDBusConnection>
-#include <QDBusMessage>
 #include <QFile>
 #include <QIcon>
 #include <QQmlApplicationEngine>
@@ -35,11 +34,8 @@ int main(int argc, char **argv)
     Notifier *notifier = Notifier::self();
     QDBusConnection bus = QDBusConnection::sessionBus();
     bus.registerObject(path, notifier, QDBusConnection::ExportScriptableSlots);
-    if (bus.isConnected() && !bus.registerService(name)) {
-        if (!args.isSet(tray))
-            bus.call(QDBusMessage::createMethodCall(name, path, name, QStringLiteral("Open")));
+    if (handedOver(bus, name, path, !args.isSet(tray)))
         return 0;
-    }
 
     QVariantMap start;
     const QStringList wh = args.value(size).split(QLatin1Char('x'));
