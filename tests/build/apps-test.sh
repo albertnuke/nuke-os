@@ -23,7 +23,7 @@ for c in "$ROOT"/applications/*/CMakeLists.txt; do
   grep -Eq "^  ?nuke_app $d\$|\{ nuke_app $d; \}" "$H" || die "98-apps.sh does not build applications/$d"
   grep -Eq "^step blfs\.nuke-$d +b_nuke-$d +/usr/bin/nuke-$d( |\$)" "$H" || die "98-apps.sh has no step for nuke-$d"
   [[ -f $f ]] || die "$f is missing"
-  grep -Eqx "Exec=nuke-$d" "$f" || die "$f does not run nuke-$d"
+  grep -Eqx "Exec=nuke-$d( %[fFuU])?" "$f" || die "$f does not run nuke-$d"
   icon=$(sed -n 's/^Icon=//p' "$f" | head -1)
   [[ $icon == nukeos || -e $ROOT/branding/icons/Nuke/scalable/apps/$icon.svg ]] || die "icon $icon of $d is not in the Nuke theme"
   [[ -f $ROOT/applications/$d/README.md ]] || die "applications/$d has no README.md"

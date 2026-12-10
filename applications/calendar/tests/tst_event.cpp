@@ -1,0 +1,120 @@
+// Nuke Calendar: repeats, iCalendar both ways. MIT.
+#include "event.h"
+#include <QTest>
+#include <QTimeZone>
+
+static QDateTime at(int y, int m, int d, int h = 0, int min = 0) { return QDateTime(QDate(y, m, d), QTime(h, min), QTimeZone::UTC); }
+
+static Event timed(const QDateTime &start, int minutes, const QString &repeat = {})
+{
+    Event e;
+    e.uid = QStringLiteral("u");
+    e.title = QStringLiteral("t");
+    e.start = start;
+    e.end = start.addSecs(minutes * 60);
+    e.repeat = repeat;
+    return e;
+}
+
+static QByteArray ics(const QByteArray &body) { return "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\n" + body + "END:VEVENT\r\nEND:VCALENDAR\r\n"; }
+
+class TestEvent : public QObject
+{
+    Q_OBJECT
+private slots:
+    void initTestCase() { qputenv("TZ", "America/Toronto"); }
+
+    void single()
+    {
+        const Event e = timed(at(2026, 12, 10, 23), 120);
+        QCOMPARE(e.starts(QDate(2026, 12, 10), QDate(2026, 12, 10)).size(), 1);
+        QCOMPARE(e.starts(QDate(2026, 12, 11), QDate(2026, 12, 11)).size(), 1);
+        QCOMPARE(e.starts(QDate(2026, 12, 12), QDate(2026, 12, 12)).size(), 0);
+        // until midnight is not the next day
+        QCOMPARE(timed(at(2026, 12, 10, 23), 60).starts(QDate(2026, 12, 11), QDate(2026, 12, 11)).size(), 0);
+    }
+    void repeats()
+    {
+        QCOMPARE(timed(at(2020, 1, 1, 9), 30, "daily").starts(QDate(2026, 12, 1), QDate(2026, 12, 31)).size(), 31);
+        const auto weekly = timed(at(2020, 1, 1, 9), 30, "weekly").starts(QDate(2026, 12, 1), QDate(2026, 12, 31));
+        QCOMPARE(weekly.size(), 5);
+        QCOMPARE(weekly.first(), at(2026, 12, 2, 9));
+        QCOMPARE(timed(at(2030, 1, 1, 9), 30, "daily").starts(QDate(2026, 12, 1), QDate(2026, 12, 31)).size(), 0);
+        // the 31st only where there is one; 29 February in leap years
+        QCOMPARE(timed(at(2026, 1, 31), 30, "monthly").starts(QDate(2026, 1, 1), QDate(2026, 12, 31)).size(), 7);
+        QCOMPARE(timed(at(2024, 2, 29), 30, "yearly").starts(QDate(2024, 1, 1), QDate(2032, 12, 31)).size(), 3);
+        Event e = timed(at(2026, 12, 1, 9), 30, "daily");
+        e.until = QDate(2026, 12, 5);
+        QCOMPARE(e.starts(QDate(2026, 12, 1), QDate(2026, 12, 31)).size(), 5);
+        // A long one reaches into the range from before it
+        QCOMPARE(timed(at(2020, 1, 1), 3 * 1440, "yearly").starts(QDate(2026, 1, 3), QDate(2026, 1, 3)).size(), 1);
+    }
+    void roundTrip()
+    {
+        Event e = timed(at(2026, 12, 10, 9, 30), 45, "weekly");
+        e.title = QString::fromUtf8("Überraschung; a, b \\ c \xF0\x9F\x8E\x89 ").repeated(6);
+        e.notes = QStringLiteral("one\ntwo");
+        e.location = QStringLiteral("Room 1");
+        e.color = QStringLiteral("rose");
+        e.until = QDate(2027, 3, 1);
+        Event day = timed(at(2026, 12, 24), 3 * 1440);
+        day.uid = QStringLiteral("v");
+        day.allDay = true;
+        const QByteArray out = Ics::write({e, day});
+        for (const QByteArray &line : out.split('\n'))
+            QVERIFY(line.size() <= 76);   // 75 and the \r
+        QVERIFY(QByteArray(out).replace("\r\n ", "").contains("SUMMARY:\xC3\x9C" "berraschung\\; a\\, b \\\\ c"));
+        const Ics::Result r = Ics::read(out);
+        QVERIFY(r.valid);
+        QCOMPARE(r.events.size(), 2);
+        QCOMPARE(r.skipped + r.simplified, 0);
+        const Event &b = r.events.at(0);
+        QCOMPARE(b.title, e.title);
+        QCOMPARE(b.notes, e.notes);
+        QCOMPARE(b.location, e.location);
+        QCOMPARE(b.color, e.color);
+        QCOMPARE(b.start, e.start);
+        QCOMPARE(b.end, e.end);
+        QCOMPARE(b.repeat, e.repeat);
+        QCOMPARE(b.until, e.until);
+        QVERIFY(r.events.at(1).allDay);
+        QCOMPARE(r.events.at(1).end, at(2026, 12, 27));
+    }
+    void foreignTimes()
+    {
+        Ics::Result r = Ics::read(ics("DTSTART:20261210T140000Z\r\nDURATION:PT1H30M\r\nSUMMARY:x\r\n"));
+        QCOMPARE(r.events.at(0).start, at(2026, 12, 10, 9));   // Toronto
+        QCOMPARE(r.events.at(0).end, at(2026, 12, 10, 10, 30));
+        QVERIFY(!r.events.at(0).uid.isEmpty());
+        r = Ics::read(ics("DTSTART;TZID=\"Europe/Berlin\":20261210T150000\r\nDTEND;TZID=Europe/Berlin:20261210T160000\r\n"));
+        QCOMPARE(r.events.at(0).start, at(2026, 12, 10, 9));
+        r = Ics::read(ics("DTSTART;TZID=Nowhere:20261210T150000\r\n"));
+        QCOMPARE(r.events.at(0).start, at(2026, 12, 10, 15));
+    }
+    void rules()
+    {
+        // 10 December 2026 is a Thursday
+        Ics::Result r = Ics::read(ics("DTSTART:20261210T090000\r\nRRULE:FREQ=WEEKLY;BYDAY=TH;COUNT=3;WKST=MO\r\n"));
+        QCOMPARE(r.simplified, 0);
+        QCOMPARE(r.events.at(0).until, QDate(2026, 12, 24));
+        r = Ics::read(ics("DTSTART:20261210T090000\r\nRRULE:FREQ=WEEKLY;BYDAY=TU,TH\r\n"));
+        QCOMPARE(r.simplified, 1);
+        QCOMPARE(r.events.at(0).repeat, QString());
+        r = Ics::read(ics("DTSTART:20261210T090000\r\nRRULE:FREQ=DAILY;INTERVAL=2\r\n"));
+        QCOMPARE(r.simplified, 1);
+    }
+    void oddInput()
+    {
+        QVERIFY(!Ics::read("hello").valid);
+        QVERIFY(Ics::read("").events.isEmpty());
+        const Ics::Result r = Ics::read(ics("SUMMARY:no date\r\n"));
+        QCOMPARE(r.skipped, 1);
+        // an alarm's text is not the event's
+        const Ics::Result a = Ics::read(ics("DTSTART:20261210\r\nDESCRIPTION:mine\r\nBEGIN:VALARM\r\nDESCRIPTION:alarm\r\nEND:VALARM\r\nSUMMARY:s\r\n"));
+        QCOMPARE(a.events.at(0).notes, QStringLiteral("mine"));
+        QCOMPARE(a.events.at(0).title, QStringLiteral("s"));
+        QVERIFY(a.events.at(0).allDay);
+    }
+};
+QTEST_GUILESS_MAIN(TestEvent)
+#include "tst_event.moc"

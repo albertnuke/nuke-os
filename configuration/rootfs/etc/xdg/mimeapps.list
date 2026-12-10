@@ -5,6 +5,7 @@
 [Default Applications]
 inode/directory=pcmanfm-qt.desktop
 x-scheme-handler/terminal=qterminal.desktop
+text/calendar=nuke-calendar.desktop
 text/plain=nuke-text-editor.desktop
 text/markdown=nuke-text-editor.desktop
 text/x-log=nuke-text-editor.desktop

@@ -401,6 +401,16 @@ def g_clock():
             line([(32, 23.5), (32, 32), (38, 35.5)], 3.6))
 
 
+def g_calendar():
+    """A wall calendar: two rings, a header, days, one of them marked."""
+    days = "".join('<circle cx="%s" cy="%s" r="2" stroke="none"/>' % (n(x), n(y))
+                   for y in (33.5, 40.5) for x in (24, 32, 40) if (x, y) != (40, 40.5))
+    return (line([(25, 14.5), (25, 20)], 3.4) + line([(39, 14.5), (39, 20)], 3.4) +
+            rrect(17, 17.5, 30, 30, 5, F, ' stroke="none"') +
+            '<g fill="#C9303A" stroke="none">' + rrect(17, 25, 30, 2.4, 0, None) + days +
+            rrect(36.4, 36.9, 7.2, 7.2, 2, None) + '</g>')
+
+
 def g_notes():
     """A sheet with a folded corner and three lines."""
     return ('<path d="M 22 17 L 42 17 A 3 3 0 0 1 45 20 L 45 36 L 35 47 L 22 47 A 3 3 0 0 1 19 44 L 19 20 '
@@ -453,6 +463,7 @@ APPS = {
     "nuke-weather": ("sky", g_weather, []),
     "nuke-screenshot": ("red", g_screenshot, ["applets-screenshooter", "org.gnome.Screenshot"]),
     "nuke-clock": ("indigo", g_clock, ["preferences-system-time", "org.gnome.clocks"]),
+    "nuke-calendar": ("red", g_calendar, ["office-calendar", "x-office-calendar", "org.gnome.Calendar"]),
     "nuke-notes": ("violet", g_notes, ["org.gnome.Notes"]),
     "nuke-update-notifier": ("green", g_updates, []),
     "accessories-calculator": ("ion", g_calculator, ["qalculate-qt", "qalculate", "calc", "org.gnome.Calculator"]),
