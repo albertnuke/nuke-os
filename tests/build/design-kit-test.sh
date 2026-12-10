@@ -8,7 +8,7 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 KIT=$ROOT/applications/nuke-ui
 APPS=()      # every app that uses Nuke.Ui
-for app in weather welcome system-monitor settings calendar screenshot clock; do APPS+=("$ROOT/applications/$app"); done
+for app in weather welcome system-monitor settings calendar screenshot clock notes; do APPS+=("$ROOT/applications/$app"); done
 CYAN='#?22D3EE|34, ?211, ?238'
 
 found() {  # found REGEX PATH... -> prints matches; 0 if any, 1 if none
