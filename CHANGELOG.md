@@ -68,6 +68,8 @@ host, on which 0.3.1 is to be built.
 - Fixed a build hang: `grep PATTERN $(find ...)` in the glibc and binutils
   steps read standard input when `find` matched nothing; it now reads
   `/dev/null`.
+- rsync 3.5.2 is built with `--disable-idn`: its new IDN support needs
+  libidn2, which is not in the image.
 - **Native x86_64 Linux build host**: `make NUKE_HOST=native
   LIMA="sudo /path/to/runner --" NUKE_XCC=0 ...` runs every stage in a
   Debian 13 x86_64 build root through an operator-supplied runner, without
