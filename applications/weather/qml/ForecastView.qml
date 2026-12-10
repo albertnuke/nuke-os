@@ -11,6 +11,13 @@ Item {
     required property Weather weather
     property bool startAtEnd: false
 
+    Keys.onUpPressed: bar.decrease()
+    Keys.onDownPressed: bar.increase()
+    Connections {
+        target: root.weather
+        function onPlacesChanged(): void { flick.contentY = 0 }
+    }
+
     Column {
         anchors.centerIn: parent
         visible: !root.weather.hasForecast && root.weather.loading
@@ -23,7 +30,7 @@ Item {
         anchors.centerIn: parent
         width: Math.min(parent.width - 2 * Theme.spaceXl, 480)
         visible: !root.weather.hasForecast && !root.weather.loading
-        iconName: root.weather.problem === "offline" ? "network-offline-symbolic" : "dialog-error-symbolic"
+        iconName: root.weather.problem === "offline" ? "nuke:offline" : "dialog-error-symbolic"
         error: true
         title: root.weather.problem === "offline" ? qsTr("You appear to be offline") : qsTr("No forecast right now")
         text: root.weather.problemText
@@ -38,7 +45,7 @@ Item {
         contentHeight: page.implicitHeight + 2 * page.margin
         boundsBehavior: Flickable.StopAtBounds
         clip: true
-        T.ScrollBar.vertical: ThinScrollBar {}
+        T.ScrollBar.vertical: ThinScrollBar { id: bar; stepSize: 0.1 }
         function settle(): void {
             if (root.startAtEnd)
                 contentY = Math.max(0, contentHeight - height)
@@ -59,7 +66,7 @@ Item {
                 visible: root.weather.problem !== ""
                 kind: root.weather.problem === "offline" ? "offline" : "error"
                 title: root.weather.problem === "offline" ? qsTr("You appear to be offline") : qsTr("Could not refresh")
-                text: qsTr("Showing the forecast from %1.").arg(root.weather.updated)
+                text: qsTr("Showing the saved forecast. Last updated %1.").arg(root.weather.updated)
                       + (root.weather.problem === "offline" ? "" : " " + root.weather.problemText)
                 actionText: qsTr("Try again")
                 onAction: root.weather.refresh()

@@ -44,6 +44,7 @@ void IconItem::setName(const QString &name)
     if (name == m_name)
         return;
     m_name = name;
+    Q_EMIT nameChanged();
     resolve();
 }
 
@@ -52,6 +53,7 @@ void IconItem::setFallback(const QUrl &url)
     if (url == m_fallback)
         return;
     m_fallback = url;
+    Q_EMIT fallbackChanged();
     resolve();
 }
 
@@ -61,7 +63,7 @@ void IconItem::setColor(const QColor &color)
         return;
     m_color = color;
     update();
-    Q_EMIT changed();
+    Q_EMIT colorChanged();
 }
 
 void IconItem::componentComplete()
@@ -96,9 +98,10 @@ void IconItem::resolve()
         m_icon = QIcon(kit.isEmpty() ? QStringLiteral(":/qt/qml/Nuke/Ui/icons/image-missing.svg") : kit);
         m_tint = true;
     }
-    qCDebug(lcIcons).noquote() << m_name << "->" << m_origin;
+    if (!m_name.isEmpty())
+        qCDebug(lcIcons).noquote() << m_name << "->" << m_origin;
     update();
-    Q_EMIT changed();
+    Q_EMIT originChanged();
 }
 
 void IconItem::paint(QPainter *painter)

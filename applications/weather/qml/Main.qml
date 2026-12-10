@@ -20,9 +20,9 @@ AppWindow {
     }
 
     Component.onCompleted: {
-        if (startCity !== "")
+        if (startCity !== "") {
             weather.openCity(startCity)
-        if (startSearch !== "") {
+        } else if (startSearch !== "") {
             searchOpen = true
             searchView.start(startSearch)
         } else if (searching) {
@@ -66,9 +66,15 @@ AppWindow {
         }
     }
 
+    // A hidden view is also disabled, so that it cannot keep the keyboard.
+    onSearchingChanged: searching ? searchView.focusField() : forecastView.forceActiveFocus()
+
     ForecastView {
+        id: forecastView
         anchors.fill: parent
         visible: !win.searching
+        enabled: visible
+        focus: true
         weather: weather
         startAtEnd: win.startAtEnd
     }
@@ -76,6 +82,7 @@ AppWindow {
         id: searchView
         anchors.fill: parent
         visible: win.searching
+        enabled: visible
         weather: weather
         onChosen: win.searchOpen = false
     }

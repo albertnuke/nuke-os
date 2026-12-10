@@ -9,10 +9,14 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QLocale>
+#include <QLoggingCategory>
 #include <QNetworkReply>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QUrlQuery>
+
+// QT_LOGGING_RULES="nuke.weather.debug=true" prints what is asked for and when.
+Q_LOGGING_CATEGORY(lcWeather, "nuke.weather", QtInfoMsg)
 
 static constexpr int REFRESH_MS = 30 * 60 * 1000;
 static constexpr int TYPING_PAUSE_MS = 450;
@@ -117,6 +121,8 @@ QNetworkReply *Weather::get(const QString &host, const QString &path, const QUrl
     });
     connect(reply, &QNetworkReply::finished, this, [reply, done] {
         reply->deleteLater();
+        qCDebug(lcWeather) << "answer" << reply->url().path() << reply->error()
+                           << reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         const QString offline = QStringLiteral("offline"), error = QStringLiteral("error");
         const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         if (status >= 400) {
@@ -149,11 +155,11 @@ QNetworkReply *Weather::get(const QString &host, const QString &path, const QUrl
 }
 
 // Drop a request whose answer no longer matters, without its callback.
-static void cancel(QPointer<QNetworkReply> &reply)
+void Weather::cancel(QPointer<QNetworkReply> &reply)
 {
     if (QNetworkReply *r = reply.data()) {
         reply.clear();
-        r->disconnect();
+        r->disconnect(this);      // only our callback: Qt's own connections carry the abort
         r->abort();
         r->deleteLater();
     }
@@ -201,6 +207,7 @@ void Weather::refresh()
         Q_EMIT forecastChanged();   // also after a failure: the hours move on
         Q_EMIT statusChanged();
     });
+    qCDebug(lcWeather) << "refresh" << p.value(QStringLiteral("name")).toString();
     Q_EMIT statusChanged();
 }
 
@@ -219,6 +226,7 @@ void Weather::search(const QString &text, bool now)
     const QString query = text.simplified();
     if (query == m_query && !now)
         return;
+    qCDebug(lcWeather) << "search" << query << (now ? "now" : "after a pause");
     m_query = query;
     m_takeFirst = false;
     cancel(m_searchReply);

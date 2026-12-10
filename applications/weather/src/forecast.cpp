@@ -113,7 +113,11 @@ static QString degrees(double celsius, bool imperial)
 
 static QString whole(double v, const QString &unit)
 {
-    return std::isnan(v) ? NONE : QLocale().toString(qRound(v)) + unit;
+    if (std::isnan(v))
+        return NONE;
+    QLocale locale;
+    locale.setNumberOptions(QLocale::OmitGroupSeparator);   // 1015 hPa, not 1,015
+    return locale.toString(qRound(v)) + unit;
 }
 
 static bool twelveHour()

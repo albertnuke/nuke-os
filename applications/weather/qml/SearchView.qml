@@ -12,11 +12,16 @@ Item {
     required property Weather weather
     readonly property bool typing: field.text.trim().length > 1
     readonly property bool firstRun: !weather.hasPlace && !typing
+    // (Not list.visible: that is also false while its card is hidden.)
+    readonly property bool listed: list.count > 0
     signal chosen()
 
     function start(text: string): void {
         field.text = text
         weather.search(text, true)
+        focusField()
+    }
+    function focusField(): void {
         field.forceActiveFocus()
     }
     function take(place: var): void {
@@ -65,7 +70,7 @@ Item {
             Layout.fillWidth: true
             Layout.topMargin: Theme.spaceXxl
             visible: root.typing && (state_ === "none" || state_ === "offline" || state_ === "error")
-            iconName: state_ === "none" ? "edit-find-symbolic" : state_ === "offline" ? "network-offline-symbolic" : "dialog-error-symbolic"
+            iconName: state_ === "none" ? "edit-find-symbolic" : state_ === "offline" ? "nuke:offline" : "dialog-error-symbolic"
             error: state_ !== "none"
             title: state_ === "none" ? qsTr("No place found") : state_ === "offline" ? qsTr("You appear to be offline") : qsTr("The search did not work")
             text: state_ === "none" ? qsTr("Nothing matches “%1”. Check the spelling or try a larger city nearby.").arg(field.text.trim())
@@ -76,7 +81,7 @@ Item {
 
         SectionHeader {
             Layout.fillWidth: true
-            visible: list.visible
+            visible: root.listed
             text: root.typing ? qsTr("Results") : qsTr("Saved places")
         }
         Card {
@@ -84,11 +89,10 @@ Item {
             Layout.preferredHeight: list.contentHeight + 2 * padding
             Layout.maximumHeight: list.contentHeight + 2 * padding
             Layout.fillHeight: true
-            visible: list.visible
+            visible: root.listed
             padding: Theme.spaceS
             contentItem: ListView {
                 id: list
-                visible: count > 0
                 clip: true
                 spacing: 2
                 boundsBehavior: Flickable.StopAtBounds

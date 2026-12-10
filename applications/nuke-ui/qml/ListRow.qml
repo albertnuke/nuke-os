@@ -52,8 +52,8 @@ T.ItemDelegate {
     background: Rectangle {
         radius: Theme.radiusControl
         color: control.highlighted ? Theme.accent : control.down ? Theme.border
-             : control.hovered || control.visualFocus ? Theme.cardHover : Qt.alpha(Theme.cardHover, 0)
+             : control.hovered || control.activeFocus ? Theme.cardHover : Qt.alpha(Theme.cardHover, 0)
         Behavior on color { ColorAnimation { duration: Theme.motionFast } }
-        FocusRing { visible: control.visualFocus; anchors.margins: 0; radius: Theme.radiusControl }
+        FocusRing { visible: control.activeFocus; anchors.margins: 0; radius: Theme.radiusControl }
     }
 }

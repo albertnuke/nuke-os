@@ -86,7 +86,7 @@ Rectangle {
                     Layout.preferredWidth: 1     // equal columns
                     implicitHeight: details.implicitHeight + 2 * Theme.spaceM
                     radius: Theme.radiusCard
-                    color: Qt.alpha(Theme.heroNightBottom, 0.28)
+                    color: Qt.alpha(Theme.heroInk, 0.10)
                     Accessible.role: Accessible.StaticText
                     Accessible.name: modelData.label + ": " + (modelData.value ?? "")
                     ColumnLayout {

@@ -73,6 +73,7 @@ private:
     // problem is "" and reply the JSON object, or problem and text say what failed.
     using Done = std::function<void(const QJsonObject &reply, const QString &problem, const QString &text)>;
     QNetworkReply *get(const QString &host, const QString &path, const QUrlQuery &query, const Done &done);
+    void cancel(QPointer<QNetworkReply> &reply);
     void sendSearch();
     void setSearch(const QString &state, const QVariantList &results = {}, const QString &problem = {});
     void loadPlace();

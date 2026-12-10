@@ -34,7 +34,7 @@ Rectangle {
         anchors.rightMargin: Theme.spaceM
         spacing: Theme.spaceM
         AppIcon {
-            name: root.kind === "error" ? "dialog-error-symbolic" : root.kind === "offline" ? "network-offline-symbolic"
+            name: root.kind === "error" ? "dialog-error-symbolic" : root.kind === "offline" ? "nuke:offline"
                 : root.kind === "warning" ? "dialog-warning-symbolic"
                 : root.kind === "success" ? "object-select-symbolic" : "dialog-information-symbolic"
             size: 20

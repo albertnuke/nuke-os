@@ -15,11 +15,11 @@ class IconItem : public QQuickPaintedItem
 {
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(QString name READ name WRITE setName NOTIFY changed FINAL)
-    Q_PROPERTY(QUrl fallback READ fallback WRITE setFallback NOTIFY changed FINAL)
-    Q_PROPERTY(QColor color READ color WRITE setColor NOTIFY changed FINAL)
+    Q_PROPERTY(QString name READ name WRITE setName NOTIFY nameChanged FINAL)
+    Q_PROPERTY(QUrl fallback READ fallback WRITE setFallback NOTIFY fallbackChanged FINAL)
+    Q_PROPERTY(QColor color READ color WRITE setColor NOTIFY colorChanged FINAL)
     // Where the icon came from: "theme", "fallback", "kit" or "missing".
-    Q_PROPERTY(QString origin READ origin NOTIFY changed FINAL)
+    Q_PROPERTY(QString origin READ origin NOTIFY originChanged FINAL)
 public:
     explicit IconItem(QQuickItem *parent = nullptr);
     QString name() const { return m_name; }
@@ -31,7 +31,10 @@ public:
     QString origin() const { return m_origin; }
     void paint(QPainter *painter) override;
 Q_SIGNALS:
-    void changed();
+    void nameChanged();
+    void fallbackChanged();
+    void colorChanged();
+    void originChanged();
 protected:
     void componentComplete() override;
 private:
