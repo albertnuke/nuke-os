@@ -187,6 +187,7 @@ AppWindow {
                 }
             }
 
+            BrandHero { Layout.fillWidth: true; Layout.topMargin: Theme.spaceM; title: "Brand hero"; text: "The Nuke OS banner, for Welcome and About." }
             SectionHeader { Layout.fillWidth: true; Layout.topMargin: Theme.spaceM; text: "Tiles, text and commands" }
             RowLayout {
                 Layout.fillWidth: true

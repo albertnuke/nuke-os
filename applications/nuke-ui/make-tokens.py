@@ -52,6 +52,15 @@ def problems():
         if "brand" in c and brand.get(c["brand"]) != c["dark"]:
             out.append("%s: %s is %s in branding/README.md, %s here" % (
                 c["name"], c["brand"], brand.get(c["brand"]), c["dark"]))
+    # Every accent must work wherever Ion Blue does, and the first one is it.
+    for a in T["accents"]:
+        low = min(contrast(a["accent"], COLORS[s][m]) for s in COLORS["accent"]["on"] for m in ("dark", "light"))
+        ink = contrast(a["accent"], COLORS["accentInk"]["dark"])
+        if low < COLORS["accent"]["min"] or ink < COLORS["accentInk"]["min"]:
+            out.append("accent %s: %.2f:1 on surfaces, %.2f:1 under its ink" % (a["name"], low, ink))
+    if [T["accents"][0][k] for k in ("accent", "hover", "pressed")] != [
+            COLORS[k]["dark"] for k in ("accent", "accentHover", "accentPressed")]:
+        out.append("the first accent is not Ion Blue")
     return out
 
 
@@ -60,17 +69,31 @@ def qml():
          "    // \"auto\" (NUKE_UI_THEME, else the preference, else the desktop, else",
          "    // dark), \"dark\" or \"light\".",
          "    property alias mode: source.mode",
-         "    // The user's choice for every Nuke app: \"auto\", \"dark\" or \"light\"; kept in",
-         "    // ~/.config/nukeos/ui.conf. Only Nuke Settings writes it.",
-         "    property alias preference: source.preference",
          "    readonly property bool dark: source.dark",
-         "    readonly property ThemeSource system: ThemeSource { id: source }", ""]
+         "    // The user's choices for every Nuke app, kept in ~/.config/nukeos/ui.conf.",
+         "    // Only Nuke Settings writes them; open apps follow at once.",
+         "    property alias preference: source.preference",
+         "    property alias accentName: source.accentName",
+         "    property alias reducedMotion: source.reducedMotion   // or NUKE_UI_REDUCED_MOTION=1",
+         "    readonly property ThemeSource system: ThemeSource { id: source }",
+         "",
+         "    // The first is Ion Blue, the default.",
+         "    readonly property var accents: ["]
+    o += ['        { name: "%s", label: "%s", accent: "%s", hover: "%s", pressed: "%s" }%s' % (
+        a["name"], a["label"], a["accent"], a["hover"], a["pressed"], "," if a is not T["accents"][-1] else "")
+        for a in T["accents"]]
+    o += ["    ]", "    readonly property var currentAccent: accents.find(a => a.name === accentName) ?? accents[0]", ""]
+    chosen = {"accent": "accent", "accentHover": "hover", "accentPressed": "pressed"}
     for c in T["colors"]:
         v = '"%s"' % c["dark"] if c["dark"] == c["light"] else 'dark ? "%s" : "%s"' % (c["dark"], c["light"])
+        if c["name"] in chosen:
+            v = "currentAccent." + chosen[c["name"]]
         o.append("    readonly property color %s: %s" % (c["name"], v))
-    for group in ("spacing", "radii", "motion"):
+    for group in ("spacing", "radii"):
         o.append("")
         o += ["    readonly property int %s: %d" % (t["name"], t["value"]) for t in T[group]]
+    o.append("")
+    o += ["    readonly property int %s: reducedMotion ? 0 : %d" % (t["name"], t["value"]) for t in T["motion"]]
     o += ["", '    readonly property string fontFamily: "Inter"', '    readonly property string monoFamily: "JetBrains Mono"']
     for t in T["type"]:
         o.append("    readonly property font font%s: Qt.font({ family: fontFamily, pixelSize: %d, weight: %d })" % (
@@ -103,6 +126,11 @@ def doc_tables():
         "colors": table(["Token", "Brand name", "Dark", "Light", "Use", "Lowest contrast, dark", "Lowest contrast, light"],
                         [["`%s`" % c["name"], c.get("brand", "–"), "`%s`" % c["dark"], "`%s`" % c["light"], c["use"],
                           ratio(c, "dark"), ratio(c, "light")] for c in T["colors"]]),
+        "accents": table(["Accent", "Rest", "Hover", "Pressed", "White on it", "Lowest on a dark surface"],
+                         [[a["label"], "`%s`" % a["accent"], "`%s`" % a["hover"], "`%s`" % a["pressed"],
+                           "%.1f" % contrast(a["accent"], COLORS["accentInk"]["dark"]),
+                           "%.1f" % min(contrast(a["accent"], COLORS[s]["dark"]) for s in COLORS["accent"]["on"])]
+                          for a in T["accents"]]),
         "type": table(["Token", "Size", "Weight", "Use"],
                       [["`font%s`" % t["name"], "%d px" % t["px"], str(t["weight"]), t["use"]] for t in T["type"]]),
         **{g: table(["Token", unit, "Use"], [["`%s`" % t["name"], str(t["value"]), t["use"]] for t in T[g]])

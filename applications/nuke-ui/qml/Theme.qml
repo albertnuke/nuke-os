@@ -6,11 +6,25 @@ QtObject {
     // "auto" (NUKE_UI_THEME, else the preference, else the desktop, else
     // dark), "dark" or "light".
     property alias mode: source.mode
-    // The user's choice for every Nuke app: "auto", "dark" or "light"; kept in
-    // ~/.config/nukeos/ui.conf. Only Nuke Settings writes it.
-    property alias preference: source.preference
     readonly property bool dark: source.dark
+    // The user's choices for every Nuke app, kept in ~/.config/nukeos/ui.conf.
+    // Only Nuke Settings writes them; open apps follow at once.
+    property alias preference: source.preference
+    property alias accentName: source.accentName
+    property alias reducedMotion: source.reducedMotion   // or NUKE_UI_REDUCED_MOTION=1
     readonly property ThemeSource system: ThemeSource { id: source }
+
+    // The first is Ion Blue, the default.
+    readonly property var accents: [
+        { name: "ion", label: "Ion Blue", accent: "#1F6BFF", hover: "#3D82FF", pressed: "#1A56D6" },
+        { name: "indigo", label: "Indigo", accent: "#6760F2", hover: "#7F79F4", pressed: "#4C43F0" },
+        { name: "violet", label: "Violet", accent: "#9151EC", hover: "#A26BEF", pressed: "#7A2CE8" },
+        { name: "orchid", label: "Orchid", accent: "#C038C0", hover: "#CE56CE", pressed: "#9F2E9F" },
+        { name: "rose", label: "Rose", accent: "#DF2261", hover: "#E65183", pressed: "#BA1B50" },
+        { name: "ember", label: "Ember", accent: "#CD4911", hover: "#EC5413", pressed: "#AA3D0E" },
+        { name: "green", label: "Green", accent: "#0F864F", hover: "#119B5B", pressed: "#0C6F41" }
+    ]
+    readonly property var currentAccent: accents.find(a => a.name === accentName) ?? accents[0]
 
     readonly property color window: dark ? "#1C1F26" : "#F3F5F9"
     readonly property color card: dark ? "#252A33" : "#FFFFFF"
@@ -19,9 +33,9 @@ QtObject {
     readonly property color border: dark ? "#343A46" : "#D3DAE6"
     readonly property color text: dark ? "#E8ECF4" : "#161A22"
     readonly property color textMuted: dark ? "#9AA3B2" : "#566072"
-    readonly property color accent: "#1F6BFF"
-    readonly property color accentHover: "#3D82FF"
-    readonly property color accentPressed: "#1A56D6"
+    readonly property color accent: currentAccent.accent
+    readonly property color accentHover: currentAccent.hover
+    readonly property color accentPressed: currentAccent.pressed
     readonly property color accentInk: "#FFFFFF"
     readonly property color link: dark ? "#9FE6FF" : "#1A56D6"
     readonly property color danger: "#E5484D"
@@ -53,9 +67,9 @@ QtObject {
     readonly property int radiusWindow: 14
     readonly property int radiusHero: 18
 
-    readonly property int motionFast: 90
-    readonly property int motionNormal: 160
-    readonly property int motionSlow: 260
+    readonly property int motionFast: reducedMotion ? 0 : 90
+    readonly property int motionNormal: reducedMotion ? 0 : 160
+    readonly property int motionSlow: reducedMotion ? 0 : 260
 
     readonly property string fontFamily: "Inter"
     readonly property string monoFamily: "JetBrains Mono"

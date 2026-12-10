@@ -66,6 +66,21 @@ colours 3:1.
 - `danger` is for edges and tints. Write error text in `dangerText`.
 - Never show state by colour alone: banners also have an icon and a title.
 
+The user may pick another accent in Nuke Settings. Each is made to the same
+measure as Ion Blue, so it works wherever `accent` is used:
+
+<!-- tokens:accents -->
+| Accent | Rest | Hover | Pressed | White on it | Lowest on a dark surface |
+| --- | --- | --- | --- | --- | --- |
+| Ion Blue | `#1F6BFF` | `#3D82FF` | `#1A56D6` | 4.6 | 3.2 |
+| Indigo | `#6760F2` | `#7F79F4` | `#4C43F0` | 4.6 | 3.1 |
+| Violet | `#9151EC` | `#A26BEF` | `#7A2CE8` | 4.6 | 3.2 |
+| Orchid | `#C038C0` | `#CE56CE` | `#9F2E9F` | 4.6 | 3.1 |
+| Rose | `#DF2261` | `#E65183` | `#BA1B50` | 4.6 | 3.1 |
+| Ember | `#CD4911` | `#EC5413` | `#AA3D0E` | 4.6 | 3.1 |
+| Green | `#0F864F` | `#119B5B` | `#0C6F41` | 4.6 | 3.1 |
+<!-- /tokens:accents -->
+
 **No colour literals in app sources.** Use `Theme.<token>` (QML) or
 `NukeTokens::Dark::<token>` (Widgets), with `Qt.alpha(Theme.x, 0.1)` for a
 tint. A colour that is missing belongs in `tokens.json`.
@@ -116,6 +131,11 @@ Durations in milliseconds:
 | `motionSlow` | 260 | views and banners appearing |
 <!-- /tokens:motion -->
 
+**Reduced motion.** When the user asks for it (Nuke Settings, or
+`NUKE_UI_REDUCED_MOTION=1`) every `motion*` token is 0, so animations that use
+the tokens just end at once. An animation that loops must also check
+`Theme.reducedMotion` and stand still.
+
 **Elevation.** Surfaces are told apart by colour and a 1 px `border`, not by
 shadow: window, then card, then hover. Only things that float over the window
 (tool tips, popups) have a shadow (`Shadow`).
@@ -126,6 +146,8 @@ shadow: window, then card, then hover. Only things that float over the window
 |---|---|
 | `Theme` | the tokens; `Theme.dark`; `Theme.mode` = `"auto"`, `"dark"` or `"light"` |
 | `AppWindow` | the window: 960×720, at least 420×600, `header:` and `footer:` |
+| `PageView` | a view that fades and rises in when `current`; stack several, one is current |
+| `BrandHero` | the Nuke OS banner: ion artwork, mark, wordmark, title and text; Welcome, About |
 | `HeaderBar` | title, `subtitle`, optional back button, actions as children |
 | `AppText` | text with `role:` `display`, `title`, `heading`, `body`, `caption`; `muted` |
 | `AppIcon` | an icon by freedesktop name, `size`, `color` |
@@ -135,22 +157,26 @@ shadow: window, then card, then hover. Only things that float over the window
 | `InputField`, `SearchField` | one-line text; `error`; search adds a clear button and `busy` |
 | `EditArea` | text of many lines: an editor, or with `readOnly` a page (Markdown) |
 | `CommandLine` | a terminal command to read and copy; the app never runs it |
+| `KeyCaps` | shortcuts as key caps: `text: "Super+T, Ctrl+Alt+T"` |
 | `Toggle` | a setting that applies at once |
 | `SegmentedControl` | two to four exclusive choices (°C / °F) |
 | `Card`, `Divider`, `SectionHeader` | group content; a heading above each card |
 | `ListRow` | a clickable row: icon, title, `subtitle`, trailing items, `highlighted` |
 | `Banner` | `kind:` `info`, `success`, `warning`, `error`, `offline`; optional action |
 | `EmptyState` | the middle of an empty view; `error: true` when something failed |
+| `Sheet` | a question or a short form over the window: `title`, `text`, fields, `actionText`, `destructive` |
 | `BusySpinner` | work of unknown length |
 | `Programs` | `has(name)`, `start(name, args)`: other programs; leave out what is not installed |
+| `OsInfo` | `prettyName`, `version`, `value(key)` from os-release |
 | `AttributionFooter` | where data comes from, as a link |
 | `ThinScrollBar`, `Tip`, `FocusRing`, `Shadow` | parts for an app's own controls |
 
 The theme is `Theme.mode` if the app sets it, else `NUKE_UI_THEME=dark|light`,
-else the user's choice in Nuke Settings (`theme=dark|light|auto` in
-`~/.config/nukeos/ui.conf`; open apps follow a change at once), else the
-desktop's colour scheme when Qt knows it, else dark. Apps read the choice
-through `Theme` and never set `Theme.preference`: only Nuke Settings does.
+else the user's choice in Nuke Settings, else the desktop's colour scheme when
+Qt knows it, else dark. The user's choices are in `~/.config/nukeos/ui.conf`:
+`theme=dark|light|auto`, `accent=<name>` and `reducedMotion=true|false`. Open
+apps follow a change at once. Only Nuke Settings writes them
+(`Theme.preference`, `Theme.accentName`, `Theme.reducedMotion`).
 
 **Icons.** `AppIcon` asks the icon theme first (Nuke, then Papirus-Dark), then
 the app's own `fallback` file, then the kit's glyphs (`icons/*.svg`). Use

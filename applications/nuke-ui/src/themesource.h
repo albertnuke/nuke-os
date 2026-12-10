@@ -2,6 +2,7 @@
 #pragma once
 #include <QFileSystemWatcher>
 #include <QObject>
+#include <QVariant>
 #include <QtQml/qqmlregistration.h>
 
 // mode "auto": NUKE_UI_THEME=dark|light if set, else the user's preference
@@ -14,6 +15,8 @@ class ThemeSource : public QObject
     Q_PROPERTY(QString mode READ mode WRITE setMode NOTIFY changed FINAL)
     // "auto", "dark" or "light", kept in ~/.config/nukeos/ui.conf (theme=).
     Q_PROPERTY(QString preference READ preference WRITE setPreference NOTIFY changed FINAL)
+    Q_PROPERTY(QString accentName READ accentName WRITE setAccentName NOTIFY changed FINAL)        // accent=
+    Q_PROPERTY(bool reducedMotion READ reducedMotion WRITE setReducedMotion NOTIFY changed FINAL)  // reducedMotion=
     Q_PROPERTY(bool dark READ dark NOTIFY changed FINAL)
 public:
     explicit ThemeSource(QObject *parent = nullptr);
@@ -21,11 +24,17 @@ public:
     void setMode(const QString &mode);
     QString preference() const { return m_preference; }
     void setPreference(const QString &preference);
+    QString accentName() const { return m_accent; }
+    void setAccentName(const QString &name);
+    bool reducedMotion() const;
+    void setReducedMotion(bool reduced);
     bool dark() const;
 Q_SIGNALS:
     void changed();
 private:
-    void readPreference();
-    QString m_mode = QStringLiteral("auto"), m_preference = m_mode;
+    void read();
+    void write(const QString &key, const QVariant &value);
+    QString m_mode = QStringLiteral("auto"), m_preference = m_mode, m_accent = QStringLiteral("ion");
+    bool m_reducedMotion = false;
     QFileSystemWatcher m_watcher;
 };

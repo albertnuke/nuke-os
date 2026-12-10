@@ -20,6 +20,8 @@ T.AbstractButton {
     padding: Theme.spaceL
     hoverEnabled: true
     opacity: enabled ? 1 : 0.45
+    scale: down ? 0.985 : 1
+    Behavior on scale { NumberAnimation { duration: Theme.motionFast } }
     Accessible.name: subtitle === "" ? text : text + ", " + subtitle
 
     contentItem: GridLayout {
@@ -61,7 +63,8 @@ T.AbstractButton {
              : control.checked ? Qt.tint(Theme.card, Qt.alpha(Theme.accent, 0.16))
              : control.down ? Theme.border : control.lit ? Theme.cardHover : Theme.card
         border.width: control.checked ? 2 : control.primary ? 0 : 1
-        border.color: control.checked ? Theme.accent : Theme.border
+        border.color: control.checked ? Theme.accent : control.lit ? Qt.tint(Theme.border, Qt.alpha(Theme.text, 0.18)) : Theme.border
+        Behavior on border.color { ColorAnimation { duration: Theme.motionFast } }
         Behavior on color { ColorAnimation { duration: Theme.motionFast } }
         FocusRing { visible: control.visualFocus; targetRadius: Theme.radiusCard }
     }

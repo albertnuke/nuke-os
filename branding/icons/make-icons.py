@@ -474,6 +474,7 @@ APPS = {
     "applications-multimedia": ("violet", g_play_note, []),
     "applications-development": ("graphite", g_code, ["applications-engineering"]),
     "applications-games": ("indigo", g_game, []),
+    "applications-all": ("indigo", g_grid, []),
     "applications-other": ("slate", g_more, []),
     # message boxes and notifications (Qt asks the icon theme for these)
     "dialog-warning": ("amber", g_warning, ["data-warning"]),

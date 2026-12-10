@@ -5,43 +5,62 @@
 #include <QSettings>
 #include <QStyleHints>
 
-static QSettings *uiSettings()
-{
-    return new QSettings(QStringLiteral("nukeos"), QStringLiteral("ui"));
-}
-
 ThemeSource::ThemeSource(QObject *parent) : QObject(parent)
 {
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &ThemeSource::changed);
     // The directory, not the file: QSettings replaces the file when it saves.
-    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, &ThemeSource::readPreference);
-    readPreference();
+    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, &ThemeSource::read);
+    read();
 }
 
-void ThemeSource::readPreference()
+void ThemeSource::read()
 {
-    QScopedPointer<QSettings> s(uiSettings());
-    const QString dir = QFileInfo(s->fileName()).absolutePath();
+    const QSettings s(QStringLiteral("nukeos"), QStringLiteral("ui"));
+    const QString dir = QFileInfo(s.fileName()).absolutePath();
     if (m_watcher.directories().isEmpty() && QFileInfo(dir).isDir())
         m_watcher.addPath(dir);
-    const QString value = s->value(QStringLiteral("theme")).toString();
-    const QString preference = value == QLatin1String("dark") || value == QLatin1String("light")
-        ? value : QStringLiteral("auto");
-    if (preference == m_preference)
+    const QString theme = s.value(QStringLiteral("theme")).toString();
+    const QString preference = theme == QLatin1String("dark") || theme == QLatin1String("light") ? theme : QStringLiteral("auto");
+    const QString accent = s.value(QStringLiteral("accent"), QStringLiteral("ion")).toString();
+    const bool reduced = s.value(QStringLiteral("reducedMotion"), false).toBool();
+    if (preference == m_preference && accent == m_accent && reduced == m_reducedMotion)
         return;
     m_preference = preference;
+    m_accent = accent;
+    m_reducedMotion = reduced;
     Q_EMIT changed();
+}
+
+void ThemeSource::write(const QString &key, const QVariant &value)
+{
+    {
+        QSettings s(QStringLiteral("nukeos"), QStringLiteral("ui"));
+        s.setValue(key, value);
+    }
+    read();
 }
 
 void ThemeSource::setPreference(const QString &preference)
 {
-    if (preference == m_preference)
-        return;
-    {
-        QScopedPointer<QSettings> s(uiSettings());
-        s->setValue(QStringLiteral("theme"), preference);
-    }
-    readPreference();
+    if (preference != m_preference)
+        write(QStringLiteral("theme"), preference);
+}
+
+void ThemeSource::setAccentName(const QString &name)
+{
+    if (name != m_accent)
+        write(QStringLiteral("accent"), name);
+}
+
+bool ThemeSource::reducedMotion() const
+{
+    return m_reducedMotion || qEnvironmentVariableIntValue("NUKE_UI_REDUCED_MOTION") == 1;
+}
+
+void ThemeSource::setReducedMotion(bool reduced)
+{
+    if (reduced != m_reducedMotion)
+        write(QStringLiteral("reducedMotion"), reduced);
 }
 
 void ThemeSource::setMode(const QString &mode)
