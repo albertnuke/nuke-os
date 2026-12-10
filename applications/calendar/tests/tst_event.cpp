@@ -22,6 +22,15 @@ class TestEvent : public QObject
 {
     Q_OBJECT
 private slots:
+    void changedRepeat()
+    {
+        const Ics::Result r = Ics::read("BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:a\r\nSUMMARY:Choir\r\nDTSTART:20261201T190000\r\nRRULE:FREQ=WEEKLY\r\nEND:VEVENT\r\n"
+                                        "BEGIN:VEVENT\r\nUID:a\r\nRECURRENCE-ID:20261208T190000\r\nSUMMARY:Choir, late\r\nDTSTART:20261208T200000\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n");
+        QCOMPARE(r.events.size(), 2);
+        QCOMPARE(r.events.at(0).uid, QStringLiteral("a"));
+        QVERIFY(r.events.at(1).uid != r.events.at(0).uid);   // or it would replace the series
+        QCOMPARE(r.simplified, 1);
+    }
     void initTestCase() { qputenv("TZ", "America/Toronto"); }
 
     void single()

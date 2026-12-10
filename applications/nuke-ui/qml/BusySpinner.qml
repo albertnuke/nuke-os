@@ -2,7 +2,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 
-// Eight dots that fade in turn; drawn only while running.
+// Eight dots that fade in turn; drawn only while running. With reduced motion
+// the ring stands still.
 Item {
     id: root
     property int size: 32
@@ -18,7 +19,7 @@ Item {
     Timer {
         interval: 100
         repeat: true
-        running: root.running && root.visible
+        running: root.running && root.visible && !Theme.reducedMotion
         onTriggered: root.step = (root.step + 1) % 8
     }
     Repeater {
@@ -32,7 +33,7 @@ Item {
             x: root.size / 2 + (root.size - width) / 2 * Math.sin(angle) - width / 2
             y: root.size / 2 - (root.size - width) / 2 * Math.cos(angle) - width / 2
             color: Theme.accentHover
-            opacity: 1 - ((root.step - index + 8) % 8) * 0.115
+            opacity: Theme.reducedMotion ? 0.7 : 1 - ((root.step - index + 8) % 8) * 0.115
         }
     }
 }

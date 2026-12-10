@@ -11,7 +11,7 @@ conventions an app can use directly.
 | QML module `Nuke.Ui` | `applications/nuke-ui/` |
 | Colours for Qt Widgets apps | `applications/nuke-ui/widgets/nuketokens.h` (generated) |
 | Gallery of everything | `nuke-ui-gallery` (built with `-D NUKE_UI_GALLERY=ON`, never installed) |
-| First app on the kit | `applications/weather/` |
+| Apps on the kit | `applications/`: `weather`, `welcome`, `system-monitor`, `settings`, `calendar`, `screenshot`, `clock`, `notes`, `update-notifier` |
 
 The tables below are generated. To change a value, edit `tokens.json` and run
 `python3 applications/nuke-ui/make-tokens.py`. CI
@@ -204,6 +204,12 @@ binary; the app also installs its SVG to `hicolor`, for other icon themes.
   `docs/PRIVACY.md`.
 - **Keyboard.** Everything is reachable with Tab and shows the focus ring;
   Ctrl+F finds, F5 refreshes, Escape goes back, Ctrl+Q quits.
+
+- **What the user writes** (events, notes) goes to `~/.local/share/nukeos/` in
+  an ordinary format, mode 600, saved at once. Never write over a file that
+  changed or that the app cannot read in full.
+- **Version.** The system's name and version come from `OsInfo`
+  (`/etc/os-release`), never from a string in the app.
 
 | What | Convention | Example |
 |---|---|---|

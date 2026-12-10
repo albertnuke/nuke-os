@@ -51,7 +51,7 @@ void Store::load()
 
 bool Store::save(const QList<Event> &events)
 {
-    load();   // changed by another window a moment ago?
+    load();
     if (!m_problem.isEmpty()) {
         Q_EMIT failed(tr("Not saved"), m_problem);
         return false;
@@ -191,6 +191,7 @@ QString Store::put(const QVariantMap &f)
         return tr("The event ends before it starts.");
     if (e.until.isValid() && e.until < first)
         return tr("It stops repeating before it starts.");
+    load();   // changed by another window a moment ago?
     QList<Event> events = m_events;
     bool known = false;
     for (Event &old : events) {
@@ -208,6 +209,7 @@ QString Store::put(const QVariantMap &f)
 
 bool Store::remove(const QString &uid)
 {
+    load();   // changed by another window a moment ago?
     QList<Event> events = m_events;
     events.removeIf([&uid](const Event &e) { return e.uid == uid; });
     return events.size() < m_events.size() && save(events);
@@ -247,6 +249,7 @@ void Store::importFile(const QString &path)
         return;
     }
     // The same event again (same UID) replaces the old one.
+    load();   // changed by another window a moment ago?
     QList<Event> events = m_events;
     int added = 0, replaced = 0;
     for (const Event &e : r.events) {

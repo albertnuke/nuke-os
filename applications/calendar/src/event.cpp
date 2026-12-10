@@ -187,6 +187,7 @@ Result read(const QByteArray &text)
     int nested = 0;   // an alarm inside an event has its own DESCRIPTION
     qint64 length = -1;
     QByteArray rule;
+    QString instance;
     bool exceptions = false;
     Event e;
     const QList<QByteArray> lines = joined.split('\n');
@@ -214,6 +215,7 @@ Result read(const QByteArray &text)
                 e = Event();
                 length = -1;
                 rule.clear();
+                instance.clear();
                 exceptions = startIsDate = endIsDate = false;
             } else if (inside)
                 ++nested;
@@ -240,6 +242,9 @@ Result read(const QByteArray &text)
                 ++result.simplified;
             if (e.uid.isEmpty())
                 e.uid = QUuid::createUuid().toString(QUuid::WithoutBraces);
+            // A changed repeat has the UID of its series: keep both.
+            else if (!instance.isEmpty())
+                e.uid += QLatin1Char('/') + instance;
             result.events.append(e);
             continue;
         }
@@ -268,8 +273,11 @@ Result read(const QByteArray &text)
             length = duration(value.trimmed());
         else if (name == "RRULE")
             rule = value.trimmed();
-        else if (name == "EXDATE" || name == "RDATE" || name == "RECURRENCE-ID")
+        else if (name == "EXDATE" || name == "RDATE" || name == "RECURRENCE-ID") {
             exceptions = true;
+            if (name == "RECURRENCE-ID")
+                instance = QString::fromLatin1(value.trimmed());
+        }
     }
     return result;
 }
