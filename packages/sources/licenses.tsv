@@ -345,3 +345,16 @@ wlr-randr	MIT
 newt	LGPL-2.0-only
 slang	GPL-2.0-or-later
 pacman	GPL-2.0-or-later
+grim	MIT
+FeatherPad	GPL-3.0-or-later
+hunspell	GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1
+lximage-qt	GPL-2.0-or-later
+lxqt-archiver	GPL-2.0-or-later
+7zip	LGPL-2.1-or-later AND BSD-3-Clause AND BSD-2-Clause
+libqalculate	GPL-2.0-or-later
+qalculate-qt	GPL-2.0-or-later
+# NUKE-020 pass 3 (2026-12-10): dictionaries; hunspell-en is the package of both English ones
+hunspell-en	LicenseRef-SCOWL AND LicenseRef-Ispell-BSD
+hunspell-en_CA	LicenseRef-SCOWL AND LicenseRef-Ispell-BSD
+hunspell-en_US	LicenseRef-SCOWL AND LicenseRef-Ispell-BSD
+hunspell-fr	MPL-2.0

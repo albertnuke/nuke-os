@@ -9,7 +9,15 @@
 #   * upstream releases: OSTree, Flatpak (sha256 published with the release);
 #   * nuke-apps: Flathub preconfigured from a pinned copy of its repository
 #     file (no download), the Nuke Software store and the `nuke` command;
-#   * nuke-welcome: the first-login window (Qt 6 Widgets only).
+#   * nuke-ui: the Nuke design kit, QML module Nuke.Ui (branding/design-kit.md);
+#   * the apps on the kit (Qt 6 Quick): nuke-welcome, the first-login window,
+#     nuke-weather, nuke-system-monitor, nuke-settings,
+#     nuke-calendar, nuke-screenshot (with grim, which takes the picture),
+#     nuke-clock, nuke-notes, nuke-update-notifier;
+#   * FeatherPad, the text editor (with hunspell, which it needs, and the
+#     dictionaries en_CA, en_US and fr_CA), LXImage-Qt, the image viewer, and lxqt-archiver with 7-Zip (zip and 7z files),
+#     Qalculate! with libqalculate, the calculator;
+#   * nuke-layout: the dock and Files as new accounts get them (/etc/skel).
 source "$(dirname "$0")/../lib/common.sh"
 source "$NUKE_SCRIPTS/lib/blfs.sh"
 
@@ -206,16 +214,161 @@ b_nuke-apps() {
   [[ -x /usr/bin/nuke-software ]]
 }
 
-b_nuke-welcome() {
-  # The first-login window (applications/welcome): links to the installer
-  # (live system), Wi-Fi, Displays, Software, Settings and the getting-started
-  # guide; started once per user through XDG autostart.
-  local A=$NUKE_ROOT/applications/welcome
-  mkdir -p "$NUKE_STEP_SRC/nuke-welcome"; cd "$NUKE_STEP_SRC/nuke-welcome"
+# nuke_app DIR — build and install applications/DIR, an app on the design kit.
+# Its icon is also in the Nuke icon theme (95-branding.sh).
+nuke_app() {
+  local A=$NUKE_ROOT/applications/$1
+  mkdir -p "$NUKE_STEP_SRC/nuke-$1"; cd "$NUKE_STEP_SRC/nuke-$1"
   cmake "$A" -G Ninja -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=None
   ninja
   ninja install
+  desktop-file-validate "/usr/share/applications/nuke-$1.desktop"
+}
+
+b_nuke-ui() {
+  # The design kit (applications/nuke-ui): the QML module Nuke.Ui in Qt's own
+  # import directory. The gallery (NUKE_UI_GALLERY) is a development tool and
+  # is not built.
+  local A=$NUKE_ROOT/applications/nuke-ui
+  mkdir -p "$NUKE_STEP_SRC/nuke-ui"; cd "$NUKE_STEP_SRC/nuke-ui"
+  cmake "$A" -G Ninja -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=None \
+    -D NUKE_UI_QML_DIR=lib/qt6/qml -D NUKE_UI_GALLERY=OFF
+  ninja
+  ninja install
+  [[ ! -e /usr/bin/nuke-ui-gallery ]]
+}
+
+b_nuke-welcome() {
+  # The Welcome Center (applications/welcome), started once per user through
+  # XDG autostart. Needs Nuke.Ui above at build and run time, like every app
+  # below.
+  nuke_app welcome
   desktop-file-validate /usr/share/applications/nuke-welcome.desktop /etc/xdg/autostart/nuke-welcome-autostart.desktop
+}
+
+b_nuke-weather() { nuke_app weather; }
+b_nuke-system-monitor() { nuke_app system-monitor; }
+b_nuke-settings() { nuke_app settings; }
+b_nuke-calendar() { nuke_app calendar; }
+b_nuke-screenshot() { nuke_app screenshot; }
+b_nuke-clock() { nuke_app clock; }
+b_nuke-notes() { nuke_app notes; }
+b_nuke-update-notifier() { nuke_app update-notifier; }
+
+# check_dictionary NAME GOOD BAD — hunspell finds the installed dictionary by its
+# name, knows GOOD and reports BAD.
+check_dictionary() {
+  local out
+  out=$(printf '%s\n' "$2" "$3" | hunspell -d "$1" -l)
+  [[ $out == "$3" ]] || die "dictionary $1: expected only '$3' as misspelled, got '$out'"
+}
+
+b_hunspell-en() {
+  # Canadian and American English from SCOWL. The README has the licence.
+  local l w=$NUKE_STEP_SRC
+  for l in en_CA en_US; do
+    rm -rf "$w"; mkdir -p "$w"
+    python3 -I -m zipfile -e "$(src hunspell-$l-2026.02.25.zip)" "$w"
+    install -vDm644 -t /usr/share/hunspell "$w/$l.aff" "$w/$l.dic"
+    install -vDm644 -t /usr/share/licenses/hunspell-en "$w/README_$l.txt"
+  done
+  check_dictionary en_CA colour color
+  check_dictionary en_US color colour
+}
+
+b_hunspell-fr() {
+  # There is no Canadian French dictionary upstream: fr_CA is the French one
+  # ("classique", the variant its authors recommend), as in other distributions.
+  unpack hunspell-fr-7.0.tar.gz
+  install -vDm644 fr-classique.aff /usr/share/hunspell/fr_CA.aff
+  install -vDm644 fr-classique.dic /usr/share/hunspell/fr_CA.dic
+  install -vDm644 -t /usr/share/licenses/hunspell-fr README_dict_fr.txt
+  check_dictionary fr_CA orthographe ortographe
+}
+
+b_featherpad() {
+  # The text editor: Nuke OS's colours (patch) and defaults, "Text Editor" in
+  # the menu. WITHOUT_X11: the session is Wayland.
+  unpack FeatherPad-1.6.4.tar.xz
+  patch -Np1 -i "$NUKE_ROOT/packages/patches/FeatherPad-1.6.4-nuke-colours.patch"
+  cmake_build -D WITHOUT_X11=ON
+  ninja install
+  install -vDm644 "$NUKE_ROOT/branding/featherpad/fp.conf" /etc/xdg/featherpad/fp.conf
+  [[ -f $(sed -n 's/^dictionaryPath=//p' /etc/xdg/featherpad/fp.conf) ]]
+  sed -i -f "$NUKE_ROOT/branding/featherpad/text-editor.sed" /usr/share/applications/featherpad.desktop
+  grep -qx 'Name=Text Editor' /usr/share/applications/featherpad.desktop
+  desktop-file-validate /usr/share/applications/featherpad.desktop
+}
+
+b_lximage-qt() {
+  # The image viewer, dark behind the picture. Its "Upload" (Ctrl+U) sends the
+  # picture to imgbb.com: taken out of the menu, which also ends the shortcut.
+  unpack lximage-qt-2.4.0.tar.xz
+  sed -i '/<addaction name="actionUpload"\/>/d' src/mainwindow.ui
+  if grep -q 'addaction name="actionUpload"' src/mainwindow.ui; then die "lximage-qt: Upload is still in the menu"; fi
+  cmake_build
+  ninja install
+  install -vDm644 "$NUKE_ROOT/branding/lximage-qt/settings.conf" /etc/xdg/lximage-qt/settings.conf
+  sed -i -f "$NUKE_ROOT/branding/lximage-qt/image-viewer.sed" /usr/share/applications/lximage-qt.desktop
+  grep -qx 'Name=Image Viewer' /usr/share/applications/lximage-qt.desktop
+  desktop-file-validate /usr/share/applications/lximage-qt.desktop
+}
+
+b_7zip() {
+  # BLFS's recipe, but only the program with every format built in (7zz), and
+  # without the RAR code, whose licence restricts use.
+  unpack 7zip-26.02.tar.gz
+  sed -i 's/-Werror//' CPP/7zip/7zip_gcc.mak
+  make -C CPP/7zip/Bundles/Alone2 -f ../../cmpl_gcc.mak DISABLE_RAR=1
+  install -vm755 CPP/7zip/Bundles/Alone2/b/g/7zz /usr/bin/7zz
+  ln -sfv 7zz /usr/bin/7z   # the name lxqt-archiver looks for
+  install -vDm644 DOC/License.txt /usr/share/doc/7zip-26.02/License.txt
+  if 7z i | grep -q ' Rar'; then die "7-Zip was built with its RAR code"; fi
+}
+
+b_lxqt-archiver() {
+  unpack lxqt-archiver-1.4.0.tar.xz
+  cmake_build
+  ninja install
+  sed -i -f "$NUKE_ROOT/branding/lxqt-archiver/archives.sed" /usr/share/applications/lxqt-archiver.desktop
+  grep -qx 'Name=Archives' /usr/share/applications/lxqt-archiver.desktop
+  desktop-file-validate /usr/share/applications/lxqt-archiver.desktop
+}
+
+b_qalculate-qt() {
+  # The calculator. Upstream downloads exchange rates on its own once they are a
+  # week old and a currency is used: here it asks first (-1).
+  unpack qalculate-qt-5.13.0.tar.gz
+  sed -i 's/^\tauto_update_exchange_rates = 7;/\tauto_update_exchange_rates = -1;/' src/qalculateqtsettings.cpp
+  grep -q '^.auto_update_exchange_rates = -1;' src/qalculateqtsettings.cpp
+  qmake6 PREFIX=/usr qalculate-qt.pro
+  make
+  make install
+  local d=/usr/share/applications/io.github.Qalculate.qalculate-qt.desktop
+  sed -i -f "$NUKE_ROOT/branding/qalculate/calculator.sed" $d
+  grep -qx 'Name=Calculator' $d
+  desktop-file-validate $d
+}
+
+b_nuke-layout() {
+  # The dock and Files for accounts made from now on; useradd -m (the installer,
+  # the live session) copies /etc/skel. Existing accounts keep theirs, unless
+  # their user chooses "Reset desktop layout" in Nuke Settings, which copies these
+  # files. labwc's files need no copy here: startlxqtwayland makes one at the
+  # first login. Last in this batch, so that every app in the dock is installed.
+  local K=/etc/skel/.config S=/usr/bin/startlxqtwayland f
+  install -vDm644 "$NUKE_ROOT/branding/lxqt/panel-new-accounts.conf" $K/lxqt/panel.conf
+  install -vd $K/pcmanfm-qt/lxqt
+  sed -f "$NUKE_ROOT/branding/pcmanfm-qt/new-accounts.sed" /etc/xdg/pcmanfm-qt/lxqt/settings.conf > $K/pcmanfm-qt/lxqt/settings.conf
+  [[ $(grep -cE '^(BigIconSize=64|SplitterPos=210|FolderViewCellMargins=@Size\(8 6\))$' $K/pcmanfm-qt/lxqt/settings.conf) == 3 ]]
+  for f in $(grep -oE '^(apps|favorites)\\[0-9]+\\desktop(File)?=.*' $K/lxqt/panel.conf | cut -d= -f2-); do
+    [[ -f $f ]] || die "dock launcher $f missing"
+  done
+  # The end of a layout reset, before Files starts (see the script).
+  [[ -x /usr/lib/nukeos/finish-layout-reset ]]
+  grep -q finish-layout-reset $S || sed -i -f "$NUKE_ROOT/branding/lxqt/startlxqtwayland.sed" $S
+  [[ $(grep -c '/usr/lib/nukeos/finish-layout-reset' $S) == 1 ]]
+  sh -n $S
 }
 
 step blfs.libgpg-error          b_libgpg-error          /usr/lib/libgpg-error.so
@@ -247,5 +400,25 @@ step blfs.xdg-desktop-portal    b_xdg-desktop-portal    /usr/libexec/xdg-desktop
 step blfs.xdg-desktop-portal-lxqt "cm xdg-desktop-portal-lxqt-1.4.0.tar.xz" /usr/libexec/xdg-desktop-portal-lxqt
 step blfs.pacman                b_pacman                /usr/bin/pacman /usr/bin/repo-add /usr/bin/pacman-key /etc/pacman.conf
 step blfs.nuke-apps             b_nuke-apps             /usr/bin/nuke /usr/bin/nuke-software
+step blfs.nuke-ui               b_nuke-ui               /usr/lib/qt6/qml/Nuke/Ui/qmldir /usr/lib/qt6/qml/Nuke/Ui/libnukeui.so
 step blfs.nuke-welcome          b_nuke-welcome          /usr/bin/nuke-welcome /etc/xdg/autostart/nuke-welcome-autostart.desktop
+step blfs.nuke-weather          b_nuke-weather          /usr/bin/nuke-weather /usr/share/applications/nuke-weather.desktop /usr/share/icons/hicolor/scalable/apps/nuke-weather.svg
+step blfs.nuke-system-monitor  b_nuke-system-monitor   /usr/bin/nuke-system-monitor /usr/share/applications/nuke-system-monitor.desktop
+step blfs.nuke-settings        b_nuke-settings         /usr/bin/nuke-settings /usr/share/applications/nuke-settings.desktop /usr/lib/nukeos/finish-layout-reset
+step blfs.nuke-calendar        b_nuke-calendar         /usr/bin/nuke-calendar /usr/share/applications/nuke-calendar.desktop
+step blfs.grim                  "mb grim-1.5.0.tar.gz -D jpeg=disabled -D man-pages=disabled -D werror=false" /usr/bin/grim
+step blfs.nuke-screenshot      b_nuke-screenshot       /usr/bin/nuke-screenshot /usr/share/applications/nuke-screenshot.desktop /usr/share/licenses/nuke-screenshot/LICENSE.ext-foreign-toplevel-list-v1
+step blfs.hunspell              "eval unpack hunspell-1.7.6.tar.gz && autobuild && make install" /usr/lib/libhunspell-1.7.so
+step blfs.hunspell-en           b_hunspell-en           /usr/share/hunspell/en_CA.aff /usr/share/hunspell/en_CA.dic /usr/share/hunspell/en_US.aff /usr/share/hunspell/en_US.dic /usr/share/licenses/hunspell-en/README_en_CA.txt
+step blfs.hunspell-fr           b_hunspell-fr           /usr/share/hunspell/fr_CA.aff /usr/share/hunspell/fr_CA.dic /usr/share/licenses/hunspell-fr/README_dict_fr.txt
+step blfs.featherpad            b_featherpad            /usr/bin/featherpad /usr/share/applications/featherpad.desktop /etc/xdg/featherpad/fp.conf
+step blfs.lximage-qt            b_lximage-qt            /usr/bin/lximage-qt /usr/share/applications/lximage-qt.desktop /etc/xdg/lximage-qt/settings.conf
+step blfs.7zip                  b_7zip                  /usr/bin/7zz /usr/bin/7z
+step blfs.lxqt-archiver         b_lxqt-archiver         /usr/bin/lxqt-archiver /usr/share/applications/lxqt-archiver.desktop
+step blfs.libqalculate          "eval unpack libqalculate-5.13.2.tar.gz && autobuild && make install" /usr/lib/libqalculate.so
+step blfs.qalculate-qt          b_qalculate-qt          /usr/bin/qalculate-qt /usr/share/applications/io.github.Qalculate.qalculate-qt.desktop
+step blfs.nuke-clock            b_nuke-clock            /usr/bin/nuke-clock /usr/share/applications/nuke-clock.desktop /usr/share/nukeos/sounds/timer.wav
+step blfs.nuke-notes            b_nuke-notes            /usr/bin/nuke-notes /usr/share/applications/nuke-notes.desktop
+step blfs.nuke-update-notifier  b_nuke-update-notifier  /usr/bin/nuke-update-notifier /usr/share/applications/nuke-update-notifier.desktop
+step blfs.nuke-layout           b_nuke-layout           /etc/skel/.config/lxqt/panel.conf /etc/skel/.config/pcmanfm-qt/lxqt/settings.conf
 log "batch 98 (applications) complete"

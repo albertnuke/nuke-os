@@ -16,7 +16,7 @@
     Super+Shift+Left/Right  move the window to the next screen
     Alt+Tab, Alt+Shift+Tab  switch windows     Alt+F4: close, Alt+Space: window menu
     Volume, mute, microphone mute and brightness keys work as labelled.
-  (No screenshot key: the image has no screenshot tool yet.)
+    Print                 screenshot           Shift+Print: part of the screen, Alt+Print: a window
 -->
 <labwc_config>
   <core>
@@ -166,10 +166,19 @@
       <action name="Execute" command="lxqt-runner" />
     </keybind>
     <keybind key="W-i">
-      <action name="Execute" command="lxqt-config" />
+      <action name="Execute" command="nuke-settings" />
     </keybind>
     <keybind key="W-p">
       <action name="Execute" command="nuke-displays" />
+    </keybind>
+    <keybind key="Print">
+      <action name="Execute" command="nuke-screenshot --mode screen" />
+    </keybind>
+    <keybind key="S-Print">
+      <action name="Execute" command="nuke-screenshot --mode region" />
+    </keybind>
+    <keybind key="A-Print">
+      <action name="Execute" command="nuke-screenshot --mode window" />
     </keybind>
     <keybind key="W-l">
       <action name="Execute" command="lxqt-leave --lockscreen" />

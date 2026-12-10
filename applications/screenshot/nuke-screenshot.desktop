@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Screenshot
+GenericName=Screenshot tool
+Comment=Take a picture of the screen, a window or a part of the screen
+Exec=nuke-screenshot
+Icon=nuke-screenshot
+Terminal=false
+Categories=Utility;Qt;
+Keywords=screenshot;print screen;capture;grab;snip;picture;
+StartupWMClass=nuke-screenshot
+Actions=screen;region;
+
+[Desktop Action screen]
+Name=Whole Screen
+Exec=nuke-screenshot --mode screen
+
+[Desktop Action region]
+Name=Part of the Screen
+Exec=nuke-screenshot --mode region

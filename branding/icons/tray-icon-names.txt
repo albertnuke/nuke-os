@@ -99,3 +99,4 @@ network-wireless-connected-25-symbolic	nm-tray: windows
 network-wireless-connected-50-symbolic	nm-tray: windows
 network-wireless-connected-75-symbolic	nm-tray: windows
 network-wireless-connected-100-symbolic	nm-tray: windows
+software-update-available-symbolic	nuke-update-notifier: tray icon

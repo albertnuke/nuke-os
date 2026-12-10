@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Notes
+GenericName=Notes
+Comment=Write things down; saved as you type
+Exec=nuke-notes
+Icon=nuke-notes
+Terminal=false
+Categories=Utility;Qt;
+Keywords=notes;memo;write;list;text;
+StartupWMClass=nuke-notes

@@ -10,6 +10,11 @@ Papirus-Dark, so it only draws the icons people see most; the style rules
 are at the top of the script. Installed as `/usr/share/icons/Nuke` by
 `build/scripts/blfs/95-branding.sh`, which also makes it the default.
 
+`Nuke/scalable/status/` holds the colour weather icons under their freedesktop
+names (`weather-clear`, `weather-showers`, ...). They come before Papirus's, so
+Nuke Weather looks the same in every place it runs; it also bundles the same
+files as its fallback for other icon themes (`applications/weather`).
+
 `tray-icon-names.txt` lists every icon name the tray programs ask for
 (volume, notifications, battery, nm-tray) with its source;
 `tests/build/tray-icons-test.sh` (also in CI) fails if one of them is not

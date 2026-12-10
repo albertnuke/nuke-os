@@ -1,12 +1,12 @@
 [Desktop Entry]
 Type=Application
-Name=Text Editor
-GenericName=Text editor (nano)
+Name=Text Editor (nano)
 Comment=Read and edit plain text files in a terminal window
 TryExec=nano
 Exec=nano %F
 Icon=accessories-text-editor
 Terminal=true
+NoDisplay=true
 Categories=Utility;TextEditor;ConsoleOnly;
 MimeType=text/plain;text/markdown;text/x-log;application/x-shellscript;text/x-python;text/x-csrc;text/x-chdr;text/x-c++src;application/json;application/xml;text/xml;application/x-yaml;application/toml;text/x-makefile;
 Keywords=text;editor;nano;notes;txt;

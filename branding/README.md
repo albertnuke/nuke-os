@@ -40,6 +40,8 @@ blue wallpaper carry the colour; a single saturated accent keeps the
 "current item" obvious; radii are 8 px (buttons, fields), 12 px (cards,
 windows' content), 14 px (window corners) and 18 px (dock, launcher).
 
+For apps, [design-kit.md](design-kit.md) turns this palette into tokens, a light variant and ready-made controls.
+
 **Reactor Cyan** `#22D3EE` is used in exactly these places (the KvNuke
 build fails if the widget theme contains it, `kvantum/kvnuke-ion.py`):
 
@@ -81,7 +83,7 @@ artwork's wordmark (bold "NUKE", regular Reactor Cyan "OS") and the GRUB menu.
 | `labwc/Nuke/openbox-3/*.xbm`, `lxqt/nuke-dock-*.svg` | window button glyphs (10 px lines), the dock's running/active marks, orbit rail and launcher-core backdrop; installed by `tools/nuke-ion-extras.sh` |
 | `icons/Nuke/` (from `icons/make-icons.py`) | icon theme `Nuke` (`/usr/share/icons/Nuke`), the default in LXQt, GTK, GSettings, pcmanfm-qt and labwc; inherits Papirus-Dark |
 | `fonts/` | default fonts (fontconfig) |
-| `qterminal/` | terminal colour scheme `Nuke` and defaults |
+| `qterminal/` | Nuke Terminal: QTerminal's colour schemes `Nuke` (default) and `NukeLight`, defaults, name and icon |
 | `lxqt/` | LXQt theme `nuke` (derived from LXQt's "dark", with `nuke-*.qss` appended: panel/dock and launcher, notifications, runner, Configuration Center), palette `Nuke`, panel layout |
 | `labwc/Nuke/` | window decorations (labwc/openbox theme `Nuke`) |
 | `labwc/rc.xml`, `menu.xml`, `autostart` | the LXQt session's labwc defaults (`/usr/share/lxqt/wayland/labwc/`, copied to `~/.config/labwc/` at first login): theme, fonts, keyboard shortcuts (listed at the top of `rc.xml`), root menu |

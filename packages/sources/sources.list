@@ -458,3 +458,32 @@ https://anduin.linuxfromscratch.org/BLFS/newt/newt-0.52.25.tar.gz  md5:cca66ed1d
 # 2026-11-29: Allan McRae, key 6645B0A8C7005E78DB1D7864F99FFE0FEAE999BD (key
 # fetched from archlinux.org's WKD; keys.openpgp.org has the same fingerprint).
 https://gitlab.archlinux.org/-/project/19637/uploads/f7f47e176b9ad29a31a0704e5df8fc38/pacman-7.1.0.tar.xz  tofu  blfs
+
+# --- NUKE-020 app wave 1 (2026-12-10). grim (nuke-screenshot runs it to take
+# the picture): signature verified 2026-12-10, Simon Ser's key as for kanshi.
+https://gitlab.freedesktop.org/-/project/24437/uploads/efe113480dda3382edf0b13454eb81d9/grim-1.5.0.tar.gz  gpg:34FF9526CFEF0E97A340E2E40FDE7BE0E88F5E48  blfs  https://gitlab.freedesktop.org/-/project/24437/uploads/7c4d058095339573721ef2eba5ba605b/grim-1.5.0.tar.gz.sig
+# FeatherPad (text editor): signature verified 2026-12-10, Pedram Pourang's key.
+# hunspell (FeatherPad needs the library): no signature or checksum upstream;
+# GitHub's digest of the release file is the same as the pin.
+https://github.com/tsujan/FeatherPad/releases/download/V1.6.4/FeatherPad-1.6.4.tar.xz  gpg:19DFDF3A579BD509DBB572D8BE793007AD22DF7E  blfs  https://github.com/tsujan/FeatherPad/releases/download/V1.6.4/FeatherPad-1.6.4.tar.xz.asc
+https://github.com/hunspell/hunspell/releases/download/v1.7.6/hunspell-1.7.6.tar.gz  tofu  blfs
+# LXImage-Qt (image viewer), lxqt-archiver: signatures verified 2026-12-10,
+# Stefonarch's key (LXQt release manager).
+https://github.com/lxqt/lximage-qt/releases/download/2.4.0/lximage-qt-2.4.0.tar.xz  gpg:48836EB124A1EAAE695EDFEA229CA0A00A17D258  blfs  https://github.com/lxqt/lximage-qt/releases/download/2.4.0/lximage-qt-2.4.0.tar.xz.asc
+https://github.com/lxqt/lxqt-archiver/releases/download/1.4.0/lxqt-archiver-1.4.0.tar.xz  gpg:48836EB124A1EAAE695EDFEA229CA0A00A17D258  blfs  https://github.com/lxqt/lxqt-archiver/releases/download/1.4.0/lxqt-archiver-1.4.0.tar.xz.asc
+# 7-Zip (lxqt-archiver runs it for zip and 7z files): BLFS 13.1.
+https://github.com/ip7z/7zip/archive/26.02/7zip-26.02.tar.gz  md5:29f692dc18d150acbbd31a86e3ffe610  blfs
+# Qalculate! (calculator) and its library: no signature or checksum upstream;
+# GitHub's digests of the release files are the same as the pins.
+https://github.com/Qalculate/libqalculate/releases/download/v5.13.2/libqalculate-5.13.2.tar.gz  tofu  blfs
+https://github.com/Qalculate/qalculate-qt/releases/download/v5.13.0/qalculate-qt-5.13.0.tar.gz  tofu  blfs
+
+# --- NUKE-020 pass 3 (2026-12-10). Dictionaries for the text editor's spell check.
+# English (SCOWL, the official Hunspell en_CA and en_US): GitHub's digests of the
+# release files are the same as the pins, checked 2026-12-10.
+https://github.com/en-wl/wordlist/releases/download/rel-2026.02.25/hunspell-en_CA-2026.02.25.zip  sha256:29fe0050408c35614f22bea84338b4256962c89f5ef25dac5038325bcb86f424  blfs
+https://github.com/en-wl/wordlist/releases/download/rel-2026.02.25/hunspell-en_US-2026.02.25.zip  sha256:ac8e73310e951d88c52c2cf2ba54ceaca34f8486a81630ac8a75dc5f931179f9  blfs
+# French (Dicollecte/Grammalecte 7.0): the authors' own download is gone and had no
+# signature; this is a copy of it in git. Its fr-classique files, the ones installed,
+# are byte for byte those of Debian's hunspell-fr-classical 1:7.0-3 (2026-12-10).
+https://gitlab.com/ci-dict/hunspell-fr/-/archive/7.0/hunspell-fr-7.0.tar.gz  tofu  blfs

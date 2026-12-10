@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Calendar
+GenericName=Calendar
+Comment=Month, week and day, with your events kept on this computer
+Exec=nuke-calendar %f
+Icon=nuke-calendar
+Terminal=false
+Categories=Office;Calendar;Qt;
+Keywords=calendar;date;event;appointment;month;week;day;agenda;ics;
+MimeType=text/calendar;
+StartupWMClass=nuke-calendar
