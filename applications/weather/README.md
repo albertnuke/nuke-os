@@ -25,7 +25,7 @@ other themes. Built by `build/scripts/blfs/98-apps.sh`. MIT.
 cmake -S applications/weather -B <build dir> -G Ninja \
   -D NUKE_UI_IMPORT_PATH=<nuke-ui build dir>/qml -D NUKE_WEATHER_TESTS=ON
 cmake --build <build dir>
-<build dir>/tst_forecast
+<build dir>/tst_forecast && <build dir>/tst_weather
 QML_IMPORT_PATH=<nuke-ui build dir>/qml <build dir>/nuke-weather --city Toronto
 ```
 
@@ -36,5 +36,5 @@ QML_IMPORT_PATH=<nuke-ui build dir>/qml <build dir>/nuke-weather --city Toronto
 | `--scroll end` | open the forecast scrolled to its end (screenshots) |
 | `--window-size <W>x<H>` | open with this size (screenshots) |
 | `NUKE_UI_THEME=dark\|light` | choose the variant |
-| `NUKE_WEATHER_API_BASE=http://127.0.0.1:9` | send both kinds of request to another server; this one simulates being offline |
+| `NUKE_WEATHER_API_BASE=http://127.0.0.1:9` | send both kinds of request to a server on this computer (a loopback address or `localhost`; any other value is ignored); this one simulates being offline |
 | `QT_LOGGING_RULES="nuke.weather.debug=true"` | print each search, refresh and answer |

@@ -11,10 +11,14 @@ static QString tr(const char *s)
     return QCoreApplication::translate("Forecast", s);
 }
 
+// No value of a forecast comes near the limit, and those within it can be
+// rounded to an int. Anything else counts as not given.
 static double number(const QJsonValue &v)
 {
-    return v.isDouble() ? v.toDouble() : qQNaN();
+    const double d = v.toDouble(qQNaN());
+    return qAbs(d) <= 1e5 ? d : qQNaN();
 }
+static constexpr qsizetype MAX_DAYS = 16;   // the service's own limit; we ask for 7
 
 static qint64 seconds(const QJsonValue &v)
 {
@@ -50,7 +54,7 @@ Forecast Forecast::fromJson(const QJsonObject &reply, qint64 fetched)
     const QJsonArray codes = hourly.value(QLatin1String("weather_code")).toArray();
     const QJsonArray chances = hourly.value(QLatin1String("precipitation_probability")).toArray();
     const QJsonArray isDay = hourly.value(QLatin1String("is_day")).toArray();
-    for (qsizetype i = 0; i < times.size(); ++i) {
+    for (qsizetype i = 0; i < qMin(times.size(), 24 * MAX_DAYS); ++i) {
         if (const qint64 t = seconds(times.at(i)))
             f.hours.append({t, number(temps.at(i)), codes.at(i).toInt(-1), number(chances.at(i)), isDay.at(i).toInt(1) != 0});
     }
@@ -60,7 +64,7 @@ Forecast Forecast::fromJson(const QJsonObject &reply, qint64 fetched)
     const QJsonArray dates = column("time"), dayCodes = column("weather_code"), highs = column("temperature_2m_max"),
                      lows = column("temperature_2m_min"), dayChances = column("precipitation_probability_max"),
                      rises = column("sunrise"), sets = column("sunset");
-    for (qsizetype i = 0; i < dates.size(); ++i) {
+    for (qsizetype i = 0; i < qMin(dates.size(), MAX_DAYS); ++i) {
         if (const qint64 t = seconds(dates.at(i)))
             f.days.append({t, dayCodes.at(i).toInt(-1), number(highs.at(i)), number(lows.at(i)), number(dayChances.at(i)),
                            seconds(rises.at(i)), seconds(sets.at(i))});

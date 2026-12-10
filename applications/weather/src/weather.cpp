@@ -4,6 +4,7 @@
 // while it is open, on Refresh and for a city search. They carry the search
 // text or the place's coordinates, no key and no identifier (docs/PRIVACY.md).
 #include "weather.h"
+#include "apibase.h"
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
@@ -21,7 +22,6 @@ Q_LOGGING_CATEGORY(lcWeather, "nuke.weather", QtInfoMsg)
 static constexpr int REFRESH_MS = 30 * 60 * 1000;
 static constexpr int TYPING_PAUSE_MS = 450;
 static constexpr int TIMEOUT_MS = 15 * 1000;
-static constexpr qint64 MAX_REPLY = 2 * 1024 * 1024;
 static constexpr int MAX_PLACES = 8;
 
 static double latitude(const QVariantMap &p) { return p.value(QStringLiteral("lat")).toDouble(); }
@@ -45,8 +45,8 @@ static QString cacheFile(const QVariantMap &p)
 }
 
 // ~/.config/nukeos/weather.conf, beside Welcome's.
-Weather::Weather(QObject *parent)
-    : QObject(parent), m_settings(QStringLiteral("nukeos"), QStringLiteral("weather"))
+Weather::Weather(QObject *parent, qint64 maxReply)
+    : QObject(parent), m_maxReply(maxReply), m_settings(QStringLiteral("nukeos"), QStringLiteral("weather"))
 {
     m_net.setTransferTimeout(TIMEOUT_MS);
     m_imperial = m_settings.value(QStringLiteral("units"),
@@ -100,10 +100,12 @@ void Weather::setImperial(bool imperial)
 // ------------------------------------------------------------- network --
 
 // NUKE_WEATHER_API_BASE=http://127.0.0.1:9 sends every request to another
-// server (tests: offline, errors).
+// server on this computer (tests: offline, errors). Other hosts are ignored.
 QNetworkReply *Weather::get(const QString &host, const QString &path, const QUrlQuery &query, const Done &done)
 {
-    const QString base = qEnvironmentVariable("NUKE_WEATHER_API_BASE");
+    const QString wanted = qEnvironmentVariable("NUKE_WEATHER_API_BASE"), base = loopbackBase(wanted);
+    if (!wanted.isEmpty() && base.isEmpty())
+        qWarning("nuke-weather: NUKE_WEATHER_API_BASE is ignored, it does not name a server on this computer");
     QUrl url((base.isEmpty() ? QStringLiteral("https://") + host : base) + path);
     url.setQuery(query);
     QNetworkRequest request(url);
@@ -114,12 +116,19 @@ QNetworkReply *Weather::get(const QString &host, const QString &path, const QUrl
     request.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
     request.setAttribute(QNetworkRequest::CookieSaveControlAttribute, QNetworkRequest::Manual);
 
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::SameOriginRedirectPolicy);
+
     QNetworkReply *reply = m_net.get(request);
-    connect(reply, &QNetworkReply::downloadProgress, reply, [reply](qint64 received, qint64) {
-        if (received > MAX_REPLY)
+    // Nothing is read before the end, so what waits is the whole answer so far.
+    const auto stop = [reply, max = m_maxReply] {
+        if (reply->bytesAvailable() > max && reply->isRunning()) {
+            reply->setProperty("tooLarge", true);
             reply->abort();
-    });
-    connect(reply, &QNetworkReply::finished, this, [reply, done] {
+        }
+    };
+    connect(reply, &QNetworkReply::downloadProgress, reply, stop);
+    connect(reply, &QIODevice::readyRead, reply, stop);
+    connect(reply, &QNetworkReply::finished, this, [reply, done, max = m_maxReply] {
         reply->deleteLater();
         qCDebug(lcWeather) << "answer" << reply->url().path() << reply->error()
                            << reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
@@ -128,6 +137,12 @@ QNetworkReply *Weather::get(const QString &host, const QString &path, const QUrl
         if (status >= 400) {
             done({}, error, status == 429 ? tr("The weather service is busy. Try again in a few minutes.")
                                           : tr("The weather service answered with an error (HTTP %1).").arg(status));
+            return;
+        }
+        // The last piece can pass the limit without a signal before this one.
+        const QByteArray body = reply->isOpen() ? reply->read(max + 1) : QByteArray();
+        if (reply->property("tooLarge").toBool() || body.size() > max) {
+            done({}, error, tr("The weather service sent far more than a forecast. It was not used."));
             return;
         }
         switch (reply->error()) {
@@ -144,7 +159,7 @@ QNetworkReply *Weather::get(const QString &host, const QString &path, const QUrl
             done({}, offline, tr("The weather service cannot be reached. Check your connection."));
             return;
         }
-        const QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
+        const QJsonDocument doc = QJsonDocument::fromJson(body);
         if (!doc.isObject()) {
             done({}, error, tr("The weather service sent an answer that could not be read."));
             return;
@@ -340,7 +355,7 @@ void Weather::loadPlace()
     m_problemText.clear();
     if (hasPlace()) {
         QFile file(cacheFile(place()));
-        if (file.size() <= MAX_REPLY * 2 && file.open(QIODevice::ReadOnly)) {
+        if (file.size() <= m_maxReply * 2 && file.open(QIODevice::ReadOnly)) {
             const QJsonObject cached = QJsonDocument::fromJson(file.readAll()).object();
             m_forecast = Forecast::fromJson(cached.value(QLatin1String("forecast")).toObject(),
                                             cached.value(QLatin1String("fetched")).toInteger());

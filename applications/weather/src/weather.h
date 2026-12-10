@@ -38,7 +38,7 @@ class Weather : public QObject
     Q_PROPERTY(QString searchProblem READ searchProblem NOTIFY searchChanged FINAL)
     Q_PROPERTY(QVariantList results READ results NOTIFY searchChanged FINAL)
 public:
-    explicit Weather(QObject *parent = nullptr);
+    explicit Weather(QObject *parent = nullptr, qint64 maxReply = 2 * 1024 * 1024);   // bytes of an answer
 
     QVariantList places() const { return m_places; }
     QVariantMap place() const { return m_places.value(0).toMap(); }
@@ -79,6 +79,7 @@ private:
     void loadPlace();
     void savePlaces();
 
+    const qint64 m_maxReply;
     QNetworkAccessManager m_net;
     QSettings m_settings;
     QVariantList m_places, m_results;

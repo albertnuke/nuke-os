@@ -1,5 +1,6 @@
 // Nuke Weather: parsing and wording, without a network. MIT.
 #include "../src/forecast.h"
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QLocale>
 #include <QTest>
@@ -79,6 +80,35 @@ private Q_SLOTS:
         QVERIFY(bare.isValid());
         QCOMPARE(currentView(bare, false, MIDNIGHT)["humidity"].toString(), QStringLiteral("–"));
         QVERIFY(currentView(Forecast(), false, MIDNIGHT).isEmpty());
+    }
+    void absurdNumbers()
+    {
+        QJsonObject r = reply(), now = r["current"].toObject();
+        for (const char *key : {"apparent_temperature", "relative_humidity_2m", "wind_speed_10m", "wind_direction_10m", "precipitation", "pressure_msl", "weather_code"})
+            now[QLatin1String(key)] = 1e300;
+        r["current"] = now;
+        QJsonObject daily = r["daily"].toObject();
+        daily["temperature_2m_max"] = QJsonArray{-1e18, 3e9};
+        QJsonArray times, hourTimes;
+        for (int i = 0; i < 5000; ++i) {
+            times.append(MIDNIGHT + i * 86400.0);
+            hourTimes.append(MIDNIGHT + i * 3600.0);
+        }
+        daily["time"] = times;
+        r["daily"] = daily;
+        r["hourly"] = QJsonObject{{"time", hourTimes}};
+        const Forecast f = Forecast::fromJson(r, MIDNIGHT);
+        QVERIFY(f.isValid());
+        for (bool imperial : {false, true}) {
+            const QVariantMap c = currentView(f, imperial, MIDNIGHT);
+            for (const char *key : {"feelsLike", "humidity", "wind", "precipitation", "pressure", "high"})
+                QCOMPARE(c[key].toString(), QStringLiteral("–"));
+        }
+        QCOMPARE(daysView(f, false, MIDNIGHT).size(), 16);
+        QCOMPARE(f.hours.size(), 16 * 24);
+        now["temperature_2m"] = 1e300;
+        r["current"] = now;
+        QVERIFY(!Forecast::fromJson(r, MIDNIGHT).isValid());
     }
     void everyCode()
     {

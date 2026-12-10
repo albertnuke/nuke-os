@@ -36,7 +36,7 @@ qt_add_qml_module(nuke-weather
   OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/Nuke/Weather
   IMPORT_PATH ${NUKE_UI_IMPORT_PATH}
   NO_IMPORT_SCAN   # only static Qt links plugins
-  SOURCES src/forecast.h src/forecast.cpp src/weather.h src/weather.cpp
+  SOURCES src/apibase.h src/forecast.h src/forecast.cpp src/weather.h src/weather.cpp
   QML_FILES ${qml}
   RESOURCES ${icons})
 target_include_directories(nuke-weather PRIVATE src)
@@ -56,4 +56,7 @@ if(NUKE_WEATHER_TESTS)
   target_compile_definitions(tst_forecast PRIVATE WEATHER_ICONS="${theme}/status")
   target_link_libraries(tst_forecast PRIVATE Qt6::Core Qt6::Test)
   add_test(NAME forecast COMMAND tst_forecast)
+  qt_add_executable(tst_weather tests/tst_weather.cpp src/weather.h src/weather.cpp src/forecast.cpp)
+  target_link_libraries(tst_weather PRIVATE Qt6::Core Qt6::Network Qt6::Qml Qt6::Test)
+  add_test(NAME weather COMMAND tst_weather)
 endif()
