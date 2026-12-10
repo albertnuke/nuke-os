@@ -12,7 +12,7 @@
 #   * nuke-ui: the Nuke design kit, QML module Nuke.Ui (branding/design-kit.md);
 #   * the apps on the kit (Qt 6 Quick): nuke-welcome, the first-login window,
 #     nuke-weather, nuke-system-monitor, nuke-settings,
-#     nuke-calendar.
+#     nuke-calendar, nuke-screenshot (with grim, which takes the picture).
 source "$(dirname "$0")/../lib/common.sh"
 source "$NUKE_SCRIPTS/lib/blfs.sh"
 
@@ -245,6 +245,7 @@ b_nuke-weather() { nuke_app weather; }
 b_nuke-system-monitor() { nuke_app system-monitor; }
 b_nuke-settings() { nuke_app settings; }
 b_nuke-calendar() { nuke_app calendar; }
+b_nuke-screenshot() { nuke_app screenshot; }
 
 step blfs.libgpg-error          b_libgpg-error          /usr/lib/libgpg-error.so
 step blfs.libassuan             b_libassuan             /usr/lib/libassuan.so
@@ -281,4 +282,6 @@ step blfs.nuke-weather          b_nuke-weather          /usr/bin/nuke-weather /u
 step blfs.nuke-system-monitor  b_nuke-system-monitor   /usr/bin/nuke-system-monitor /usr/share/applications/nuke-system-monitor.desktop
 step blfs.nuke-settings        b_nuke-settings         /usr/bin/nuke-settings /usr/share/applications/nuke-settings.desktop
 step blfs.nuke-calendar        b_nuke-calendar         /usr/bin/nuke-calendar /usr/share/applications/nuke-calendar.desktop
+step blfs.grim                  "mb grim-1.5.0.tar.gz -D jpeg=disabled -D man-pages=disabled -D werror=false" /usr/bin/grim
+step blfs.nuke-screenshot      b_nuke-screenshot       /usr/bin/nuke-screenshot /usr/share/applications/nuke-screenshot.desktop
 log "batch 98 (applications) complete"

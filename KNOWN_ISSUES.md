@@ -108,8 +108,10 @@ does differently from a mature distribution:
   `~/.cache/nukeos/nm-tray-start.log`). This is not yet confirmed on a
   built image. If the tile stays, log out and back in: a new session did
   not show it in testing.
-- **No screenshot tool.** Nothing like grim or screengrab is in the image
-  yet, so the Print key does nothing (it is deliberately not bound).
+- **Screenshot keys in existing accounts.** Print, Shift+Print and Alt+Print
+  are in the labwc settings that a new account gets. An account made with an
+  earlier version keeps its own `~/.config/labwc/rc.xml`: copy the three
+  `Print` entries from `/usr/share/lxqt/wayland/labwc/rc.xml`.
 - **GTK apps and the dark theme.** GTK and GSettings defaults ask for the
   dark Adwaita look (`/etc/xdg/gtk-*/settings.ini`, a GSettings override).
   Flatpak apps read the colour scheme through the desktop portal instead;

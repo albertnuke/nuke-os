@@ -11,14 +11,12 @@ die() { echo "apps-test: $*" >&2; exit 1; }
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 
 for s in "$H" "$ROOT/build/scripts/blfs/95-branding.sh"; do bash -n "$s"; done
-UNFINISHED=" screenshot "   # in the tree, not in the image yet
 
 # Apps on the kit: a CMakeLists.txt with a QML module Nuke.<Name>.
 n=0
 for c in "$ROOT"/applications/*/CMakeLists.txt; do
   d=$(basename "$(dirname "$c")")
   [[ $d != nuke-ui ]] && grep -q 'URI Nuke\.' "$c" || continue
-  [[ $UNFINISHED != *" $d "* ]] || continue
   n=$((n+1)); f=$ROOT/applications/$d/nuke-$d.desktop
   grep -Eq "^  ?nuke_app $d\$|\{ nuke_app $d; \}" "$H" || die "98-apps.sh does not build applications/$d"
   grep -Eq "^step blfs\.nuke-$d +b_nuke-$d +/usr/bin/nuke-$d( |\$)" "$H" || die "98-apps.sh has no step for nuke-$d"

@@ -12,9 +12,11 @@ removable media appear in the Files side pane.
 - **Screens**: **Displays** arranges monitors and sets resolution and scale.
 - **Apps**: **Nuke Software** installs applications from Flathub. In a
   terminal: `nuke search NAME`, `nuke install NAME`, `nuke help`.
-- **Look and feel**: **Settings** → Appearance (theme, icons, fonts),
-  Keyboard and Mouse, Power Management, Session Settings. Right-click the
-  desktop → Desktop Preferences for the wallpaper (Nuke OS ships three).
+- **Look and feel**: **Settings** (Super+I) has the dark or light theme, the
+  accent colour and the wallpaper, and leads to the sound, keyboard, power
+  and other system settings.
+- **Calendar**, **Weather**, **System Monitor** and **Screenshot** are in the
+  menu. Calendar keeps its events on this computer.
 - **Live system only**: **Install Nuke OS** on the desktop puts the system on
   this computer's disk.
 
@@ -28,6 +30,9 @@ removable media appear in the Files side pane.
 | Super+Space, Alt+F2 | run a command |
 | Super+I | settings |
 | Super+P | displays |
+| Print | screenshot |
+| Shift+Print | screenshot of a part of the screen |
+| Alt+Print | screenshot of one window |
 | Super+L, Ctrl+Alt+L | lock the screen |
 | Super+D | show the desktop |
 | Super+Left / Super+Right | snap the window to the left / right half |
