@@ -53,8 +53,8 @@ and press Ctrl+Shift+R to apply.
 
 ## Good to know
 
-- Text files open in **Text Editor** (nano in a terminal: Ctrl+O saves,
-  Ctrl+X quits).
+- Text files open in **Text Editor** (FeatherPad). In a terminal there are
+  `nano` (Ctrl+O saves, Ctrl+X quits) and `vim`.
 - The screen locks after 10 minutes without input and before suspend.
 - Administration uses `sudo` in a terminal; the root account is locked.
 - More: `LIVE.md`, `SECURITY.md` and `KNOWN_ISSUES.md` in

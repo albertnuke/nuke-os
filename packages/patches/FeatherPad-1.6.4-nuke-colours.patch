@@ -1,0 +1,106 @@
+FeatherPad 1.6.4 in Nuke OS's colours (NUKE-020).
+
+FeatherPad reads custom syntax colours from the user's own file only, never
+from /etc/xdg, so the defaults themselves are changed; the user's colours
+still win. Dark: on Abyss (#15181F at darkBgColorValue=21), text in Frost.
+Light: on white. Every syntax colour has a contrast of at least 4.5:1. The
+line numbers follow the scheme instead of inverting it. Not for upstream.
+
+--- a/featherpad/config.cpp
++++ b/featherpad/config.cpp
+@@ -718,29 +718,29 @@
+ {
+     if (defaultLightSyntaxColors_.isEmpty())
+     {
+-        defaultLightSyntaxColors_.insert ("function", QColor (Qt::blue));
+-        defaultLightSyntaxColors_.insert ("BuiltinFunction", QColor (Qt::magenta));
+-        defaultLightSyntaxColors_.insert ("comment", QColor (Qt::red));
+-        defaultLightSyntaxColors_.insert ("quote", QColor (Qt::darkGreen));
+-        defaultLightSyntaxColors_.insert ("type", QColor (Qt::darkMagenta));
+-        defaultLightSyntaxColors_.insert ("keyWord", QColor (Qt::darkBlue));
+-        defaultLightSyntaxColors_.insert ("number", QColor (150, 85, 0));
+-        defaultLightSyntaxColors_.insert ("regex", QColor (150, 0, 0));
+-        defaultLightSyntaxColors_.insert ("xmlElement", QColor (126, 0, 230));
+-        defaultLightSyntaxColors_.insert ("cssValue", QColor (0, 110, 110));
+-        defaultLightSyntaxColors_.insert ("other", QColor (100, 100, 0));
++        defaultLightSyntaxColors_.insert ("function", QColor (0x1A, 0x56, 0xD6));
++        defaultLightSyntaxColors_.insert ("BuiltinFunction", QColor (0x7A, 0x2C, 0xE8));
++        defaultLightSyntaxColors_.insert ("comment", QColor (0x64, 0x70, 0x85));
++        defaultLightSyntaxColors_.insert ("quote", QColor (0x0F, 0x7A, 0x43));
++        defaultLightSyntaxColors_.insert ("type", QColor (0x9F, 0x2E, 0x9F));
++        defaultLightSyntaxColors_.insert ("keyWord", QColor (0x4C, 0x43, 0xF0));
++        defaultLightSyntaxColors_.insert ("number", QColor (0x8A, 0x53, 0x00));
++        defaultLightSyntaxColors_.insert ("regex", QColor (0xAA, 0x3D, 0x0E));
++        defaultLightSyntaxColors_.insert ("xmlElement", QColor (0x24, 0x47, 0x9E));
++        defaultLightSyntaxColors_.insert ("cssValue", QColor (0x0B, 0x6E, 0x6E));
++        defaultLightSyntaxColors_.insert ("other", QColor (0x6B, 0x5A, 0x00));
+ 
+-        defaultDarkSyntaxColors_.insert ("function", QColor (85, 227, 255));
+-        defaultDarkSyntaxColors_.insert ("BuiltinFunction", QColor (Qt::magenta));
+-        defaultDarkSyntaxColors_.insert ("comment", QColor (255, 120, 120));
+-        defaultDarkSyntaxColors_.insert ("quote", QColor (Qt::green));
+-        defaultDarkSyntaxColors_.insert ("type", QColor (255, 153, 255));
+-        defaultDarkSyntaxColors_.insert ("keyWord", QColor (65, 154, 255));
+-        defaultDarkSyntaxColors_.insert ("number", QColor (255, 205, 0));
+-        defaultDarkSyntaxColors_.insert ("regex", QColor (255, 160, 0));
+-        defaultDarkSyntaxColors_.insert ("xmlElement", QColor (255, 255, 1));
+-        defaultDarkSyntaxColors_.insert ("cssValue", QColor (150, 255, 0));
+-        defaultDarkSyntaxColors_.insert ("other", QColor (Qt::yellow));
++        defaultDarkSyntaxColors_.insert ("function", QColor (0x9F, 0xE6, 0xFF));
++        defaultDarkSyntaxColors_.insert ("BuiltinFunction", QColor (0xF2, 0xA0, 0xD8));
++        defaultDarkSyntaxColors_.insert ("comment", QColor (0x84, 0x90, 0xA6));
++        defaultDarkSyntaxColors_.insert ("quote", QColor (0x7E, 0xDF, 0xA6));
++        defaultDarkSyntaxColors_.insert ("type", QColor (0xCD, 0xAE, 0xFF));
++        defaultDarkSyntaxColors_.insert ("keyWord", QColor (0x6C, 0xA4, 0xFF));
++        defaultDarkSyntaxColors_.insert ("number", QColor (0xFF, 0xC2, 0x4D));
++        defaultDarkSyntaxColors_.insert ("regex", QColor (0xFF, 0x9E, 0x64));
++        defaultDarkSyntaxColors_.insert ("xmlElement", QColor (0x6C, 0xB2, 0xFF));
++        defaultDarkSyntaxColors_.insert ("cssValue", QColor (0xB5, 0xE4, 0x8C));
++        defaultDarkSyntaxColors_.insert ("other", QColor (0xFF, 0xD9, 0x8A));
+     }
+ }
+ 
+--- a/featherpad/textedit.cpp
++++ b/featherpad/textedit.cpp
+@@ -88,9 +88,9 @@
+     {
+         darkValue_ = bgColorValue;
+         viewport()->setStyleSheet (QString (".QWidget {"
+-                                            "color: white;"
+-                                            "background-color: rgb(%1, %1, %1);}")
+-                                   .arg (bgColorValue));
++                                            "color: rgb(232, 236, 244);"
++                                            "background-color: rgb(%1, %2, %3);}")
++                                   .arg (bgColorValue).arg (bgColorValue * 8 / 7).arg (bgColorValue * 3 / 2));
+         QColor col = p.highlight().color();
+         if (qGray (col.rgb()) - bgColorValue < 30 && col.hslSaturation() < 100)
+         {
+@@ -2184,19 +2184,19 @@
+     QColor currentBlockFg, currentLineBg, currentLineFg;
+     if (darkValue_ > -1)
+     {
+-        painter.fillRect (event->rect(), QColor (200, 200 , 200));
+-        painter.setPen (Qt::black);
+-        currentBlockFg = QColor (150, 0 , 0);
+-        currentLineBg = QColor (140, 0 , 0);
++        painter.fillRect (event->rect(), QColor (0x1C, 0x1F, 0x26));
++        painter.setPen (QColor (0x7C, 0x86, 0x98));
++        currentBlockFg = QColor (0x9F, 0xE6, 0xFF);
++        currentLineBg = QColor (0x1F, 0x6B, 0xFF);
+         currentLineFg = Qt::white;
+     }
+     else
+     {
+-        painter.fillRect (event->rect(), QColor (40, 40 , 40));
+-        painter.setPen (Qt::white);
+-        currentBlockFg = QColor (255, 205 , 0);
+-        currentLineBg = QColor (255, 235 , 130);
+-        currentLineFg = Qt::black;
++        painter.fillRect (event->rect(), QColor (0xF3, 0xF5, 0xF9));
++        painter.setPen (QColor (0x56, 0x60, 0x72));
++        currentBlockFg = QColor (0x1A, 0x56, 0xD6);
++        currentLineBg = QColor (0x1F, 0x6B, 0xFF);
++        currentLineFg = Qt::white;
+     }
+ 
+     bool rtl (QApplication::layoutDirection() == Qt::RightToLeft);

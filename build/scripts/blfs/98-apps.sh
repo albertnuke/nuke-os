@@ -12,7 +12,8 @@
 #   * nuke-ui: the Nuke design kit, QML module Nuke.Ui (branding/design-kit.md);
 #   * the apps on the kit (Qt 6 Quick): nuke-welcome, the first-login window,
 #     nuke-weather, nuke-system-monitor, nuke-settings,
-#     nuke-calendar, nuke-screenshot (with grim, which takes the picture).
+#     nuke-calendar, nuke-screenshot (with grim, which takes the picture);
+#   * FeatherPad, the text editor (with hunspell, which it needs).
 source "$(dirname "$0")/../lib/common.sh"
 source "$NUKE_SCRIPTS/lib/blfs.sh"
 
@@ -247,6 +248,19 @@ b_nuke-settings() { nuke_app settings; }
 b_nuke-calendar() { nuke_app calendar; }
 b_nuke-screenshot() { nuke_app screenshot; }
 
+b_featherpad() {
+  # The text editor: Nuke OS's colours (patch) and defaults, "Text Editor" in
+  # the menu. WITHOUT_X11: the session is Wayland.
+  unpack FeatherPad-1.6.4.tar.xz
+  patch -Np1 -i "$NUKE_ROOT/packages/patches/FeatherPad-1.6.4-nuke-colours.patch"
+  cmake_build -D WITHOUT_X11=ON
+  ninja install
+  install -vDm644 "$NUKE_ROOT/branding/featherpad/fp.conf" /etc/xdg/featherpad/fp.conf
+  sed -i -f "$NUKE_ROOT/branding/featherpad/text-editor.sed" /usr/share/applications/featherpad.desktop
+  grep -qx 'Name=Text Editor' /usr/share/applications/featherpad.desktop
+  desktop-file-validate /usr/share/applications/featherpad.desktop
+}
+
 step blfs.libgpg-error          b_libgpg-error          /usr/lib/libgpg-error.so
 step blfs.libassuan             b_libassuan             /usr/lib/libassuan.so
 step blfs.libgcrypt             "eval unpack libgcrypt-1.12.2.tar.bz2 && autobuild && make install" /usr/lib/libgcrypt.so
@@ -284,4 +298,6 @@ step blfs.nuke-settings        b_nuke-settings         /usr/bin/nuke-settings /u
 step blfs.nuke-calendar        b_nuke-calendar         /usr/bin/nuke-calendar /usr/share/applications/nuke-calendar.desktop
 step blfs.grim                  "mb grim-1.5.0.tar.gz -D jpeg=disabled -D man-pages=disabled -D werror=false" /usr/bin/grim
 step blfs.nuke-screenshot      b_nuke-screenshot       /usr/bin/nuke-screenshot /usr/share/applications/nuke-screenshot.desktop
+step blfs.hunspell              "eval unpack hunspell-1.7.6.tar.gz && autobuild && make install" /usr/lib/libhunspell-1.7.so
+step blfs.featherpad            b_featherpad            /usr/bin/featherpad /usr/share/applications/featherpad.desktop /etc/xdg/featherpad/fp.conf
 log "batch 98 (applications) complete"

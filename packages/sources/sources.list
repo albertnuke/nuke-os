@@ -460,3 +460,8 @@ https://gitlab.archlinux.org/-/project/19637/uploads/f7f47e176b9ad29a31a0704e5df
 # --- NUKE-020 app wave 1 (2026-12-10). grim (nuke-screenshot runs it to take
 # the picture): signature verified 2026-12-10, Simon Ser's key as for kanshi.
 https://gitlab.freedesktop.org/-/project/24437/uploads/efe113480dda3382edf0b13454eb81d9/grim-1.5.0.tar.gz  gpg:34FF9526CFEF0E97A340E2E40FDE7BE0E88F5E48  blfs  https://gitlab.freedesktop.org/-/project/24437/uploads/7c4d058095339573721ef2eba5ba605b/grim-1.5.0.tar.gz.sig
+# FeatherPad (text editor): signature verified 2026-12-10, Pedram Pourang's key.
+# hunspell (FeatherPad needs the library): no signature or checksum upstream;
+# GitHub's digest of the release file is the same as the pin.
+https://github.com/tsujan/FeatherPad/releases/download/V1.6.4/FeatherPad-1.6.4.tar.xz  gpg:19DFDF3A579BD509DBB572D8BE793007AD22DF7E  blfs  https://github.com/tsujan/FeatherPad/releases/download/V1.6.4/FeatherPad-1.6.4.tar.xz.asc
+https://github.com/hunspell/hunspell/releases/download/v1.7.6/hunspell-1.7.6.tar.gz  tofu  blfs
