@@ -40,6 +40,8 @@ blue wallpaper carry the colour; a single saturated accent keeps the
 "current item" obvious; radii are 8 px (buttons, fields), 12 px (cards,
 windows' content), 14 px (window corners) and 18 px (dock, launcher).
 
+For apps, [design-kit.md](design-kit.md) turns this palette into tokens, a light variant and ready-made controls.
+
 **Reactor Cyan** `#22D3EE` is used in exactly these places (the KvNuke
 build fails if the widget theme contains it, `kvantum/kvnuke-ion.py`):
 

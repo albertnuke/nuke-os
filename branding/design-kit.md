@@ -1,5 +1,31 @@
 # Nuke design kit
 
+How Nuke OS's own apps look and behave. The identity is the "Ion" palette of
+[README.md](README.md); this page turns it into tokens, controls and
+conventions an app can use directly.
+
+| Part | Where |
+|---|---|
+| Tokens (the one source) | `applications/nuke-ui/tokens.json` |
+| Generator and checks | `applications/nuke-ui/make-tokens.py` |
+| QML module `Nuke.Ui` | `applications/nuke-ui/` |
+| Colours for Qt Widgets apps | `applications/nuke-ui/widgets/nuketokens.h` (generated) |
+| Gallery of everything | `nuke-ui-gallery` (built with `-D NUKE_UI_GALLERY=ON`, never installed) |
+| First app on the kit | `applications/weather/` |
+
+The tables below are generated. To change a value, edit `tokens.json` and run
+`python3 applications/nuke-ui/make-tokens.py`. CI
+(`tests/build/design-kit-test.sh`) fails when a derived file is stale, a brand
+colour differs from README.md, a colour misses its contrast, the logo's
+Reactor Cyan appears in the kit, or an app on the kit has colour literals.
+
+## Colours
+
+Dark is the default, like the desktop. "Ion Light" keeps the same accent on
+light neutral surfaces. Contrast is WCAG 2 and is given for the surface where
+the colour is hardest to see. Text tokens keep 4.5:1 (AA), edges and data
+colours 3:1.
+
 <!-- tokens:colors -->
 | Token | Brand name | Dark | Light | Use | Lowest contrast, dark | Lowest contrast, light |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -32,6 +58,22 @@
 | `dataWarm` | – | `#FFC24D` | `#B87000` | data: warm | 9.0 on card | 3.9 on card |
 | `dataHot` | – | `#FF6B70` | `#C9303A` | data: hot end of a range | 5.2 on card | 5.3 on card |
 <!-- /tokens:colors -->
+
+- One accent: Ion Blue marks the current thing (primary button, selected row,
+  focus, progress) and nothing else.
+- White on Ion Hover is 3.6:1, below AA for small text. It is the brand's hover
+  colour and shows only under the pointer; at rest the label has 4.6:1.
+- `danger` is for edges and tints. Write error text in `dangerText`.
+- Never show state by colour alone: banners also have an icon and a title.
+
+**No colour literals in app sources.** Use `Theme.<token>` (QML) or
+`NukeTokens::Dark::<token>` (Widgets), with `Qt.alpha(Theme.x, 0.1)` for a
+tint. A colour that is missing belongs in `tokens.json`.
+
+## Type
+
+Inter; JetBrains Mono (`Theme.monoFamily`) for code and hex values.
+
 <!-- tokens:type -->
 | Token | Size | Weight | Use |
 | --- | --- | --- | --- |
@@ -41,6 +83,9 @@
 | `fontBody` | 14 px | 400 | everything else |
 | `fontCaption` | 12 px | 400 | secondary details, footers |
 <!-- /tokens:type -->
+
+## Spacing, radii, motion
+
 <!-- tokens:spacing -->
 | Token | px | Use |
 | --- | --- | --- |
@@ -51,6 +96,7 @@
 | `spaceXl` | 24 | between sections, wide window margin |
 | `spaceXxl` | 32 | around empty states |
 <!-- /tokens:spacing -->
+
 <!-- tokens:radii -->
 | Token | px | Use |
 | --- | --- | --- |
@@ -59,6 +105,9 @@
 | `radiusWindow` | 14 | window corners (drawn by labwc) |
 | `radiusHero` | 18 | hero cards; dock and launcher on the desktop |
 <!-- /tokens:radii -->
+
+Durations in milliseconds:
+
 <!-- tokens:motion -->
 | Token | ms | Use |
 | --- | --- | --- |
@@ -66,3 +115,112 @@
 | `motionNormal` | 160 | switches, segments, popups |
 | `motionSlow` | 260 | views and banners appearing |
 <!-- /tokens:motion -->
+
+**Elevation.** Surfaces are told apart by colour and a 1 px `border`, not by
+shadow: window, then card, then hover. Only things that float over the window
+(tool tips, popups) have a shadow (`Shadow`).
+
+## Controls (`import Nuke.Ui`)
+
+| Type | Use |
+|---|---|
+| `Theme` | the tokens; `Theme.dark`; `Theme.mode` = `"auto"`, `"dark"` or `"light"` |
+| `AppWindow` | the window: 960×720, at least 420×600, `header:` and `footer:` |
+| `HeaderBar` | title, `subtitle`, optional back button, actions as children |
+| `AppText` | text with `role:` `display`, `title`, `heading`, `body`, `caption`; `muted` |
+| `AppIcon` | an icon by freedesktop name, `size`, `color` |
+| `PushButton` | `variant:` `primary` (one per view), `secondary`, `flat`, `destructive`; `iconName` |
+| `IconButton` | icon only; `text` is its tool tip and accessible name; `busy` |
+| `InputField`, `SearchField` | one-line text; `error`; search adds a clear button and `busy` |
+| `Toggle` | a setting that applies at once |
+| `SegmentedControl` | two to four exclusive choices (°C / °F) |
+| `Card`, `Divider`, `SectionHeader` | group content; a heading above each card |
+| `ListRow` | a clickable row: icon, title, `subtitle`, trailing items, `highlighted` |
+| `Banner` | `kind:` `info`, `success`, `warning`, `error`, `offline`; optional action |
+| `EmptyState` | the middle of an empty view; `error: true` when something failed |
+| `BusySpinner` | work of unknown length |
+| `AttributionFooter` | where data comes from, as a link |
+| `ThinScrollBar`, `Tip`, `FocusRing`, `Shadow` | parts for an app's own controls |
+
+The theme is `Theme.mode` if the app sets it, else `NUKE_UI_THEME=dark|light`,
+else the desktop's colour scheme when Qt knows it, else dark.
+
+**Icons.** `AppIcon` asks the icon theme first (Nuke, then Papirus-Dark), then
+the app's own `fallback` file, then the kit's glyphs (`icons/*.svg`). Use
+freedesktop names, with `-symbolic` for one-colour icons that take `color`.
+`nuke:<glyph>` is a kit glyph with no freedesktop name (wind, pressure).
+App icons are tiles drawn in `icons/make-icons.py` under the name of the
+binary; the app also installs its SVG to `hicolor`, for other icon themes.
+
+## App conventions
+
+- **Window.** The title bar is labwc's. Below it: `HeaderBar` (what is shown,
+  then its actions at the right), content with a 24 px margin (16 px when
+  narrow) and at most about 1040 px wide. It must work at 420×600.
+- **Buttons.** The primary action is at the right, "Cancel" to its left,
+  destructive actions apart from both. Labels are verbs in sentence case
+  ("Try again", "Remove"), not "OK".
+- **Empty.** Say what belongs here and offer the one action that fills it.
+- **Error.** Say what failed in plain words and offer "Try again". Keep what
+  was already on screen and put a `Banner` above it; use a full `EmptyState`
+  only when there is nothing to show. Never a blank window.
+- **Offline.** Show saved data with an `offline` banner and "Last updated
+  <time>".
+- **Network.** Only requests the user would expect, each listed in
+  `docs/PRIVACY.md`.
+- **Keyboard.** Everything is reachable with Tab and shows the focus ring;
+  Ctrl+F finds, F5 refreshes, Escape goes back, Ctrl+Q quits.
+
+| What | Convention | Example |
+|---|---|---|
+| Source | `applications/<name>/` | `applications/weather/` |
+| Binary | `nuke-<name>` | `/usr/bin/nuke-weather` |
+| Desktop file | `nuke-<name>.desktop`, `Name=` without "Nuke" | `/usr/share/applications/nuke-weather.desktop` |
+| Wayland app_id | `QGuiApplication::setDesktopFileName("nuke-<name>")` | `nuke-weather` |
+| Icon | `nuke-<name>` | `Nuke/scalable/apps/`, `hicolor/scalable/apps/` |
+| Settings | `QSettings("nukeos", "<name>")` | `~/.config/nukeos/weather.conf` |
+| Cache | organization `nukeos`, application `nuke-<name>` | `~/.cache/nukeos/nuke-weather/` |
+| QML module | `Nuke.<Name>`, inside the binary | `Nuke.Weather` |
+| The kit | `Nuke.Ui` | `/usr/lib/qt6/qml/Nuke/Ui/` |
+
+## Starting an app on the kit
+
+The kit is a QML plugin: an app imports it and links nothing.
+
+```cmake
+find_package(Qt6 6.5 REQUIRED COMPONENTS Gui Qml Quick)
+qt_standard_project_setup(REQUIRES 6.5)
+qt_add_executable(nuke-example src/main.cpp)
+qt_add_qml_module(nuke-example URI Nuke.Example VERSION 1.0
+  RESOURCE_PREFIX /qt/qml
+  IMPORT_PATH ${NUKE_UI_IMPORT_PATH}   # only when the kit is not installed
+  NO_IMPORT_SCAN
+  QML_FILES Main.qml)
+target_link_libraries(nuke-example PRIVATE Qt6::Gui Qt6::Qml Qt6::Quick)
+```
+
+```qml
+import QtQuick
+import Nuke.Ui
+
+AppWindow {
+    title: qsTr("Example")
+    header: HeaderBar {
+        title: qsTr("Example")
+        IconButton { iconName: "view-refresh-symbolic"; text: qsTr("Refresh") }
+    }
+    EmptyState {
+        anchors.centerIn: parent
+        iconName: "list-add-symbolic"
+        title: qsTr("Nothing here yet")
+        actionText: qsTr("Add something")
+    }
+}
+```
+
+Then add the app to `build/scripts/blfs/98-apps.sh` after `blfs.nuke-ui`, and
+its directory to the list in `tests/build/design-kit-test.sh`.
+
+**Qt Widgets apps** (Welcome, Software, Wi-Fi, Displays) keep KvNuke as their
+style. They can include `nuketokens.h` in place of the hex values in their
+style sheets; none does yet.
