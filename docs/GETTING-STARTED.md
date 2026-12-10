@@ -55,6 +55,10 @@ and press Ctrl+Shift+R to apply.
 
 - Text files open in **Text Editor** (FeatherPad). In a terminal there are
   `nano` (Ctrl+O saves, Ctrl+X quits) and `vim`.
+- **F2** in Text Editor checks the spelling, in Canadian English at first. For
+  American English or French choose `en_US.dic` or `fr_CA.dic` in
+  `/usr/share/hunspell` under Options, Preferences, Text, Spell Checking. `fr_CA`
+  is the dictionary made in France: there is no separate one for Canadian French.
 - Pictures open in **Image Viewer**, zip, 7z and tar files in **Archives**.
   Right-click files in Files to pack or unpack them. RAR files need an app
   from Nuke Software.

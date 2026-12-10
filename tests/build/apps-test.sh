@@ -3,7 +3,7 @@
 # on the kit has a build step and the other way round; its desktop file is valid,
 # runs the installed program and names an icon of the Nuke theme; the shortcuts
 # Nuke Settings lists are in labwc's rc.xml; QTerminal's desktop file becomes
-# Nuke Terminal.
+# Nuke Terminal; the spelling dictionaries are installed before FeatherPad.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 H=$ROOT/build/scripts/blfs/98-apps.sh
@@ -61,4 +61,15 @@ sed -i -f "$ROOT/branding/qterminal/nuke-terminal.sed" "$tmp/q.desktop"
   '[Desktop Action Dropdown]' 'Icon=utilities-terminal' 'Name=Drop-down terminal' 'Name[de]=Aufklapp-Terminal')" ]] ||
   die "nuke-terminal.sed: unexpected result"
 
-echo "apps-test: $n apps with step, desktop file and icon; $k shortcuts match rc.xml; Nuke Terminal renamed"
+# Dictionaries: each has a step that checks for its files, before FeatherPad's,
+# and the one FeatherPad starts with is among them.
+fp=$(grep -n '^step blfs.featherpad ' "$H" | cut -d: -f1)
+for l in en_CA en_US fr_CA; do
+  line=$(grep -nE "^step blfs\.hunspell-${l%_*} .* /usr/share/hunspell/$l\.aff /usr/share/hunspell/$l\.dic( |\$)" "$H" | cut -d: -f1)
+  [[ -n $line ]] || die "98-apps.sh has no step for the dictionary $l"
+  (( line < fp )) || die "the dictionary $l is installed after FeatherPad"
+done
+dic=$(sed -n 's/^dictionaryPath=//p' "$ROOT/branding/featherpad/fp.conf")
+grep -Eq "^step blfs\.hunspell-.* $dic( |\$)" "$H" || die "fp.conf names $dic, which no step installs"
+
+echo "apps-test: $n apps with step, desktop file and icon; $k shortcuts match rc.xml; Nuke Terminal renamed; 3 dictionaries"

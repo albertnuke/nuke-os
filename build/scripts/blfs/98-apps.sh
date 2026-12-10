@@ -14,8 +14,8 @@
 #     nuke-weather, nuke-system-monitor, nuke-settings,
 #     nuke-calendar, nuke-screenshot (with grim, which takes the picture),
 #     nuke-clock, nuke-notes, nuke-update-notifier;
-#   * FeatherPad, the text editor (with hunspell, which it needs), LXImage-Qt,
-#     the image viewer, and lxqt-archiver with 7-Zip (zip and 7z files),
+#   * FeatherPad, the text editor (with hunspell, which it needs, and the
+#     dictionaries en_CA, en_US and fr_CA), LXImage-Qt, the image viewer, and lxqt-archiver with 7-Zip (zip and 7z files),
 #     Qalculate! with libqalculate, the calculator.
 source "$(dirname "$0")/../lib/common.sh"
 source "$NUKE_SCRIPTS/lib/blfs.sh"
@@ -254,6 +254,37 @@ b_nuke-clock() { nuke_app clock; }
 b_nuke-notes() { nuke_app notes; }
 b_nuke-update-notifier() { nuke_app update-notifier; }
 
+# check_dictionary NAME GOOD BAD — hunspell finds the installed dictionary by its
+# name, knows GOOD and reports BAD.
+check_dictionary() {
+  local out
+  out=$(printf '%s\n' "$2" "$3" | hunspell -d "$1" -l)
+  [[ $out == "$3" ]] || die "dictionary $1: expected only '$3' as misspelled, got '$out'"
+}
+
+b_hunspell-en() {
+  # Canadian and American English from SCOWL. The README has the licence.
+  local l w=$NUKE_STEP_SRC
+  for l in en_CA en_US; do
+    rm -rf "$w"; mkdir -p "$w"
+    python3 -I -m zipfile -e "$(src hunspell-$l-2026.02.25.zip)" "$w"
+    install -vDm644 -t /usr/share/hunspell "$w/$l.aff" "$w/$l.dic"
+    install -vDm644 -t /usr/share/licenses/hunspell-en "$w/README_$l.txt"
+  done
+  check_dictionary en_CA colour color
+  check_dictionary en_US color colour
+}
+
+b_hunspell-fr() {
+  # There is no Canadian French dictionary upstream: fr_CA is the French one
+  # ("classique", the variant its authors recommend), as in other distributions.
+  unpack hunspell-fr-7.0.tar.gz
+  install -vDm644 fr-classique.aff /usr/share/hunspell/fr_CA.aff
+  install -vDm644 fr-classique.dic /usr/share/hunspell/fr_CA.dic
+  install -vDm644 -t /usr/share/licenses/hunspell-fr README_dict_fr.txt
+  check_dictionary fr_CA orthographe ortographe
+}
+
 b_featherpad() {
   # The text editor: Nuke OS's colours (patch) and defaults, "Text Editor" in
   # the menu. WITHOUT_X11: the session is Wayland.
@@ -262,6 +293,7 @@ b_featherpad() {
   cmake_build -D WITHOUT_X11=ON
   ninja install
   install -vDm644 "$NUKE_ROOT/branding/featherpad/fp.conf" /etc/xdg/featherpad/fp.conf
+  [[ -f $(sed -n 's/^dictionaryPath=//p' /etc/xdg/featherpad/fp.conf) ]]
   sed -i -f "$NUKE_ROOT/branding/featherpad/text-editor.sed" /usr/share/applications/featherpad.desktop
   grep -qx 'Name=Text Editor' /usr/share/applications/featherpad.desktop
   desktop-file-validate /usr/share/applications/featherpad.desktop
@@ -355,6 +387,8 @@ step blfs.nuke-calendar        b_nuke-calendar         /usr/bin/nuke-calendar /u
 step blfs.grim                  "mb grim-1.5.0.tar.gz -D jpeg=disabled -D man-pages=disabled -D werror=false" /usr/bin/grim
 step blfs.nuke-screenshot      b_nuke-screenshot       /usr/bin/nuke-screenshot /usr/share/applications/nuke-screenshot.desktop
 step blfs.hunspell              "eval unpack hunspell-1.7.6.tar.gz && autobuild && make install" /usr/lib/libhunspell-1.7.so
+step blfs.hunspell-en           b_hunspell-en           /usr/share/hunspell/en_CA.aff /usr/share/hunspell/en_CA.dic /usr/share/hunspell/en_US.aff /usr/share/hunspell/en_US.dic /usr/share/licenses/hunspell-en/README_en_CA.txt
+step blfs.hunspell-fr           b_hunspell-fr           /usr/share/hunspell/fr_CA.aff /usr/share/hunspell/fr_CA.dic /usr/share/licenses/hunspell-fr/README_dict_fr.txt
 step blfs.featherpad            b_featherpad            /usr/bin/featherpad /usr/share/applications/featherpad.desktop /etc/xdg/featherpad/fp.conf
 step blfs.lximage-qt            b_lximage-qt            /usr/bin/lximage-qt /usr/share/applications/lximage-qt.desktop /etc/xdg/lximage-qt/settings.conf
 step blfs.7zip                  b_7zip                  /usr/bin/7zz /usr/bin/7z
