@@ -10,8 +10,14 @@ static QDate stepped(QDate first, const QString &repeat, int n)
     if (repeat == QLatin1String("daily"))
         return first.addDays(n);
     if (repeat == QLatin1String("weekly"))
-        return first.addDays(7 * n);
+        return first.addDays(7LL * n);
     return repeat == QLatin1String("monthly") ? first.addMonths(n) : first.addYears(n);
+}
+
+bool Event::crowdsItself() const
+{
+    const qint64 period = repeat == QLatin1String("daily") ? 1 : repeat == QLatin1String("weekly") ? 7 : repeat == QLatin1String("monthly") ? 28 : 365;
+    return !repeat.isEmpty() && start.secsTo(end) > 31 * period * 86400;
 }
 
 QList<QDateTime> Event::starts(QDate from, QDate to) const
@@ -26,7 +32,7 @@ QList<QDateTime> Event::starts(QDate from, QDate to) const
         const QDate last = e > s && e.time() == QTime(0, 0) ? e.date().addDays(-1) : e.date();
         return s.date() <= to && last >= from;
     };
-    if (repeat.isEmpty()) {
+    if (repeat.isEmpty() || crowdsItself()) {
         if (touches(start))
             out.append(start);
         return out;
@@ -114,7 +120,7 @@ static QDateTime moment(const QByteArray &value, const QByteArray &zone, bool *d
     return QDateTime(date, time, QTimeZone::UTC);
 }
 
-// "P1DT2H30M", in seconds; -1 if it is none.
+// "P1DT2H30M", in seconds; -1 if it is none, more than MAX_DURATION if too long.
 static qint64 duration(const QByteArray &value)
 {
     qint64 total = 0, number = 0;
@@ -123,12 +129,14 @@ static qint64 duration(const QByteArray &value)
     for (char c : value.mid(1)) {
         if (c >= '0' && c <= '9') {
             number = number * 10 + (c - '0');
-            if (number > 1000000000)
-                return -1;
+            if (number > MAX_DURATION)
+                return MAX_DURATION + 1;
             continue;
         }
         const qint64 unit = c == 'W' ? 604800 : c == 'D' ? 86400 : c == 'H' ? 3600 : c == 'M' ? 60 : c == 'S' ? 1 : 0;
-        total += number * unit;
+        total += number * unit;   // both are at most MAX_DURATION here: no overflow
+        if (total > MAX_DURATION)
+            return MAX_DURATION + 1;
         number = 0;
     }
     return total;
@@ -166,15 +174,22 @@ static bool repeatRule(const QByteArray &rule, Event &event)
         const int count = parts.take("COUNT").toInt();
         if (count < 1)
             return false;
-        until = stepped(first, repeat, count - 1);
+        until = stepped(first, repeat, qMin(count, 4000000) - 1);   // 10,000 years of days
+        if (until.year() > 9999)
+            until = QDate();   // for ever; the file has four digits for a year
         // Counting skips days that do not exist, adding months does not.
-        if (until.day() != first.day() && repeat != QLatin1String("daily") && repeat != QLatin1String("weekly"))
+        else if (until.day() != first.day() && repeat != QLatin1String("daily") && repeat != QLatin1String("weekly"))
             return false;
     }
     if (!parts.isEmpty())
         return false;
     event.repeat = repeat;
     event.until = until;
+    if (event.crowdsItself()) {
+        event.repeat.clear();
+        event.until = QDate();
+        return false;
+    }
     return true;
 }
 
@@ -234,7 +249,7 @@ Result read(const QByteArray &text)
                 e.end = length >= 0 ? e.start.addSecs(length) : e.allDay ? e.start.addDays(1) : e.start;
             if (e.allDay && e.end <= e.start)
                 e.end = e.start.addDays(1);
-            if (!e.isValid()) {
+            if (!e.isValid() || length > MAX_DURATION) {
                 ++result.skipped;
                 continue;
             }
@@ -245,6 +260,10 @@ Result read(const QByteArray &text)
             // A changed repeat has the UID of its series: keep both.
             else if (!instance.isEmpty())
                 e.uid += QLatin1Char('/') + instance;
+            if (result.events.size() >= MAX_EVENTS) {
+                result.tooMany = true;
+                return result;
+            }
             result.events.append(e);
             continue;
         }

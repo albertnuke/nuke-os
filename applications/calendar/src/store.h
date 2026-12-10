@@ -19,6 +19,7 @@ class Store : public QObject
     Q_PROPERTY(QString problem READ problem NOTIFY changed FINAL) // the file cannot be used: nothing is written
 public:
     explicit Store(QObject *parent = nullptr);
+    Store(const QString &path, qint64 maxBytes, QObject *parent = nullptr);   // tests
     int revision() const { return m_revision; }
     int count() const { return m_events.size(); }
     QString problem() const { return m_problem; }
@@ -45,7 +46,9 @@ Q_SIGNALS:
 private:
     void load();
     bool save(const QList<Event> &events);
-    QString m_path, m_problem;
+    const QString m_path;
+    const qint64 m_maxBytes;
+    QString m_problem;
     QList<Event> m_events;
     QByteArray m_onDisk;
     QFileSystemWatcher m_watcher;

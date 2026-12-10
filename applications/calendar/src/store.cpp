@@ -3,6 +3,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QHash>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QTimeZone>
@@ -12,8 +13,11 @@ static QString text(QDate d) { return d.toString(Qt::ISODate); }
 static QDate date(const QVariant &v) { return QDate::fromString(v.toString(), Qt::ISODate); }
 
 Store::Store(QObject *parent)
-    : QObject(parent),
-      m_path(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/nukeos/calendar.ics"))
+    : Store(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/nukeos/calendar.ics"), Ics::MAX_BYTES, parent)
+{
+}
+
+Store::Store(const QString &path, qint64 maxBytes, QObject *parent) : QObject(parent), m_path(path), m_maxBytes(maxBytes)
 {
     QDir().mkpath(QFileInfo(m_path).absolutePath());
     load();
@@ -32,15 +36,19 @@ void Store::load()
     QString problem;
     if (f.exists()) {
         if (f.open(QIODevice::ReadOnly))
-            now = f.readAll();
+            now = f.read(m_maxBytes + 1);
         else
             problem = tr("%1 cannot be read: %2").arg(m_path, f.errorString());
+        if (now.size() > m_maxBytes) {
+            problem = tr("%1 is too large for a calendar. It is not read, and nothing is saved to it.").arg(m_path);
+            now.clear();
+        }
     }
     if (m_revision > 0 && now == m_onDisk && problem == m_problem)
         return;
     const Ics::Result r = Ics::read(now);
     // What cannot be read in full must not be written over.
-    if (problem.isEmpty() && !now.trimmed().isEmpty() && (!r.valid || r.skipped > 0 || r.simplified > 0))
+    if (problem.isEmpty() && !now.trimmed().isEmpty() && (!r.valid || r.tooMany || r.skipped > 0 || r.simplified > 0))
         problem = tr("%1 holds something Nuke Calendar did not write. Your events are shown, but changes are not saved, so that nothing in the file is lost.").arg(m_path);
     m_problem = problem;
     m_onDisk = now;
@@ -57,6 +65,10 @@ bool Store::save(const QList<Event> &events)
         return false;
     }
     const QByteArray out = Ics::write(events);
+    if (out.size() > m_maxBytes || events.size() > Ics::MAX_EVENTS) {   // load() would refuse it
+        Q_EMIT failed(tr("Not saved"), tr("The calendar is full."));
+        return false;
+    }
     QSaveFile f(m_path);
     f.setDirectWriteFallback(false);
     const bool ok = QDir().mkpath(QFileInfo(m_path).absolutePath()) && f.open(QIODevice::WriteOnly)
@@ -191,6 +203,8 @@ QString Store::put(const QVariantMap &f)
         return tr("The event ends before it starts.");
     if (e.until.isValid() && e.until < first)
         return tr("It stops repeating before it starts.");
+    if (e.crowdsItself())
+        return tr("The event is too long to repeat this often.");
     load();   // changed by another window a moment ago?
     QList<Event> events = m_events;
     bool known = false;
@@ -239,11 +253,12 @@ void Store::importFile(const QString &path)
         Q_EMIT failed(tr("Nothing was imported"), f.errorString());
         return;
     }
-    if (f.size() > 32 * 1024 * 1024) {
+    const QByteArray data = f.read(m_maxBytes + 1);
+    const Ics::Result r = data.size() > m_maxBytes ? Ics::Result() : Ics::read(data);
+    if (data.size() > m_maxBytes || r.tooMany) {
         Q_EMIT failed(tr("Nothing was imported"), tr("The file is too large for a calendar."));
         return;
     }
-    const Ics::Result r = Ics::read(f.readAll());
     if (!r.valid || r.events.isEmpty()) {
         Q_EMIT failed(tr("Nothing was imported"), tr("%1 holds no events.").arg(QFileInfo(path).fileName()));
         return;
@@ -252,18 +267,16 @@ void Store::importFile(const QString &path)
     load();   // changed by another window a moment ago?
     QList<Event> events = m_events;
     int added = 0, replaced = 0;
+    QHash<QString, qsizetype> places;
+    for (qsizetype i = events.size() - 1; i >= 0; --i)
+        places.insert(events.at(i).uid, i);
     for (const Event &e : r.events) {
-        bool known = false;
-        for (Event &old : events) {
-            if (old.uid == e.uid) {
-                old = e;
-                known = true;
-                break;
-            }
-        }
-        if (known) {
+        const auto known = places.constFind(e.uid);
+        if (known != places.cend()) {
+            events[*known] = e;
             ++replaced;
         } else {
+            places.insert(e.uid, events.size());
             events.append(e);
             ++added;
         }
@@ -274,7 +287,7 @@ void Store::importFile(const QString &path)
     if (replaced)
         notes.append(tr("%n updated", nullptr, replaced));
     if (r.skipped)
-        notes.append(tr("%n without a date left out", nullptr, r.skipped));
+        notes.append(tr("%n without a usable date or length left out", nullptr, r.skipped));
     if (r.simplified)
         notes.append(tr("%n with a repeat rule Nuke Calendar cannot follow in full: check them", nullptr, r.simplified));
     Q_EMIT done(tr("Imported %1").arg(QFileInfo(path).fileName()), notes.join(QStringLiteral(", ")) + QLatin1Char('.'));

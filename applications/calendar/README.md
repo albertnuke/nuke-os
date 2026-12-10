@@ -29,6 +29,6 @@ Qt 6 Quick on the design kit (`applications/nuke-ui`). Built by
 ## Development
 
 Build as `applications/weather/README.md` shows; `-D NUKE_CALENDAR_TESTS=ON`
-adds `tst_event`. `--view month|week|day` opens a view, `--window-size <W>x<H>`
+adds `tst_event` and `tst_store`. `--view month|week|day` opens a view, `--window-size <W>x<H>`
 sets the size, `NUKE_CALENDAR_NOW=2026-12-10T10:20` stops the clock. Set
 `XDG_DATA_HOME` to try it without touching your own events.

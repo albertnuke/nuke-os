@@ -1,5 +1,6 @@
 // Nuke Calendar: repeats, iCalendar both ways. MIT.
 #include "event.h"
+#include <QElapsedTimer>
 #include <QTest>
 #include <QTimeZone>
 
@@ -123,6 +124,57 @@ private slots:
         QCOMPARE(a.events.at(0).notes, QStringLiteral("mine"));
         QCOMPARE(a.events.at(0).title, QStringLiteral("s"));
         QVERIFY(a.events.at(0).allDay);
+    }
+    // Files made to hang the window. Each must be read and shown at once.
+    void hugeDuration()
+    {
+        for (const QByteArray &d : {QByteArray("P99999999999999999999W"), QByteArray("P999999999W"), QByteArray("P11000D"),
+                                    "P" + QByteArray("999999999W").repeated(20000), "P" + QByteArray("1D").repeated(20000)}) {
+            const Ics::Result r = Ics::read(ics("DTSTART:20261210T090000\r\nDURATION:" + d + "\r\nRRULE:FREQ=DAILY\r\n"));
+            QCOMPARE(r.skipped, 1);
+            QVERIFY(r.events.isEmpty());
+        }
+        const Ics::Result ok = Ics::read(ics("DTSTART:20261210T090000\r\nDURATION:P" + QByteArray("1S").repeated(5000) + "\r\n"));
+        QCOMPARE(ok.events.at(0).end, ok.events.at(0).start.addSecs(5000));
+    }
+    void overlappingItself()
+    {
+        // ten years long, every day: thousands of them on each day of the view
+        const Ics::Result r = Ics::read(ics("DTSTART:20200101T090000\r\nDURATION:P3650D\r\nRRULE:FREQ=DAILY\r\n"));
+        QCOMPARE(r.simplified, 1);
+        QCOMPARE(r.events.at(0).repeat, QString());
+        QCOMPARE(r.events.at(0).starts(QDate(2026, 12, 1), QDate(2026, 12, 31)).size(), 1);
+        Event e = timed(at(1, 1, 1), 0, "daily");
+        e.end = at(9999, 1, 1);
+        QCOMPARE(e.starts(QDate(2026, 12, 1), QDate(2026, 12, 31)).size(), 1);
+        // two days long, every day, is fine
+        QCOMPARE(timed(at(2026, 1, 1), 2 * 1440, "daily").starts(QDate(2026, 12, 10), QDate(2026, 12, 10)).size(), 2);
+    }
+    void fromTheYearOne()
+    {
+        QElapsedTimer clock;
+        clock.start();
+        for (const char *freq : {"DAILY", "WEEKLY", "MONTHLY", "YEARLY"}) {
+            const Ics::Result r = Ics::read(ics("DTSTART:00010101T090000\r\nRRULE:FREQ=" + QByteArray(freq) + "\r\n"));
+            QCOMPARE(r.events.size(), 1);
+            for (int i = 0; i < 200; ++i)
+                QVERIFY(!r.events.at(0).starts(QDate(2026, 1, 1), QDate(2026, 1, 31)).isEmpty());
+        }
+        QVERIFY2(clock.elapsed() < 2000, qPrintable(QString::number(clock.elapsed())));
+    }
+    void hugeCount()
+    {
+        for (const char *freq : {"DAILY", "WEEKLY", "MONTHLY", "YEARLY"}) {
+            const Ics::Result r = Ics::read(ics("DTSTART:20261210T090000\r\nRRULE:FREQ=" + QByteArray(freq) + ";COUNT=2147483647\r\n"));
+            QCOMPARE(r.simplified, 0);
+            QVERIFY(!r.events.at(0).until.isValid());
+        }
+    }
+    void tooManyEvents()
+    {
+        const Ics::Result r = Ics::read("BEGIN:VCALENDAR\n" + QByteArray("BEGIN:VEVENT\nDTSTART:20261210\nEND:VEVENT\n").repeated(Ics::MAX_EVENTS + 1));
+        QVERIFY(r.tooMany);
+        QCOMPARE(r.events.size(), Ics::MAX_EVENTS);
     }
 };
 QTEST_GUILESS_MAIN(TestEvent)
