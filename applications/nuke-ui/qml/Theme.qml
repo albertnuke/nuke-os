@@ -26,6 +26,13 @@ QtObject {
     ]
     readonly property var currentAccent: accents.find(a => a.name === accentName) ?? accents[0]
 
+    // The main surfaces and inks of one variant, whichever is in use (previews).
+    function variant(dark: bool): var {
+        return dark
+            ? { window: "#1C1F26", card: "#252A33", border: "#343A46", text: "#E8ECF4", textMuted: "#9AA3B2" }
+            : { window: "#F3F5F9", card: "#FFFFFF", border: "#D3DAE6", text: "#161A22", textMuted: "#566072" }
+    }
+
     readonly property color window: dark ? "#1C1F26" : "#F3F5F9"
     readonly property color card: dark ? "#252A33" : "#FFFFFF"
     readonly property color cardHover: dark ? "#2C313B" : "#E9EDF5"

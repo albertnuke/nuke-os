@@ -83,6 +83,12 @@ def qml():
         a["name"], a["label"], a["accent"], a["hover"], a["pressed"], "," if a is not T["accents"][-1] else "")
         for a in T["accents"]]
     o += ["    ]", "    readonly property var currentAccent: accents.find(a => a.name === accentName) ?? accents[0]", ""]
+    o += ["    // The main surfaces and inks of one variant, whichever is in use (previews).",
+          "    function variant(dark: bool): var {", "        return dark"]
+    for d in ("dark", "light"):
+        o.append("            %s { %s }" % ("?" if d == "dark" else ":", ", ".join(
+            '%s: "%s"' % (c["name"], c[d]) for c in T["colors"] if c["name"] in ("window", "card", "border", "text", "textMuted"))))
+    o += ["    }", ""]
     chosen = {"accent": "accent", "accentHover": "hover", "accentPressed": "pressed"}
     for c in T["colors"]:
         v = '"%s"' % c["dark"] if c["dark"] == c["light"] else 'dark ? "%s" : "%s"' % (c["dark"], c["light"])
