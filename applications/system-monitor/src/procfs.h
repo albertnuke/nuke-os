@@ -31,4 +31,8 @@ struct Process {
 std::optional<Process> process(const QByteArray &stat);
 
 QByteArray read(const QString &path);
+
+// Whether a process still runs. Unknown: it exists, but its state cannot be read.
+enum class Life { Running, Gone, Unknown };
+Life life(int pid, quint64 startTime, const QString &proc = QStringLiteral("/proc"));
 }

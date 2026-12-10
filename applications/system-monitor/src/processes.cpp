@@ -250,34 +250,35 @@ int Processes::rowOf(int pid) const
     return -1;
 }
 
-bool Processes::alive(const Row &row)
-{
-    const auto p = Procfs::process(Procfs::read(QStringLiteral("/proc/%1/stat").arg(row.pid)));
-    return p && p->startTime == row.startTime && p->state != 'Z' && p->state != 'X';
-}
-
 void Processes::end(bool force)
 {
     // "Force" may come after the list has moved on: it means the same process.
     const Row target = force && m_ending.pid ? m_ending : m_selected;
-    if (target.pid <= 1 || !target.mine) {
+    if (target.pid == 0)
+        return;   // nothing is selected
+    if (target.pid == 1 || !target.mine) {
         Q_EMIT failed(target.name, tr("It belongs to another user or to the system."));
         return;
     }
     // A pidfd holds on to one process, so a number that is reused between the
     // check and the signal cannot hit another one.
     const int fd = pidfd_open(target.pid, 0);
-    if (fd < 0 || !alive(target)) {
-        if (fd >= 0)
-            close(fd);
+    int error = fd < 0 ? errno : 0;
+    const Procfs::Life life = fd < 0 ? Procfs::Life::Unknown : Procfs::life(target.pid, target.startTime);
+    if (life == Procfs::Life::Running && pidfd_send_signal(fd, force ? SIGKILL : SIGTERM, nullptr, 0) != 0)
+        error = errno;
+    if (fd >= 0)
+        close(fd);
+    if (life == Procfs::Life::Gone || error == ESRCH) {
         Q_EMIT ended(target.name);
         refresh();
         return;
     }
-    const int result = pidfd_send_signal(fd, force ? SIGKILL : SIGTERM, nullptr, 0);
-    const int error = errno;
-    close(fd);
-    if (result != 0) {
+    if (error == 0 && life == Procfs::Life::Unknown) {
+        Q_EMIT failed(target.name, tr("Its state cannot be read, so it was left alone."));
+        return;
+    }
+    if (error != 0) {
         Q_EMIT failed(target.name, QString::fromLocal8Bit(std::strerror(error)));
         return;
     }
@@ -290,7 +291,7 @@ void Processes::end(bool force)
 void Processes::follow()
 {
     m_waited += m_follow.interval();
-    if (!alive(m_ending)) {
+    if (Procfs::life(m_ending.pid, m_ending.startTime) == Procfs::Life::Gone) {
         m_follow.stop();
         const QString name = m_ending.name;
         m_ending = {};

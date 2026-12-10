@@ -25,7 +25,7 @@ Qt 6 Quick on the design kit (`applications/nuke-ui`). Built by
 ## Development
 
 Build as `applications/weather/README.md` shows; `-D
-NUKE_SYSTEM_MONITOR_TESTS=ON` adds `tst_procfs`. `--view
+NUKE_SYSTEM_MONITOR_TESTS=ON` adds `tst_procfs` and `tst_processes`. `--view
 overview|processes|network|disks` opens a page, `--window-size <W>x<H>` sets
 the size. Try End process only on a process started for it, best in a PID
 namespace of its own:

@@ -1,6 +1,8 @@
 // Nuke System Monitor: reading /proc. Plain functions, no state. MIT.
 #include "procfs.h"
 #include <QFile>
+#include <cerrno>
+#include <csignal>
 
 namespace Procfs {
 
@@ -95,5 +97,13 @@ QByteArray read(const QString &path)
 {
     QFile f(path);
     return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+}
+
+Life life(int pid, quint64 startTime, const QString &proc)
+{
+    if (const auto p = process(read(QStringLiteral("%1/%2/stat").arg(proc).arg(pid))))
+        return p->startTime == startTime && p->state != 'Z' && p->state != 'X' ? Life::Running : Life::Gone;
+    // Not readable is not the same as gone. Signal 0 only asks.
+    return kill(pid, 0) != 0 && errno == ESRCH ? Life::Gone : Life::Unknown;
 }
 }

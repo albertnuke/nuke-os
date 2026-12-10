@@ -67,7 +67,6 @@ private:
     void refresh();
     void arrange();
     void follow();
-    static bool alive(const Row &row);
     QTimer m_timer, m_follow;
     QList<Row> m_all, m_rows;
     QHash<int, Row> m_known;
