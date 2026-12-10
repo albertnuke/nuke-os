@@ -15,6 +15,8 @@ chk() { # chk NAME DESCRIPTION CMD...
 echo "Nuke OS static security checks"
 chk firewall-syntax  "nftables.conf parses and validates"       nft -c -f /etc/nftables.conf
 chk firewall-policy  "input chain policy is drop"               grep -qE 'hook input .*policy drop' /etc/nftables.conf
+chk firewall-own-table "reload replaces only inet nuke_filter"  bash -c '! grep -qE "^[[:space:]]*flush ruleset" /etc/nftables.conf && grep -qx "delete table inet nuke_filter" /etc/nftables.conf && ! grep -q "flush ruleset" /usr/lib/systemd/system/nftables.service'
+chk firewall-antispoof "loopback anti-spoof matches the source, before conntrack" bash -c 'f=/etc/nftables.conf; a=$(grep -n "iif != \"lo\" ip saddr 127.0.0.0/8 drop" $f | cut -d: -f1); b=$(grep -n "iif != \"lo\" ip6 saddr ::1 drop" $f | cut -d: -f1); c=$(grep -n "ct state established,related accept" $f | head -1 | cut -d: -f1); [[ -n $a && -n $b && -n $c ]] && (( a < c && b < c )) && ! grep -qE "daddr (127\.0\.0\.0/8|::1) drop" $f'
 chk firewall-enabled "nftables.service enabled at boot"         test -L /etc/systemd/system/sysinit.target.wants/nftables.service
 chk sysctl-file      "hardening sysctl file installed"          test -s /etc/sysctl.d/50-nukeos-hardening.conf
 chk sysctl-keys      "every hardening key exists in the kernel" bash -c 'for k in $(grep -oE "^[a-z][a-z0-9_.]+" /etc/sysctl.d/50-nukeos-hardening.conf); do [[ -e /proc/sys/${k//.//} ]] || { echo "unknown: $k"; bad=1; }; done; exit ${bad:-0}'

@@ -49,7 +49,7 @@ b_glibc() {
   # rseq... are missing, NUKE-002) and takes hours, so it runs only with
   # NUKE_TESTS=all. The full suite must run on native x86_64 before 1.0.
   TIMEOUTFACTOR=8 t all make check
-  grep "Timed out" $(find -name \*.out) || true
+  grep "Timed out" $(find -name \*.out) </dev/null || true
   touch /etc/ld.so.conf
   sed '/test-installation/s@$(PERL)@echo not running@' -i ../Makefile
   make DESTDIR=$PWD/dest install
@@ -171,8 +171,8 @@ b_readline() {
 }
 
 b_pcre2() {
-  unpack pcre2-10.47.tar.bz2
-  ./configure --prefix=/usr --docdir=/usr/share/doc/pcre2-10.47 --enable-unicode \
+  unpack pcre2-10.49.tar.bz2
+  ./configure --prefix=/usr --docdir=/usr/share/doc/pcre2-10.49 --enable-unicode \
     --enable-jit --enable-pcre2-16 --enable-pcre2-32 --enable-pcre2grep-libz \
     --enable-pcre2grep-libbz2 --enable-pcre2test-libreadline --disable-static
   make; t all make check; make install
@@ -279,7 +279,7 @@ b_binutils() {
     --with-system-zlib --with-lib-path=/usr/lib --enable-default-hash-style=gnu
   make tooldir=/usr
   t critical make -k check
-  grep '^FAIL:' $(find -name '*.log') || true
+  grep '^FAIL:' $(find -name '*.log') </dev/null || true
   make tooldir=/usr install
   rm -rfv /usr/lib/lib{bfd,ctf,ctf-nobfd,gprofng,opcodes,sframe}.a /usr/share/doc/gprofng/
 }
@@ -497,10 +497,10 @@ b_gperf() {
 }
 
 b_expat() {
-  unpack expat-2.8.3.tar.xz
-  ./configure --prefix=/usr --disable-static --docdir=/usr/share/doc/expat-2.8.3
+  unpack expat-2.11.0.tar.xz
+  ./configure --prefix=/usr --disable-static --docdir=/usr/share/doc/expat-2.11.0
   make; t all make check; make install
-  install -v -m644 doc/*.{html,css} /usr/share/doc/expat-2.8.3
+  install -v -m644 doc/*.{html,css} /usr/share/doc/expat-2.11.0
 }
 
 b_inetutils() {
@@ -577,7 +577,7 @@ b_libffi() {
 }
 
 b_sqlite() {
-  unpack sqlite-autoconf-3530400.tar.gz
+  unpack sqlite-autoconf-3550000.tar.gz
   ./configure --prefix=/usr --disable-static --enable-fts{4,5} \
     CPPFLAGS="-D SQLITE_ENABLE_COLUMN_METADATA=1 -D SQLITE_ENABLE_UNLOCK_NOTIFY=1 \
               -D SQLITE_ENABLE_DBSTAT_VTAB=1 -D SQLITE_SECURE_DELETE=1"

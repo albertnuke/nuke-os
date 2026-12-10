@@ -1,5 +1,99 @@
 # Changelog
 
+## 0.3.1 Alpha (development build), unreleased: security refresh
+
+**Built and tested in QEMU; not yet released.** A security refresh of 0.3.0
+that follows the SENTINEL post-release review of v0.3.0-alpha.1 (2026-12-08,
+verdict PASS WITH NOTES; finding numbers F1-F16 below are that review's). The
+ISO (1,655,693,312 B) has been built and tested in QEMU: BIOS and UEFI live
+boots, and the UEFI install test passed 29/29. It also adds a native x86_64
+Linux build host, on which 0.3.1 was built.
+
+### Security
+- **Linux 6.18.67 LTS** (was 6.18.66; F1, HIGH). Per OSV, cross-checked
+  against the upstream ChangeLog, 6.18.67 fixes 319 CVEs that affect 6.18.66
+  (drm, net, bpf, Bluetooth, mm, smb client, ...). OSV lists a further 195
+  CVEs affecting 6.18.66 with no 6.18.x fix yet; 6.18.67 does not close them.
+  Both amdgpu patches in `kernel/patches/` are still needed and still apply.
+- **libxml2 2.15.4** (was 2.15.3; F2): CVE-2026-86138, -86139, -86140,
+  -86142, -86143, -86144 (overflows in dict.c, uri.c, valid.c, xpointer,
+  xinclude, xmlIO; NVD 7.3-8.0).
+- **expat 2.11.0** (was 2.8.3; F3): CVE-2026-66046, -115506, -113351,
+  -117610, -118370, -76957, -76956 (mostly denial of service on crafted XML,
+  one signed integer overflow in `storeAtts()`).
+- **SQLite 3.55.0** (was 3.53.4; F4): CVE-2026-119373 and -119374 (FTS5
+  heap overflows, fixed in 3.54.0; FTS5 is enabled here), CVE-2026-119586
+  (sqlite3 CLI `.recover`, through 3.54.1).
+- **PCRE2 10.49** (was 10.47 in 0.3.0; F5, SENTINEL S1). Fixed in 10.48:
+  CVE-2026-89161 (JIT, NVD 7.8); CVE-2026-89157 (32-bit only, not applicable
+  to x86_64). Fixed in 10.49: CVE-2026-103111 / GHSA-r9hj-j2rw-4q3m (JIT
+  out-of-bounds write, CVSS 7.6). The tarball is pinned by SHA-256 and
+  GPG-verified with the key already vendored in `packages/keys/`.
+- **rsync 3.5.2** (was 3.5.0; F11): CVE-2026-119741 (sender-side denial of
+  service; no rsync daemon is enabled).
+- **GRUB 2.14, CVE-2025-61662** (F6): checked, not affected. GRUB 2.14 already
+  contains the upstream fix (commit 8ed78fd), so no patch is needed; see
+  `security/advisories/CVE-2025-61662.md`. Pending SENTINEL confirmation.
+- Source integrity for the updates: Linux and libxml2 have upstream SHA-256
+  entries (kernel.org `sha256sums.asc`, GNOME `.sha256sum`); expat, PCRE2
+  and rsync are checked by their upstream GPG signatures (three keys added
+  to `packages/keys/`, fingerprints taken from upstream pages); SQLite
+  publishes only a SHA3-256, which was compared by hand and is recorded in
+  `sources.list` (the entry is pinned SHA-256, `tofu`).
+- **Firewall** (F10): reloading `nftables.conf` replaces only
+  `table inet nuke_filter` instead of `flush ruleset` (other tools' tables,
+  e.g. Flatpak, libvirt, Docker, survive; stopping the service deletes only
+  our table); the loopback anti-spoof rules now match the **source**
+  (`ip saddr 127.0.0.0/8`, `ip6 saddr ::1` on non-loopback interfaces, before
+  conntrack accepts a flow) instead of the destination. Two new static checks
+  in `tests/security/check-config.sh`.
+- **Initramfs** (F9): the `root=` value is no longer interpolated into
+  `bash -c` (it was executed as shell code); it is passed as an argument.
+  The kernel command line is split without pathname expansion.
+- **Package signatures**: the packaging stage signs every package and the
+  repository database with an ephemeral per-build GnuPG key (created in the
+  build's work directory, deleted afterwards, never in the image or the
+  repository) and registers the image's package database with pacman at
+  `SigLevel = Required` / `LocalFileSigLevel = Required` against a
+  throwaway keyring that trusts only that key (was `SigLevel = Never`).
+  Limit: the key does not outlive the build, so these signatures are not yet
+  a trust anchor for updates; a persistent release key remains 0.4 work.
+  The image's `/etc/pacman.conf` sets no `SigLevel`, so pacman's built-in
+  default (signatures required) applies.
+- `/usr/share/alsa` is owned by root (F14: 1,172 entries had the build host's
+  uid/gid 50501); alsa-ucm-conf is extracted with `--no-same-owner`.
+- `/usr/share/icons/Nuke` is owned by root (SENTINEL S2: its 499 files had
+  uid/gid 1000 from the build checkout); the icon theme is copied with
+  `--no-preserve=ownership`.
+- Kernel banner: built as `nukeos@nukeos` (KBUILD_BUILD_USER/HOST) instead
+  of the build VM's user and host name (F16).
+
+### Build
+- Stages re-verify their sources (F13): `toolchain`, `base`, `desktop` and
+  `kernel` depend on `make verify`; `unpack()` and `src()` check every
+  tarball and patch against its SHA-256 pin before use and stop on a
+  mismatch or a missing pin; the pin file is mounted read-only inside the
+  chroot; the strip scratch file uses `mktemp -d` instead of the fixed
+  `/tmp/nuke-strip`.
+- Fixed a build hang: `grep PATTERN $(find ...)` in the glibc and binutils
+  steps read standard input when `find` matched nothing; it now reads
+  `/dev/null`.
+- rsync 3.5.2 is built with `--disable-idn`: its new IDN support needs
+  libidn2, which is not in the image.
+- **Native x86_64 Linux build host**: `make NUKE_HOST=native
+  LIMA="sudo /path/to/runner --" NUKE_XCC=0 ...` runs every stage in a
+  Debian 13 x86_64 build root through an operator-supplied runner, without
+  Lima, Rosetta or the swap file (docs/BUILDING.md). The Lima/macOS path is
+  the default and unchanged.
+- `BUILD_REPORT.md` states the actual build host (it said Apple Silicon, Lima
+  and Rosetta for a native build) and records the git commit (SENTINEL S3,
+  partial: `SHA256SUMS` coverage and signing are unchanged).
+
+### Not changed (still open from the review)
+- No base-system update path (F7), MD5-only upstream checks for most LFS/BLFS
+  sources (F8), build tools in the image (F12), no detached signature for the
+  ISO checksum (F15), GNU tar and coreutils CVEs without upstream fixes (F11).
+
 ## 0.3.0 Alpha (development build), released 2026-12-08 as pre-release v0.3.0-alpha.1: desktop overhaul
 
 Built and published as the GitHub pre-release
@@ -9,7 +103,8 @@ on 2026-12-08: `NukeOS-x86_64.iso`, 1,640,871,936 bytes, SHA-256
 (volume label `NUKEOS_01`). The ISO boots to the live desktop in QEMU under
 both BIOS and UEFI; installing 0.3.0 to disk has not been tested. The number
 0.3.0 (first planned as 0.2.2) is a development build toward the 0.3
-milestone, which is still in progress (ROADMAP.md).
+milestone, which is still in progress (ROADMAP.md). A post-release security
+review (SENTINEL, 2026-12-08) led to the 0.3.1 refresh above.
 
 ### Security
 - Linux 6.18.66 LTS (was 6.18.65), OpenSSL 4.0.4 (was 4.0.1), curl 8.23.0

@@ -13,9 +13,11 @@ source "$(dirname "$0")/../lib/common.sh"
 source "$NUKE_SCRIPTS/lib/blfs.sh"
 
 b_rsync() {
-  unpack rsync-3.5.0.tar.gz
+  unpack rsync-3.5.2.tar.gz
   # (No rsync daemon account or configuration: only the client is used.)
-  ./configure --prefix=/usr --disable-xxhash --without-included-zlib
+  # --disable-idn: rsync 3.5.2 added IDN support that needs libidn2, which
+  # Nuke OS does not ship; configure aborts without it.
+  ./configure --prefix=/usr --disable-xxhash --disable-idn --without-included-zlib
   make
   make install
 }

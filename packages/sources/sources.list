@@ -23,7 +23,7 @@ https://ftpmirror.gnu.org/dejagnu/dejagnu-1.6.3.tar.gz  md5:68c5208c58236eba447d
 https://ftpmirror.gnu.org/diffutils/diffutils-3.12.tar.xz  md5:d1b18b20868fb561f77861cd90b05de4  lfs
 https://downloads.sourceforge.net/project/e2fsprogs/e2fsprogs/v1.47.4/e2fsprogs-1.47.4.tar.gz  md5:733a93bc688314834ff2d10530ff4dc4  lfs
 https://sourceware.org/ftp/elfutils/0.195/elfutils-0.195.tar.bz2  md5:3e8ef51c43beceddbbb74879549cf72c  lfs
-https://github.com/libexpat/libexpat/releases/download/R_2_8_3/expat-2.8.3.tar.xz  md5:1747f5a57b191f0373baeb5adc8078ca  lfs
+https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.xz  gpg:3176EF7DB2367F1FCA4F306B1F9B0E909AF37285  lfs  https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.xz.asc
 https://prdownloads.sourceforge.net/expect/expect5.45.4.tar.gz  md5:00fce8de158422f5ccd2666512329bd2  lfs
 https://astron.com/pub/file/file-5.48.tar.gz  md5:423686e97f731d8c24e9cd1a22b03dec  lfs
 https://ftpmirror.gnu.org/findutils/findutils-4.11.0.tar.xz  md5:512c6875ed84034dca240c4bc9380b96  lfs
@@ -67,7 +67,7 @@ https://github.com/ninja-build/ninja/archive/v1.13.2/ninja-1.13.2.tar.gz  md5:76
 https://github.com/openssl/openssl/releases/download/openssl-4.0.4/openssl-4.0.4.tar.gz  sha256:88224ea8adb1e1802465e2c9095decc7ab8b44b55b9bcf734745bfc2acfa4cd2  lfs
 https://files.pythonhosted.org/packages/source/p/packaging/packaging-26.3.tar.gz  md5:c6809ec56986682ceffe573b8778a1ce  lfs
 https://ftpmirror.gnu.org/patch/patch-2.8.tar.xz  md5:149327a021d41c8f88d034eab41c039f  lfs
-https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.47/pcre2-10.47.tar.bz2  md5:aded5840ab5a7d772dd4e16fc294b665  lfs
+https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.bz2  gpg:A95536204A3BB489715231282A98E77EB6F24CA8  lfs
 https://www.cpan.org/src/5.0/perl-5.44.0.tar.xz  md5:55761cf1543af326492fd194647796d1  lfs
 https://distfiles.ariadne.space/pkgconf/pkgconf-3.0.5.tar.xz  md5:18c528161e6b04ae36dc981af8c4d97e  lfs
 https://sourceforge.net/projects/procps-ng/files/Production/procps-ng-4.0.7.tar.xz  md5:d47bdda51c4bd595a1ab21b8e538bcb3  lfs
@@ -77,7 +77,9 @@ https://ftpmirror.gnu.org/readline/readline-8.3.tar.gz  md5:25a73bfb2a3ad7146c5e
 https://ftpmirror.gnu.org/sed/sed-4.10.tar.xz  md5:c70dc5372db95c816442ffedf77a0d0f  lfs
 https://pypi.org/packages/source/s/setuptools/setuptools-84.0.0.tar.gz  md5:c6919a4b0862ca30604559e163a6cce9  lfs
 https://github.com/shadow-maint/shadow/releases/download/4.20.2/shadow-4.20.2.tar.xz  md5:f52e717bd330818c67bd57c897ec5a8e  lfs
-https://sqlite.org/2026/sqlite-autoconf-3530400.tar.gz  md5:ee54db5a5b04e77d4883ce0c051a1eba  lfs
+# sqlite.org publishes only a SHA3-256 (21ba795069fe2197759d1622c281c299e1953c6640c327bc5604e2b0a8367a27,
+# download.html, checked against the downloaded file with openssl dgst -sha3-256 on 2026-12-08).
+https://sqlite.org/2026/sqlite-autoconf-3550000.tar.gz  tofu  lfs
 https://github.com/systemd/systemd/archive/v261.2/systemd-261.2.tar.gz  md5:e3f04ccc83a28ec5e80c5432bb8329f5  lfs
 https://ftpmirror.gnu.org/tar/tar-1.35.tar.xz  md5:a2d8042658cfd8ea939e6d911eaf4152  lfs
 https://downloads.sourceforge.net/tcl/tcl8.6.18-src.tar.gz  md5:acfe0c9f7d0c626ecf026e834a888da6  lfs
@@ -98,7 +100,7 @@ https://www.linuxfromscratch.org/patches/lfs/13.1/kbd-2.10.0-backspace-1.patch  
 https://www.linuxfromscratch.org/patches/lfs/13.1/Python-3.14.7-openssl_4-1.patch  md5:597d7737df1b4ea4e184c193da523050  lfs
 https://www.linuxfromscratch.org/patches/lfs/13.1/tar-1.35-acl_fix-1.patch  md5:dbab49e317105539611866dac5dd54f6  lfs
 
-https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.66.tar.xz  sha256:ec20b4abccab56c0656ae93aa869d650b3436edb6a88cf557b66fb44911811a9  kernel
+https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.67.tar.xz  sha256:5101aecb9198c8153f6915b5f5186333b8e5f01b7f19ae465f39c14dc3a0a54c  kernel
 
 https://github.com/linux-pam/linux-pam/releases/download/v1.7.2/Linux-PAM-1.7.2.tar.xz  md5:934c26eca3fada956356a30489e86291  extra
 https://www.sudo.ws/dist/sudo-1.9.17p2.tar.gz  md5:dcbf46f739ae06b076e1a11cbb271a10  extra
@@ -126,7 +128,7 @@ https://ftpmirror.gnu.org/libtasn1/libtasn1-4.21.0.tar.gz  md5:2ee1d9f3aa66f1e30
 https://github.com/p11-glue/p11-kit/releases/download/0.26.5/p11-kit-0.26.5.tar.xz  md5:308306e889850bff08fae74ae7897a21  blfs
 https://github.com/lfs-book/make-ca/archive/v1.16.1/make-ca-1.16.1.tar.gz  md5:bf9cea2d24fc5344d4951b49f275c595  blfs
 https://github.com/unicode-org/icu/releases/download/release-78.3/icu4c-78.3-sources.tgz  md5:a7b736b570ef0e180c96a31715a00c78  blfs
-https://download.gnome.org/sources/libxml2/2.15/libxml2-2.15.3.tar.xz  md5:b7b0123654f86ebf630a5cbedaafdece  blfs
+https://download.gnome.org/sources/libxml2/2.15/libxml2-2.15.4.tar.xz  sha256:98087fd181d9070724f3fbc65c7377db03038eb92bd882374daff44940138821  blfs
 https://curl.se/download/curl-8.23.0.tar.xz  sha256:8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5  blfs
 https://downloads.sourceforge.net/libpng/libpng-1.6.58.tar.xz  md5:c6c372a9d7754c66e0b77a8d34987a3b  blfs
 https://downloads.sourceforge.net/sourceforge/libpng-apng/libpng-1.6.58-apng.patch.gz  tofu  blfs
@@ -372,7 +374,7 @@ https://github.com/rhboot/efivar/archive/39/efivar-39.tar.gz  md5:a8fc3e79336cd6
 https://www.linuxfromscratch.org/patches/blfs/13.1/efivar-39-upstream_fixes-1.patch  tofu  blfs
 https://github.com/rhboot/efibootmgr/archive/18/efibootmgr-18.tar.gz  md5:e170147da25e1d5f72721ffc46fe4e06  blfs
 https://ftp.osuosl.org/pub/rpm/popt/releases/popt-1.x/popt-1.19.tar.gz  md5:eaa2135fddb6eb03f2c87ee1823e5a78  blfs
-https://www.samba.org/ftp/rsync/src/rsync-3.5.0.tar.gz  md5:418db7651d1acf55364b0834234dbbfb  blfs
+https://www.samba.org/ftp/rsync/src/rsync-3.5.2.tar.gz  gpg:C0E1054505704F757D925AB26A64E8AA2EFBCF5D  blfs  https://www.samba.org/ftp/rsync/src/rsync-3.5.2.tar.gz.asc
 https://github.com/tuxera/ntfs-3g/archive/2026.7.7/ntfs-3g-2026.7.7.tar.gz  md5:254f0eae638ae2f1f0e24f0b76dd1dfc  blfs
 # Not in BLFS 13.1. Signatures verified 2026-11-29 before pinning:
 #   Calamares: Adriaan de Groot, signing subkey 6D0837841C068A233F24127B14B6CC381BC256D6

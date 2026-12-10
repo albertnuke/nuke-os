@@ -18,15 +18,21 @@ live system with this repository's desktop configuration applied.</sub>
 > [!WARNING]
 > **Alpha software.** **0.3.0** (the "Ion" desktop overhaul) is out as the
 > pre-release
-> [**v0.3.0-alpha.1**](https://github.com/albertnuke/nuke-os/releases/tag/v0.3.0-alpha.1).
+> [**v0.3.0-alpha.1**](https://github.com/albertnuke/nuke-os/releases/tag/v0.3.0-alpha.1)
+> (2026-12-08).
 > Its ISO boots to the live desktop in QEMU (q35) under both BIOS and UEFI;
-> installing 0.3.0 to a disk has not been tested yet, and real hardware is
-> still mostly untested (one user report from a laptop, which led to the
-> 0.2.1 fixes). 0.3.0 ships Linux 6.18.66: upstream 6.18.67 fixes many kernel
+> installing 0.3.0 to a disk has not been tested yet (0.2.1 passed the
+> recorded boot, desktop and install tests in QEMU, BIOS and UEFI:
+> `tests/results/`), and real hardware is still mostly untested (one user
+> report from a laptop, which led to the 0.2.1 fixes; the fixes are verified
+> only in QEMU). 0.3.0 ships Linux 6.18.66: upstream 6.18.67 fixes many kernel
 > security issues (CVEs) that affect 6.18.66, and some libraries are behind
-> their security fixes. 0.3.1 (in progress) updates the kernel to 6.18.67 and
-> those libraries; there is no base-system update mechanism yet, so 0.3.1
-> means downloading a new ISO. The live session logs in automatically as
+> their security fixes. The version in this repository, **0.3.1** (a security
+> refresh of 0.3.0, in progress), updates the kernel to 6.18.67 and those
+> libraries ([CHANGELOG.md](CHANGELOG.md)); it **has been built and tested in
+> QEMU, but is not yet released**; there is no base-system update mechanism
+> yet, so 0.3.1 means downloading a new ISO.
+> The live session logs in automatically as
 > `nuke`, with no password and passwordless `sudo`, so anyone at the computer
 > has full control of it (live session only: an installed system uses the
 > password you set in the installer, and its root account is locked). Start

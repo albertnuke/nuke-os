@@ -9,7 +9,8 @@ source "$(dirname "$0")/../lib/common.sh"
 b_strip() {
   # Strip every ELF object. Each file is rewritten via 'install' (a new inode),
   # which is safe even for binaries in use by this script.
-  local f tmp=/tmp/nuke-strip
+  local f dir tmp
+  dir=$(mktemp -d); tmp=$dir/obj      # private scratch dir (not a fixed /tmp path)
   find /usr/lib /usr/libexec /usr/bin /usr/sbin -type f \
        ! -path '/usr/lib/grub/*' ! -path '/usr/lib/modules/*' ! -name '*.dbg' -print0 |
   while IFS= read -r -d '' f; do
@@ -19,6 +20,7 @@ b_strip() {
       && install -o "$(stat -c %u "$f")" -g "$(stat -c %g "$f")" -m "$(stat -c %a "$f")" "$tmp" "$f"
     rm -f "$tmp"
   done
+  rm -rf "$dir"
 }
 
 b_cleanup() {
@@ -157,6 +159,9 @@ EOF
   : > /etc/machine-id
   ln -sf /etc/machine-id /var/lib/dbus/machine-id
   rm -f /root/.bash_history /etc/ssh/ssh_host_* 2>/dev/null || true
+  # alsa-ucm-conf used to be unpacked with the tarball's owner (uid/gid 50501,
+  # a build-host uid; SENTINEL F14): system data belongs to root.
+  [[ ! -d /usr/share/alsa ]] || chown -R root:root /usr/share/alsa
   ldconfig
   echo "nukeos $ver $(date -u +%FT%TZ)" > /etc/nukeos-build
 }

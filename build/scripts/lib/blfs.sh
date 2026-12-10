@@ -77,7 +77,8 @@ pip_install() {
 # (the base was stripped by finalize.strip, which has already run) and remove
 # libtool .la files, as finalize.cleanup does for the base.
 post_install() {
-  local f tmp=/tmp/nuke-strip n=0
+  local f dir tmp n=0
+  dir=$(mktemp -d); tmp=$dir/obj      # private scratch dir (not a fixed /tmp path)
   while IFS= read -r f; do
     [[ -f $f && ! -L $f ]] || continue
     case $f in
@@ -90,6 +91,7 @@ post_install() {
       && install -o "$(stat -c %u "$f")" -g "$(stat -c %g "$f")" -m "$(stat -c %a "$f")" "$tmp" "$f" && n=$((n+1))
     rm -f "$tmp"
   done < "$1"
+  rm -rf "$dir"
   sed -i '/\.la$/d' "$1"
   echo "post_install: stripped $n ELF files"
 }

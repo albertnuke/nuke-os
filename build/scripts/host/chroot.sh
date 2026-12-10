@@ -5,7 +5,9 @@
 #   $LFS/nukeos                     <- /nukeos (READ-ONLY bind; protects host files)
 #   $LFS/nukeos/build/logs          <- writable bind
 #   $LFS/nukeos/build/checkpoints   <- writable bind
-#   $LFS/nukeos/packages/manifests  <- writable bind
+#   $LFS/nukeos/packages/manifests  <- writable bind, except
+#   $LFS/nukeos/packages/manifests/sources.sha256 <- READ-ONLY bind (the source pins
+#                                      that unpack()/src() check; F13)
 #   $LFS/nukeos/build/output        <- writable bind
 #   $LFS/tools/xcc                  <- /tools/xcc, READ-ONLY, only with NUKE_XCC=1
 #                                      (native-speed compiler, see host/xcc.sh)
@@ -16,6 +18,7 @@ source "$(dirname "$0")/../lib/common.sh"
 [[ -x $LFS/usr/bin/bash ]] || die "no bash in \$LFS — build the toolchain first"
 
 RW_DIRS=(build/logs build/checkpoints packages/manifests build/output)
+PINS=packages/manifests/sources.sha256      # read-only inside the writable manifests bind
 
 # One chroot session at a time: a second session's exit would otherwise unmount
 # the filesystems the first one is still using.
@@ -39,6 +42,9 @@ mount_all() {
       mkdir -p "$NUKE_ROOT/$d"
       mount --bind "$NUKE_ROOT/$d" "$LFS/nukeos/$d"
     done
+    [[ -f $NUKE_ROOT/$PINS ]] || die "missing $PINS"
+    mount --bind "$NUKE_ROOT/$PINS" "$LFS/nukeos/$PINS"
+    mount -o remount,bind,ro "$LFS/nukeos/$PINS"
   fi
   # Rosetta AOT translation cache (build-speed only): share rosettad's socket.
   if [[ -S /var/cache/rosettad/uds/rosetta.sock ]]; then
@@ -73,6 +79,10 @@ umount_one() {
 }
 umount_all() {
   local d m
+  # (a file bind mount: mountpoint(1) only handles directories)
+  if findmnt -n --mountpoint "$LFS/nukeos/$PINS" >/dev/null 2>&1; then
+    umount "$LFS/nukeos/$PINS" 2>/dev/null || umount -l "$LFS/nukeos/$PINS" || true
+  fi
   for d in "${RW_DIRS[@]}"; do umount_one "$LFS/nukeos/$d"; done
   umount_one "$LFS/nukeos"
   umount_one "$LFS/var/cache/rosettad"

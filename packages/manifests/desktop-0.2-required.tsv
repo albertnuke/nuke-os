@@ -15,7 +15,7 @@
 15	cmake	CMake-4.4.2
 16	vulkan-headers	Vulkan-Headers-1.4.357.0
 17	vulkan-loader	Vulkan-Loader-1.4.357.0
-18	libxml2	libxml2-2.15.3
+18	libxml2	libxml2-2.15.4
 19	wayland	Wayland-1.26.0
 20	seatd	seatd-0.9.3
 21	xkeyboard-config	XKeyboardConfig-2.48

@@ -9,7 +9,7 @@ b_alsa-lib() {
   autobuild                    # (the doxygen API documentation is not built)
   make install
   # UCM profiles: needed by modern laptop sound hardware (SOF, USB headsets).
-  tar -C /usr/share/alsa --strip-components=1 -xf "$(src alsa-ucm-conf-1.2.16.1.tar.bz2)"
+  tar -C /usr/share/alsa --strip-components=1 --no-same-owner -xf "$(src alsa-ucm-conf-1.2.16.1.tar.bz2)"
 }
 
 b_alsa-utils() {

@@ -58,6 +58,11 @@ nftables, loaded by `nftables.service` before the network comes up
 ICMP/ICMPv6 types needed for path-MTU discovery and IPv6 neighbour
 discovery, and DHCP client replies. Echo requests (ping) are dropped. No
 forwarding. Outbound is allowed. Users add rules as `/etc/nftables.d/*.nft`.
+Packets arriving on a non-loopback interface with a loopback *source*
+(`127.0.0.0/8`, `::1`) are dropped before conntrack is consulted. Loading or
+reloading replaces only `table inet nuke_filter` (no `flush ruleset`), and
+stopping the service deletes only that table, so tables created by other
+tools (Flatpak, libvirt, Docker) are left alone (0.3.1, SENTINEL F10).
 **Validation:** the boot test checks the `inet nuke_filter input` chain has
 `policy drop`; manual check `sudo nft list ruleset`. **Status:** implemented.
 
@@ -105,6 +110,7 @@ Machine-id is regenerated on every live boot. See [docs/PRIVACY.md](docs/PRIVACY
   pin. A missing pin fails the download.
 - `build/output/SBOM.json` (CycloneDX) lists every source package with its
   version, URL, SHA-256 and declared license.
+- Notes on individual CVEs are in `security/advisories/`.
 - Signing keys: no production signing key exists yet. Private keys must never
   be committed (`.gitignore` blocks `*.key`, `*.pem`, `signing_key*`). The
   kernel module key is ephemeral and never leaves the build tree.
@@ -118,6 +124,10 @@ Machine-id is regenerated on every live boot. See [docs/PRIVACY.md](docs/PRIVACY
 - AppArmor userspace and profiles — **0.5**.
 - Secure Boot (shim + signed GRUB/kernel) — **evaluated for 1.0**; not
   supported now. Boot with Secure Boot disabled (NUKE-007).
-- Signed package repositories (pacman + GPG) — **0.4**.
+- Signed package repositories (pacman + GPG) — **0.4**. Since 0.3.1 the
+  build signs its packages and repository database with an ephemeral
+  per-build key and registers the image's package database only with valid
+  signatures (`SigLevel = Required`); a persistent repository key for
+  updates is still 0.4 work.
 - LUKS2 full-disk encryption in the installer — **0.3**.
 - Nuke Security dashboard — **0.5**.
