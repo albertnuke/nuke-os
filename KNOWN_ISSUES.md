@@ -111,7 +111,8 @@ does differently from a mature distribution:
 - **Screenshot keys in existing accounts.** Print, Shift+Print and Alt+Print
   are in the labwc settings that a new account gets. An account made with an
   earlier version keeps its own `~/.config/labwc/rc.xml`: copy the three
-  `Print` entries from `/usr/share/lxqt/wayland/labwc/rc.xml`.
+  `Print` entries from `/usr/share/lxqt/wayland/labwc/rc.xml`, or use "Reset
+  desktop layout" in Settings, Appearance, which also resets the dock and Files.
 - **GTK apps and the dark theme.** GTK and GSettings defaults ask for the
   dark Adwaita look (`/etc/xdg/gtk-*/settings.ini`, a GSettings override).
   Flatpak apps read the colour scheme through the desktop portal instead;

@@ -42,10 +42,12 @@ expect_failure "cannot search $tmp/missing" "$tmp/missing" "$slide_re"
   die "expected the old for-loop form to pass silently on zero matches"
 
 # Today's inputs pass, with the expected number of entries.
-launchers=$(run_guard "$root/branding/lxqt/panel.conf" "$panel_re")
-n=$(wc -l <<< "$launchers")
-(( n == 15 )) || die "expected 15 panel launchers, got $n"
-for l in $launchers; do [[ ${l#*=} == /usr/share/applications/*.desktop ]] || die "bad launcher line $l"; done
+for want in panel.conf:13 panel-new-accounts.conf:15; do
+  launchers=$(run_guard "$root/branding/lxqt/${want%:*}" "$panel_re")
+  n=$(wc -l <<< "$launchers")
+  (( n == ${want#*:} )) || die "expected ${want#*:} launchers in ${want%:*}, got $n"
+  for l in $launchers; do [[ ${l#*=} == /usr/share/applications/*.desktop ]] || die "bad launcher line $l"; done
+done
 slides=$(run_guard "$root/branding/installer/branding/branding.desc" "$slide_re")
 (( $(sort -u <<< "$slides" | wc -l) >= 1 )) || die "expected slides in branding.desc"
 

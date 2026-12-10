@@ -61,6 +61,18 @@ sed -i -f "$ROOT/branding/qterminal/nuke-terminal.sed" "$tmp/q.desktop"
   '[Desktop Action Dropdown]' 'Icon=utilities-terminal' 'Name=Drop-down terminal' 'Name[de]=Aufklapp-Terminal')" ]] ||
   die "nuke-terminal.sed: unexpected result"
 
+# Layouts: the dock that existing accounts fall back to (/etc/xdg) is that of 0.3.0;
+# the one for new accounts differs only in its width, favourites and launchers.
+X=$ROOT/branding/lxqt
+[[ $(grep -c '^apps' "$X/panel.conf") == 6 ]] && grep -qx 'width=760' "$X/panel.conf" ||
+  die "panel.conf changed: a new layout belongs in panel-new-accounts.conf (applications/settings/README.md)"
+cmp -s <(grep -Ev '^(width=|favorites|apps)' "$X/panel.conf") <(grep -Ev '^(width=|favorites|apps)' "$X/panel-new-accounts.conf") ||
+  die "panel.conf and panel-new-accounts.conf differ in more than the layout"
+! grep -q 'BigIconSize\|SplitterPos' "$ROOT/build/scripts/blfs/95-branding.sh" || die "95-branding.sh changes the Files layout of existing accounts"
+printf '%s\n' '    exec $COMPOSITOR -C $XDG_CONFIG_HOME/labwc -S lxqt-session' '    exec $COMPOSITOR -C x' | sed -f "$X/startlxqtwayland.sed" > "$tmp/start"
+[[ $(wc -l < "$tmp/start") == 3 && $(head -1 "$tmp/start") == *'/usr/lib/nukeos/finish-layout-reset || true'* ]] || die "startlxqtwayland.sed: unexpected result"
+sh -n "$ROOT/applications/settings/finish-layout-reset"
+
 # Dictionaries: each has a step that checks for its files, before FeatherPad's,
 # and the one FeatherPad starts with is among them.
 fp=$(grep -n '^step blfs.featherpad ' "$H" | cut -d: -f1)

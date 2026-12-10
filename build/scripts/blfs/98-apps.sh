@@ -16,7 +16,8 @@
 #     nuke-clock, nuke-notes, nuke-update-notifier;
 #   * FeatherPad, the text editor (with hunspell, which it needs, and the
 #     dictionaries en_CA, en_US and fr_CA), LXImage-Qt, the image viewer, and lxqt-archiver with 7-Zip (zip and 7z files),
-#     Qalculate! with libqalculate, the calculator.
+#     Qalculate! with libqalculate, the calculator;
+#   * nuke-layout: the dock and Files as new accounts get them (/etc/skel).
 source "$(dirname "$0")/../lib/common.sh"
 source "$NUKE_SCRIPTS/lib/blfs.sh"
 
@@ -349,6 +350,27 @@ b_qalculate-qt() {
   desktop-file-validate $d
 }
 
+b_nuke-layout() {
+  # The dock and Files for accounts made from now on; useradd -m (the installer,
+  # the live session) copies /etc/skel. Existing accounts keep theirs, unless
+  # their user chooses "Reset desktop layout" in Nuke Settings, which copies these
+  # files. labwc's files need no copy here: startlxqtwayland makes one at the
+  # first login. Last in this batch, so that every app in the dock is installed.
+  local K=/etc/skel/.config S=/usr/bin/startlxqtwayland f
+  install -vDm644 "$NUKE_ROOT/branding/lxqt/panel-new-accounts.conf" $K/lxqt/panel.conf
+  install -vd $K/pcmanfm-qt/lxqt
+  sed -f "$NUKE_ROOT/branding/pcmanfm-qt/new-accounts.sed" /etc/xdg/pcmanfm-qt/lxqt/settings.conf > $K/pcmanfm-qt/lxqt/settings.conf
+  [[ $(grep -cE '^(BigIconSize=64|SplitterPos=210|FolderViewCellMargins=@Size\(8 6\))$' $K/pcmanfm-qt/lxqt/settings.conf) == 3 ]]
+  for f in $(grep -oE '^(apps|favorites)\\[0-9]+\\desktop(File)?=.*' $K/lxqt/panel.conf | cut -d= -f2-); do
+    [[ -f $f ]] || die "dock launcher $f missing"
+  done
+  # The end of a layout reset, before Files starts (see the script).
+  [[ -x /usr/lib/nukeos/finish-layout-reset ]]
+  grep -q finish-layout-reset $S || sed -i -f "$NUKE_ROOT/branding/lxqt/startlxqtwayland.sed" $S
+  [[ $(grep -c '/usr/lib/nukeos/finish-layout-reset' $S) == 1 ]]
+  sh -n $S
+}
+
 step blfs.libgpg-error          b_libgpg-error          /usr/lib/libgpg-error.so
 step blfs.libassuan             b_libassuan             /usr/lib/libassuan.so
 step blfs.libgcrypt             "eval unpack libgcrypt-1.12.2.tar.bz2 && autobuild && make install" /usr/lib/libgcrypt.so
@@ -382,7 +404,7 @@ step blfs.nuke-ui               b_nuke-ui               /usr/lib/qt6/qml/Nuke/Ui
 step blfs.nuke-welcome          b_nuke-welcome          /usr/bin/nuke-welcome /etc/xdg/autostart/nuke-welcome-autostart.desktop
 step blfs.nuke-weather          b_nuke-weather          /usr/bin/nuke-weather /usr/share/applications/nuke-weather.desktop /usr/share/icons/hicolor/scalable/apps/nuke-weather.svg
 step blfs.nuke-system-monitor  b_nuke-system-monitor   /usr/bin/nuke-system-monitor /usr/share/applications/nuke-system-monitor.desktop
-step blfs.nuke-settings        b_nuke-settings         /usr/bin/nuke-settings /usr/share/applications/nuke-settings.desktop
+step blfs.nuke-settings        b_nuke-settings         /usr/bin/nuke-settings /usr/share/applications/nuke-settings.desktop /usr/lib/nukeos/finish-layout-reset
 step blfs.nuke-calendar        b_nuke-calendar         /usr/bin/nuke-calendar /usr/share/applications/nuke-calendar.desktop
 step blfs.grim                  "mb grim-1.5.0.tar.gz -D jpeg=disabled -D man-pages=disabled -D werror=false" /usr/bin/grim
 step blfs.nuke-screenshot      b_nuke-screenshot       /usr/bin/nuke-screenshot /usr/share/applications/nuke-screenshot.desktop
@@ -398,4 +420,5 @@ step blfs.qalculate-qt          b_qalculate-qt          /usr/bin/qalculate-qt /u
 step blfs.nuke-clock            b_nuke-clock            /usr/bin/nuke-clock /usr/share/applications/nuke-clock.desktop /usr/share/nukeos/sounds/timer.wav
 step blfs.nuke-notes            b_nuke-notes            /usr/bin/nuke-notes /usr/share/applications/nuke-notes.desktop
 step blfs.nuke-update-notifier  b_nuke-update-notifier  /usr/bin/nuke-update-notifier /usr/share/applications/nuke-update-notifier.desktop
+step blfs.nuke-layout           b_nuke-layout           /etc/skel/.config/lxqt/panel.conf /etc/skel/.config/pcmanfm-qt/lxqt/settings.conf
 log "batch 98 (applications) complete"

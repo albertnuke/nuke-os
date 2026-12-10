@@ -16,6 +16,7 @@ T.Popup {
     property bool actionEnabled: true
     property bool closeOnAccept: true
     property string iconName
+    property color iconColor: destructive ? Theme.dangerText : Theme.link
     default property alias fields: fields.data
     // Buttons at the left, away from the action.
     property alias extraActions: extra.data
@@ -64,7 +65,7 @@ T.Popup {
                 visible: sheet.iconName !== ""
                 name: sheet.iconName
                 size: 28
-                color: sheet.destructive ? Theme.dangerText : Theme.link
+                color: sheet.iconColor
             }
             ColumnLayout {
                 Layout.fillWidth: true

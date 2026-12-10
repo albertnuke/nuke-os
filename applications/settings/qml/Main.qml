@@ -10,7 +10,7 @@ AppWindow {
     property string problem
     readonly property bool narrow: width < 720
     readonly property var pages: [
-        { key: "appearance", title: qsTr("Appearance"), icon: "preferences-desktop-theme", keywords: qsTr("dark light theme colour accent motion animation wallpaper background font icons") },
+        { key: "appearance", title: qsTr("Appearance"), icon: "preferences-desktop-theme", keywords: qsTr("dark light theme colour accent motion animation wallpaper background font icons dock panel layout reset default") },
         { key: "display", title: qsTr("Displays"), icon: "preferences-desktop-display", keywords: qsTr("screen monitor resolution scale brightness") },
         { key: "network", title: qsTr("Network"), icon: "preferences-system-network", keywords: qsTr("wifi wi-fi wireless ethernet internet vpn address") },
         { key: "sound", title: qsTr("Sound and notifications"), icon: "multimedia-volume-control", keywords: qsTr("volume audio microphone speaker headphones messages") },

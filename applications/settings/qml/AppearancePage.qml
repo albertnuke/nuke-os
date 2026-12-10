@@ -167,6 +167,8 @@ SettingsPage {
         ]
     }
 
+    LayoutCard { Layout.fillWidth: true }
+
     component ThemeSample: Rectangle {
         id: sample
         property bool dark

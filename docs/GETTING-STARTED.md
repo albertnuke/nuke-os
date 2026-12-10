@@ -14,7 +14,8 @@ removable media appear in the Files side pane.
   terminal: `nuke search NAME`, `nuke install NAME`, `nuke help`.
 - **Look and feel**: **Settings** (Super+I) has the dark or light theme, the
   accent colour and the wallpaper, and leads to the sound, keyboard, power
-  and other system settings.
+  and other system settings. **Reset desktop layout** on its Appearance page
+  goes back to the dock, Files view and shortcuts of a new account, after a backup.
 - **Calendar**, **Clock**, **Notes**, **Weather**, **Calculator**, **System Monitor** and
   **Screenshot** are in the menu. Calendar and Notes keep what you write on this computer.
 - **Live system only**: **Install Nuke OS** on the desktop puts the system on

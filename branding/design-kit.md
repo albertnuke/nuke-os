@@ -165,7 +165,7 @@ shadow: window, then card, then hover. Only things that float over the window
 | `ListRow` | a clickable row: icon, title, `subtitle`, trailing items, `highlighted` |
 | `Banner` | `kind:` `info`, `success`, `warning`, `error`, `offline`; optional action |
 | `EmptyState` | the middle of an empty view; `error: true` when something failed |
-| `Sheet` | a question or a short form over the window: `title`, `text`, fields, `actionText`, `destructive` |
+| `Sheet` | a question or a short form over the window: `title`, `text`, fields, `actionText`, `destructive`, `iconName`, `iconColor` |
 | `BusySpinner` | work of unknown length |
 | `Programs` | `has(name)`, `start(name, args)`: other programs; leave out what is not installed |
 | `OsInfo` | `prettyName`, `version`, `value(key)` from os-release |

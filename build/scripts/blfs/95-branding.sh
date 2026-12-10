@@ -316,6 +316,9 @@ b_nuke-branding() {
   sed -e 's/^cursor_theme=.*/cursor_theme=Adwaita/' -e 's/^cursor_size=.*/cursor_size=24/' \
       /usr/share/lxqt/session.conf > /etc/xdg/lxqt/session.conf
   grep -q '^cursor_size=24' /etc/xdg/lxqt/session.conf
+  # The dock of 0.3.0. Whatever a user has not changed is read from this file, so
+  # a new layout here would change the dock of existing accounts: it goes to
+  # /etc/skel instead (b_nuke-layout in 98-apps.sh). The same holds for Files.
   install -vm644 "$B/lxqt/panel.conf" /etc/xdg/lxqt/panel.conf
   # The launcher's categories (panel.conf menu_file): Nuke OS's own menu
   # file, no separators, one Settings category, and their titles and icons.
@@ -340,20 +343,16 @@ b_nuke-branding() {
       -e 's/^Archiver=.*/Archiver=lxqt-archiver/' -e 's/^SuCommand=.*/SuCommand=/' \
       -e 's/^\(LastWindowWidth\|FixedWidth\)=.*/\1=1000/' -e 's/^\(LastWindowHeight\|FixedHeight\)=.*/\1=640/' \
       -e 's/^FallbackIconThemeName=.*/FallbackIconThemeName=Papirus-Dark/' \
-      -e 's/^BigIconSize=.*/BigIconSize=64/' -e 's/^SplitterPos=.*/SplitterPos=210/' \
-      -e '/^\[FolderView\]$/a FolderViewCellMargins=@Size(8 6)' \
       -e '/^\[Window\]$/a ShowMenuBar=false' \
       /usr/share/pcmanfm-qt/lxqt/settings.conf > /etc/xdg/pcmanfm-qt/lxqt/settings.conf
   # (Upstream names the elementary icon theme and the lxsudo tool, neither of
   # which is installed: replaced and cleared rather than pointing at missing
   # programs. lxqt-archiver is built later, in batch 98. Window size: room for the side pane and a grid. No
   # menu bar row: its menus are under the toolbar's "Menu" button, as in the
-  # reference's integrated window headers; Ctrl+M shows the bar again. Larger
-  # icons with more room, and a narrower side pane.)
+  # reference's integrated window headers; Ctrl+M shows the bar again.)
   grep -q '^IconThemeName=Nuke$' /etc/xdg/pcmanfm-qt/lxqt/settings.conf
   grep -q '^Terminal=qterminal' /etc/xdg/pcmanfm-qt/lxqt/settings.conf
   [[ $(grep -c '^ShowMenuBar=false$' /etc/xdg/pcmanfm-qt/lxqt/settings.conf) == 1 ]]
-  [[ $(grep -cE '^(BigIconSize=64|SplitterPos=210|FolderViewCellMargins=@Size\(8 6\))$' /etc/xdg/pcmanfm-qt/lxqt/settings.conf) == 3 ]]
   # LXQt's labwc defaults (copied to each user's ~/.config/labwc on first
   # login), replaced by Nuke OS's own: theme Nuke, Inter titles, keyboard
   # shortcuts (Super opens the menu, Super+E files, Super+T terminal, Super+L

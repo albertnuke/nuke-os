@@ -7,12 +7,12 @@ project(nuke-settings VERSION 0.1 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_SKIP_INSTALL_RPATH ON)
-option(NUKE_SETTINGS_TESTS "Build the settings file writer's unit test" OFF)
+option(NUKE_SETTINGS_TESTS "Build the unit tests" OFF)
 set(NUKE_UI_IMPORT_PATH "" CACHE PATH "Directory that holds Nuke/Ui when it is not installed with Qt's modules")
 find_package(Qt6 6.5 REQUIRED COMPONENTS Gui Network Qml Quick)
 qt_standard_project_setup(REQUIRES 6.5)
 
-set(qml Main Sidebar SettingsPage Facts Tools AppearancePage DisplayPage NetworkPage SoundPage
+set(qml Main Sidebar SettingsPage Facts Tools AppearancePage LayoutCard DisplayPage NetworkPage SoundPage
   KeyboardPage PowerPage UsersPage TimePage AppsPage AboutPage)
 list(TRANSFORM qml PREPEND qml/)
 list(TRANSFORM qml APPEND .qml)
@@ -31,7 +31,7 @@ qt_add_qml_module(nuke-settings
   IMPORT_PATH ${NUKE_UI_IMPORT_PATH}
   DEPENDENCIES QtQuick QtQml.Models
   NO_IMPORT_SCAN   # only static Qt links plugins
-  SOURCES src/inifile.h src/inifile.cpp src/desktop.h src/desktop.cpp
+  SOURCES src/inifile.h src/inifile.cpp src/desktop.h src/desktop.cpp src/layoutreset.h src/layoutreset.cpp
     src/systeminfo.h src/systeminfo.cpp src/clock.h src/clock.cpp
   QML_FILES ${qml})
 target_include_directories(nuke-settings PRIVATE src)
@@ -41,6 +41,7 @@ target_link_libraries(nuke-settings PRIVATE Qt6::Gui Qt6::Network Qt6::Qml Qt6::
 
 install(TARGETS nuke-settings RUNTIME DESTINATION bin)
 install(FILES nuke-settings.desktop DESTINATION share/applications)
+install(PROGRAMS finish-layout-reset DESTINATION lib/nukeos)   # run by startlxqtwayland
 # The Nuke icon theme has this icon too; hicolor's copy serves every other theme.
 install(FILES ${theme}/apps/nuke-settings.svg DESTINATION share/icons/hicolor/scalable/apps)
 
@@ -51,4 +52,9 @@ if(NUKE_SETTINGS_TESTS)
   target_include_directories(tst_inifile PRIVATE src)
   target_link_libraries(tst_inifile PRIVATE Qt6::Core Qt6::Test)
   add_test(NAME inifile COMMAND tst_inifile)
+  qt_add_executable(tst_layoutreset tests/tst_layoutreset.cpp src/layoutreset.h src/layoutreset.cpp)
+  target_include_directories(tst_layoutreset PRIVATE src)
+  target_compile_definitions(tst_layoutreset PRIVATE FINISH_SCRIPT="${CMAKE_CURRENT_SOURCE_DIR}/finish-layout-reset")
+  target_link_libraries(tst_layoutreset PRIVATE Qt6::Core Qt6::Qml Qt6::Test)
+  add_test(NAME layoutreset COMMAND tst_layoutreset)
 endif()

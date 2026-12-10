@@ -1,0 +1,9 @@
+#!/bin/sh
+# finish-layout-reset — the last part of "Reset desktop layout" (Nuke Settings),
+# run by startlxqtwayland before the desktop starts. Files writes its settings
+# when you log out, over those that Settings has just put there; so Settings
+# leaves a second copy, which is moved into place here. Does nothing otherwise.
+data=${XDG_DATA_HOME:-$HOME/.local/share} config=${XDG_CONFIG_HOME:-$HOME/.config}
+pending=$data/nukeos/layout-backups/at-next-login/pcmanfm-qt/lxqt/settings.conf
+[ -f "$pending" ] || exit 0
+mkdir -p "$config/pcmanfm-qt/lxqt" && mv -f "$pending" "$config/pcmanfm-qt/lxqt/settings.conf"
