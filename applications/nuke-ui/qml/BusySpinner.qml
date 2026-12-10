@@ -1,4 +1,5 @@
 // Nuke.Ui. MIT.
+pragma ComponentBehavior: Bound
 import QtQuick
 
 // Eight dots that fade in turn; drawn only while running.

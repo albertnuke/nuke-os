@@ -1,4 +1,5 @@
 // Nuke.Ui. MIT.
+pragma ComponentBehavior: Bound
 import QtQuick
 
 // A soft drop shadow for things that float (popups, tips). Put it behind a

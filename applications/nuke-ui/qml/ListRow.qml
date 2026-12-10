@@ -25,7 +25,7 @@ T.ItemDelegate {
             visible: control.iconName !== ""
             name: control.iconName
             size: 20
-            color: control.highlighted ? Theme.onAccent : Theme.textMuted
+            color: control.highlighted ? Theme.accentInk : Theme.textMuted
         }
         ColumnLayout {
             Layout.fillWidth: true
@@ -33,7 +33,7 @@ T.ItemDelegate {
             AppText {
                 Layout.fillWidth: true
                 text: control.text
-                color: control.highlighted ? Theme.onAccent : Theme.text
+                color: control.highlighted ? Theme.accentInk : Theme.text
                 font.weight: Font.Medium
             }
             AppText {
@@ -41,7 +41,7 @@ T.ItemDelegate {
                 visible: text !== ""
                 role: "caption"
                 text: control.subtitle
-                color: control.highlighted ? Theme.onAccent : Theme.textMuted
+                color: control.highlighted ? Theme.accentInk : Theme.textMuted
             }
         }
         RowLayout {

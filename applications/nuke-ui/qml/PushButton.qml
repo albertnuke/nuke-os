@@ -8,7 +8,7 @@ T.Button {
     property string variant: "secondary"
     property string iconName
     readonly property bool lit: hovered || visualFocus
-    readonly property color ink: variant === "primary" ? Theme.onAccent
+    readonly property color ink: variant === "primary" ? Theme.accentInk
                                : variant === "destructive" ? Theme.dangerText : Theme.text
 
     implicitWidth: Math.max(88, contentItem.implicitWidth + leftPadding + rightPadding)

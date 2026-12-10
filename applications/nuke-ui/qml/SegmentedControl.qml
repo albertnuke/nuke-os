@@ -1,4 +1,5 @@
 // Nuke.Ui. MIT.
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Templates as T
 
@@ -46,7 +47,7 @@ Rectangle {
                     verticalAlignment: Text.AlignVCenter
                     text: segment.text
                     font.weight: Font.DemiBold
-                    color: segment.current ? Theme.onAccent : segment.hovered ? Theme.text : Theme.textMuted
+                    color: segment.current ? Theme.accentInk : segment.hovered ? Theme.text : Theme.textMuted
                 }
                 background: Rectangle {
                     radius: Theme.radiusControl - 3

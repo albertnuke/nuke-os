@@ -5,7 +5,7 @@ import QtQuick.Templates as T
 // An on/off switch that acts at once, with its label at the left.
 T.Switch {
     id: control
-    implicitWidth: contentItem.implicitWidth + (text === "" ? 0 : Theme.spaceM) + 42
+    implicitWidth: text === "" ? 42 : contentItem.implicitWidth
     implicitHeight: 32
     hoverEnabled: true
     opacity: enabled ? 1 : 0.45
@@ -32,7 +32,7 @@ T.Switch {
             width: 16
             height: 16
             radius: 8
-            color: control.checked ? Theme.onAccent : Theme.textMuted
+            color: control.checked ? Theme.accentInk : Theme.textMuted
             Behavior on x { NumberAnimation { duration: Theme.motionNormal; easing.type: Easing.OutCubic } }
         }
         FocusRing { visible: control.visualFocus; targetRadius: 12 }

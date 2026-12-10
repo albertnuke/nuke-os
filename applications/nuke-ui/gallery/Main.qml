@@ -81,6 +81,7 @@ AppWindow {
                         Swatch {
                             required property string modelData
                             Layout.fillWidth: true
+                            Layout.preferredWidth: 1   // equal columns
                             name: modelData
                             tone: Theme[modelData]
                         }
@@ -95,10 +96,11 @@ AppWindow {
                 columnSpacing: Theme.spaceXl
                 rowSpacing: Theme.spaceM
 
-                SectionHeader { Layout.fillWidth: true; text: "Type"; detail: "Inter" }
-                SectionHeader { Layout.fillWidth: true; text: "Buttons and choices" }
+                SectionHeader { Layout.fillWidth: true; Layout.preferredWidth: 1; text: "Type"; detail: "Inter" }
+                SectionHeader { Layout.fillWidth: true; Layout.preferredWidth: 1; text: "Buttons and choices" }
                 Card {
                     Layout.fillWidth: true
+                    Layout.preferredWidth: 1
                     Layout.fillHeight: true
                     ColumnLayout {
                         anchors.fill: parent
@@ -113,6 +115,7 @@ AppWindow {
                 }
                 Card {
                     Layout.fillWidth: true
+                    Layout.preferredWidth: 1
                     Layout.fillHeight: true
                     ColumnLayout {
                         anchors.fill: parent
@@ -151,10 +154,11 @@ AppWindow {
                     }
                 }
 
-                SectionHeader { Layout.fillWidth: true; Layout.topMargin: Theme.spaceM; text: "Fields" }
-                SectionHeader { Layout.fillWidth: true; Layout.topMargin: Theme.spaceM; text: "Rows" }
+                SectionHeader { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.topMargin: Theme.spaceM; text: "Fields" }
+                SectionHeader { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.topMargin: Theme.spaceM; text: "Rows" }
                 Card {
                     Layout.fillWidth: true
+                    Layout.preferredWidth: 1
                     Layout.fillHeight: true
                     ColumnLayout {
                         anchors.fill: parent
@@ -167,6 +171,7 @@ AppWindow {
                 }
                 Card {
                     Layout.fillWidth: true
+                    Layout.preferredWidth: 1
                     Layout.fillHeight: true
                     padding: Theme.spaceS
                     ColumnLayout {
@@ -188,10 +193,10 @@ AppWindow {
                 columns: 2
                 columnSpacing: Theme.spaceM
                 rowSpacing: Theme.spaceM
-                Banner { Layout.fillWidth: true; Layout.fillHeight: true; title: "Information"; text: "Something worth knowing." }
-                Banner { Layout.fillWidth: true; Layout.fillHeight: true; kind: "success"; title: "Done"; text: "The change was saved." }
-                Banner { Layout.fillWidth: true; kind: "offline"; title: "You are offline"; text: "Last updated 14:05."; actionText: "Try again" }
-                Banner { Layout.fillWidth: true; kind: "error"; title: "Could not refresh"; text: "The server did not answer."; actionText: "Try again" }
+                Banner { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.fillHeight: true; title: "Information"; text: "Something worth knowing." }
+                Banner { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.fillHeight: true; kind: "success"; title: "Done"; text: "The change was saved." }
+                Banner { Layout.fillWidth: true; Layout.preferredWidth: 1; kind: "offline"; title: "You are offline"; text: "Last updated 14:05."; actionText: "Try again" }
+                Banner { Layout.fillWidth: true; Layout.preferredWidth: 1; kind: "error"; title: "Could not refresh"; text: "The server did not answer."; actionText: "Try again" }
             }
 
             SectionHeader { Layout.fillWidth: true; Layout.topMargin: Theme.spaceM; text: "Empty and error states" }
@@ -200,11 +205,13 @@ AppWindow {
                 spacing: Theme.spaceM
                 Card {
                     Layout.fillWidth: true
+                    Layout.preferredWidth: 1
                     padding: Theme.spaceXl
                     EmptyState { anchors.fill: parent; iconName: "edit-find-symbolic"; title: "Nothing here yet"; text: "Say what belongs here and how to add it."; actionText: "Add something" }
                 }
                 Card {
                     Layout.fillWidth: true
+                    Layout.preferredWidth: 1
                     padding: Theme.spaceXl
                     EmptyState { anchors.fill: parent; iconName: "dialog-error-symbolic"; error: true; title: "That did not work"; text: "Say what failed and what to try."; actionText: "Try again" }
                 }

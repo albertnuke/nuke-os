@@ -13,7 +13,7 @@
 | `accent` | Ion Blue | `#1F6BFF` | `#1F6BFF` | the current thing: primary button, selection, focus ring, progress | 3.2 on card | 4.2 on window |
 | `accentHover` | Ion Hover | `#3D82FF` | `#3D82FF` | accent while hovered | 4.0 on card | 3.3 on window |
 | `accentPressed` | – | `#1A56D6` | `#1A56D6` | accent while pressed | – | – |
-| `onAccent` | – | `#FFFFFF` | `#FFFFFF` | text and icons on the accent | 4.6 on accent | 4.6 on accent |
+| `accentInk` | – | `#FFFFFF` | `#FFFFFF` | text and icons on the accent | 4.6 on accent | 4.6 on accent |
 | `link` | Halo | `#9FE6FF` | `#1A56D6` | links, info icons, light accents | 9.5 on cardHover | 5.3 on cardHover |
 | `danger` | Flare Red | `#E5484D` | `#E5484D` | error edges and tints (never body text) | 3.7 on card | 3.6 on window |
 | `dangerText` | – | `#FF8A8E` | `#C2262E` | error text, destructive button label | 5.8 on cardHover | 5.0 on cardHover |
@@ -25,8 +25,8 @@
 | `heroNightBottom` | Ion Deep | `#04105E` | `#04105E` | hero card gradient, night (bottom) | – | – |
 | `heroDullTop` | – | `#46587F` | `#46587F` | hero card gradient, overcast or wet (top) | – | – |
 | `heroDullBottom` | – | `#273350` | `#273350` | hero card gradient, overcast or wet (bottom) | – | – |
-| `onHero` | – | `#FFFFFF` | `#FFFFFF` | text and icons on a hero card | 5.9 on heroDayTop | 5.9 on heroDayTop |
-| `onHeroMuted` | – | `#DDE6FF` | `#DDE6FF` | secondary text on a hero card | 4.7 on heroDayTop | 4.7 on heroDayTop |
+| `heroInk` | – | `#FFFFFF` | `#FFFFFF` | text and icons on a hero card | 5.9 on heroDayTop | 5.9 on heroDayTop |
+| `heroInkMuted` | – | `#DDE6FF` | `#DDE6FF` | secondary text on a hero card | 4.7 on heroDayTop | 4.7 on heroDayTop |
 | `dataCold` | – | `#6CB2FF` | `#2F6BEA` | data: cold end of a range | 6.5 on card | 4.8 on card |
 | `dataMild` | – | `#3FD47F` | `#139455` | data: middle of a range | 7.5 on card | 3.9 on card |
 | `dataWarm` | – | `#FFC24D` | `#B87000` | data: warm | 9.0 on card | 3.9 on card |

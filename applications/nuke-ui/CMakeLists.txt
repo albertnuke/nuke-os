@@ -4,6 +4,7 @@ project(nuke-ui VERSION 1.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
+set(CMAKE_SKIP_INSTALL_RPATH ON)   # system libraries only
 option(NUKE_UI_GALLERY "Build nuke-ui-gallery, a window with every control (never installed)" OFF)
 find_package(Qt6 6.5 REQUIRED COMPONENTS Gui Qml Quick)
 qt_standard_project_setup(REQUIRES 6.5)
@@ -28,6 +29,7 @@ file(GLOB icons RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS icons/*.s
 # `import Nuke.Ui` and link nothing.
 qt_add_qml_module(nukeui
   URI Nuke.Ui VERSION 1.0
+  DEPENDENCIES QtQuick
   PLUGIN_TARGET nukeui
   OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/Nuke/Ui
   RESOURCE_PREFIX /qt/qml

@@ -6,6 +6,7 @@ qt_add_qml_module(nuke-ui-gallery
   OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/Nuke/UiGallery
   RESOURCE_PREFIX /qt/qml
   IMPORT_PATH ${CMAKE_BINARY_DIR}/qml
+  NO_IMPORT_SCAN   # only static Qt links plugins
   QML_FILES Main.qml)
 add_dependencies(nuke-ui-gallery nukeui)
 target_compile_definitions(nuke-ui-gallery PRIVATE NUKE_UI_IMPORT_PATH="${CMAKE_BINARY_DIR}/qml")
