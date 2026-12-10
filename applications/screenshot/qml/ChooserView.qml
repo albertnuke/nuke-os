@@ -10,12 +10,21 @@ Item {
     required property Capture capture
     property string mode: "screen"
     property string windowId
+    property bool windowRefused: false   // asked for a window (Alt+Print) where that does not work
+    readonly property bool listing: mode === "window"
     property int seconds: 0
     readonly property var delays: [0, 3, 5, 10]
     readonly property bool ready: capture.available && (mode !== "window" || windowId !== "")
     signal take(string mode, string windowId, int seconds)
 
-    onModeChanged: if (mode === "window") capture.refreshWindows()
+    onModeChanged: if (listing) capture.refreshWindows()
+
+    function chooseWindow(): void {
+        capture.refreshWindows()
+        windowRefused = !capture.windowsAvailable
+        if (!windowRefused)
+            mode = "window"
+    }
 
     ColumnLayout {
         anchors.fill: parent
@@ -37,6 +46,14 @@ Item {
             text: root.capture.error
         }
 
+        Banner {
+            Layout.fillWidth: true
+            visible: root.windowRefused && root.capture.available
+            kind: "info"
+            title: qsTr("Single windows cannot be captured here")
+            text: qsTr("This desktop does not offer it. Draw a rectangle around the window instead.")
+        }
+
         SectionHeader { Layout.fillWidth: true; text: qsTr("What to capture") }
         RowLayout {
             Layout.fillWidth: true
@@ -45,23 +62,21 @@ Item {
                 model: [
                     { mode: "screen", icon: "nuke:screen", text: qsTr("Whole screen"), detail: qsTr("Every monitor") },
                     { mode: "window", icon: "nuke:window", text: qsTr("Window"),
-                      detail: root.capture.windowsAvailable ? qsTr("Pick one from a list") : qsTr("Not offered by this desktop") },
+                      detail: qsTr("Pick one from a list") },
                     { mode: "region", icon: "nuke:region", text: qsTr("Part of the screen"), detail: qsTr("Draw a rectangle") }
-                ]
+                ].filter(m => m.mode !== "window" || root.capture.windowsAvailable)
                 ActionTile {
                     required property var modelData
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
-                    Layout.fillHeight: true
-                    vertical: true
-                    iconSize: 44
-                    topPadding: Theme.spaceXl
-                    bottomPadding: Theme.spaceXl
+                    // Small while the list of windows needs the room.
+                    Layout.preferredHeight: root.listing ? 72 : 190
+                    vertical: !root.listing
+                    iconSize: root.listing ? 26 : 48
                     iconName: modelData.icon
                     text: modelData.text
                     subtitle: modelData.detail
                     checked: root.mode === modelData.mode
-                    enabled: modelData.mode !== "window" || root.capture.windowsAvailable
                     Accessible.role: Accessible.RadioButton
                     onClicked: root.mode = modelData.mode
                     onDoubleClicked: if (root.ready) root.take(root.mode, root.windowId, root.seconds)
@@ -72,7 +87,8 @@ Item {
         Card {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            visible: root.mode === "window"
+            Layout.minimumHeight: 120
+            visible: root.listing
             padding: Theme.spaceS
             ListView {
                 id: list
@@ -126,7 +142,7 @@ Item {
             }
         }
 
-        Item { Layout.fillHeight: true; visible: root.mode !== "window" }
+        Item { Layout.fillHeight: true; visible: !root.listing }
 
         RowLayout {
             Layout.fillWidth: true
@@ -136,7 +152,8 @@ Item {
                 role: "caption"
                 muted: true
                 wrapMode: Text.Wrap
-                text: qsTr("Print captures the screen at any time, Shift+Print a part of it.")
+                text: root.capture.windowsAvailable ? qsTr("Any time: Print for the screen, Shift+Print for a part of it, Alt+Print for a window.")
+                                                    : qsTr("Any time: Print for the screen, Shift+Print for a part of it.")
             }
             PushButton {
                 variant: "primary"

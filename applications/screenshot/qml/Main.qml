@@ -36,7 +36,7 @@ AppWindow {
 
     Component.onCompleted: {
         if (startMode === "window")
-            chooser.mode = "window"
+            chooser.chooseWindow()
         else if (startMode !== "")
             take(startMode, "", startDelay)
     }
@@ -86,6 +86,7 @@ AppWindow {
     header: HeaderBar {
         title: capture.hasImage ? qsTr("New screenshot") : qsTr("Screenshot")
         subtitle: capture.hasImage ? qsTr("%1 × %2 pixels").arg(capture.size.width).arg(capture.size.height) : ""
+        iconName: capture.hasImage ? "" : "nuke-screenshot"
         backVisible: capture.hasImage
         onBack: capture.discard()
     }

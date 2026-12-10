@@ -13,7 +13,7 @@ Window {
     property bool drawn: false
     readonly property rect area: Qt.rect(Math.min(from.x, to.x), Math.min(from.y, to.y),
                                          Math.abs(to.x - from.x), Math.abs(to.y - from.y))
-    readonly property color shade: Qt.alpha(Theme.heroNightBottom, 0.55)
+    readonly property color shade: Qt.alpha("black", 0.55)   // neutral, as the picture below has any colour
     signal selected(int index, rect part)
     signal cancelled()
 
