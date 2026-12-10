@@ -4,7 +4,7 @@ Comment=Nuke OS icons (original, MIT); everything else from Papirus-Dark
 Inherits=Papirus-Dark,hicolor
 Example=folder
 FollowsColorScheme=false
-Directories=scalable/apps,scalable/places,scalable/devices,scalable/mimetypes,symbolic/status
+Directories=scalable/apps,scalable/places,scalable/devices,scalable/mimetypes,scalable/status,symbolic/status
 
 [scalable/apps]
 Context=Applications
@@ -29,6 +29,13 @@ Type=Scalable
 
 [scalable/mimetypes]
 Context=MimeTypes
+Size=64
+MinSize=16
+MaxSize=512
+Type=Scalable
+
+[scalable/status]
+Context=Status
 Size=64
 MinSize=16
 MaxSize=512
