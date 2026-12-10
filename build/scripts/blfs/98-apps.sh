@@ -12,7 +12,8 @@
 #   * nuke-ui: the Nuke design kit, QML module Nuke.Ui (branding/design-kit.md);
 #   * the apps on the kit (Qt 6 Quick): nuke-welcome, the first-login window,
 #     nuke-weather, nuke-system-monitor, nuke-settings,
-#     nuke-calendar, nuke-screenshot (with grim, which takes the picture);
+#     nuke-calendar, nuke-screenshot (with grim, which takes the picture),
+#     nuke-clock;
 #   * FeatherPad, the text editor (with hunspell, which it needs), LXImage-Qt,
 #     the image viewer, and lxqt-archiver with 7-Zip (zip and 7z files),
 #     Qalculate! with libqalculate, the calculator.
@@ -249,6 +250,7 @@ b_nuke-system-monitor() { nuke_app system-monitor; }
 b_nuke-settings() { nuke_app settings; }
 b_nuke-calendar() { nuke_app calendar; }
 b_nuke-screenshot() { nuke_app screenshot; }
+b_nuke-clock() { nuke_app clock; }
 
 b_featherpad() {
   # The text editor: Nuke OS's colours (patch) and defaults, "Text Editor" in
@@ -357,4 +359,5 @@ step blfs.7zip                  b_7zip                  /usr/bin/7zz /usr/bin/7z
 step blfs.lxqt-archiver         b_lxqt-archiver         /usr/bin/lxqt-archiver /usr/share/applications/lxqt-archiver.desktop
 step blfs.libqalculate          "eval unpack libqalculate-5.13.2.tar.gz && autobuild && make install" /usr/lib/libqalculate.so
 step blfs.qalculate-qt          b_qalculate-qt          /usr/bin/qalculate-qt /usr/share/applications/io.github.Qalculate.qalculate-qt.desktop
+step blfs.nuke-clock            b_nuke-clock            /usr/bin/nuke-clock /usr/share/applications/nuke-clock.desktop /usr/share/nukeos/sounds/timer.wav
 log "batch 98 (applications) complete"

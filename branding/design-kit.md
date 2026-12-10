@@ -53,6 +53,7 @@ colours 3:1.
 | `heroDullBottom` | – | `#273350` | `#273350` | hero card gradient, overcast or wet (bottom) | – | – |
 | `heroInk` | – | `#FFFFFF` | `#FFFFFF` | text and icons on a hero card | 5.9 on heroDayTop | 5.9 on heroDayTop |
 | `heroInkMuted` | – | `#DDE6FF` | `#DDE6FF` | secondary text on a hero card | 4.7 on heroDayTop | 4.7 on heroDayTop |
+| `heroWarm` | – | `#FFC24D` | `#FFC24D` | a warm mark on a hero card, such as a second hand | 3.7 on heroDayTop | 3.7 on heroDayTop |
 | `dataCold` | – | `#6CB2FF` | `#2F6BEA` | data: cold end of a range | 6.5 on card | 4.8 on card |
 | `dataMild` | – | `#3FD47F` | `#139455` | data: middle of a range | 7.5 on card | 3.9 on card |
 | `dataWarm` | – | `#FFC24D` | `#B87000` | data: warm | 9.0 on card | 3.9 on card |

@@ -57,6 +57,7 @@ QtObject {
     readonly property color heroDullBottom: "#273350"
     readonly property color heroInk: "#FFFFFF"
     readonly property color heroInkMuted: "#DDE6FF"
+    readonly property color heroWarm: "#FFC24D"
     readonly property color dataCold: dark ? "#6CB2FF" : "#2F6BEA"
     readonly property color dataMild: dark ? "#3FD47F" : "#139455"
     readonly property color dataWarm: dark ? "#FFC24D" : "#B87000"

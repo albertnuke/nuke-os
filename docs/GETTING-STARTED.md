@@ -15,7 +15,7 @@ removable media appear in the Files side pane.
 - **Look and feel**: **Settings** (Super+I) has the dark or light theme, the
   accent colour and the wallpaper, and leads to the sound, keyboard, power
   and other system settings.
-- **Calendar**, **Weather**, **Calculator**, **System Monitor** and
+- **Calendar**, **Clock**, **Weather**, **Calculator**, **System Monitor** and
   **Screenshot** are in the menu. Calendar keeps its events on this computer.
 - **Live system only**: **Install Nuke OS** on the desktop puts the system on
   this computer's disk.
