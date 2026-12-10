@@ -13,7 +13,8 @@
 #   * the apps on the kit (Qt 6 Quick): nuke-welcome, the first-login window,
 #     nuke-weather, nuke-system-monitor, nuke-settings,
 #     nuke-calendar, nuke-screenshot (with grim, which takes the picture);
-#   * FeatherPad, the text editor (with hunspell, which it needs).
+#   * FeatherPad, the text editor (with hunspell, which it needs), and LXImage-Qt,
+#     the image viewer.
 source "$(dirname "$0")/../lib/common.sh"
 source "$NUKE_SCRIPTS/lib/blfs.sh"
 
@@ -261,6 +262,20 @@ b_featherpad() {
   desktop-file-validate /usr/share/applications/featherpad.desktop
 }
 
+b_lximage-qt() {
+  # The image viewer, dark behind the picture. Its "Upload" (Ctrl+U) sends the
+  # picture to imgbb.com: taken out of the menu, which also ends the shortcut.
+  unpack lximage-qt-2.4.0.tar.xz
+  sed -i '/<addaction name="actionUpload"\/>/d' src/mainwindow.ui
+  if grep -q 'addaction name="actionUpload"' src/mainwindow.ui; then die "lximage-qt: Upload is still in the menu"; fi
+  cmake_build
+  ninja install
+  install -vDm644 "$NUKE_ROOT/branding/lximage-qt/settings.conf" /etc/xdg/lximage-qt/settings.conf
+  sed -i -f "$NUKE_ROOT/branding/lximage-qt/image-viewer.sed" /usr/share/applications/lximage-qt.desktop
+  grep -qx 'Name=Image Viewer' /usr/share/applications/lximage-qt.desktop
+  desktop-file-validate /usr/share/applications/lximage-qt.desktop
+}
+
 step blfs.libgpg-error          b_libgpg-error          /usr/lib/libgpg-error.so
 step blfs.libassuan             b_libassuan             /usr/lib/libassuan.so
 step blfs.libgcrypt             "eval unpack libgcrypt-1.12.2.tar.bz2 && autobuild && make install" /usr/lib/libgcrypt.so
@@ -300,4 +315,5 @@ step blfs.grim                  "mb grim-1.5.0.tar.gz -D jpeg=disabled -D man-pa
 step blfs.nuke-screenshot      b_nuke-screenshot       /usr/bin/nuke-screenshot /usr/share/applications/nuke-screenshot.desktop
 step blfs.hunspell              "eval unpack hunspell-1.7.6.tar.gz && autobuild && make install" /usr/lib/libhunspell-1.7.so
 step blfs.featherpad            b_featherpad            /usr/bin/featherpad /usr/share/applications/featherpad.desktop /etc/xdg/featherpad/fp.conf
+step blfs.lximage-qt            b_lximage-qt            /usr/bin/lximage-qt /usr/share/applications/lximage-qt.desktop /etc/xdg/lximage-qt/settings.conf
 log "batch 98 (applications) complete"

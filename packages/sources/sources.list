@@ -465,3 +465,6 @@ https://gitlab.freedesktop.org/-/project/24437/uploads/efe113480dda3382edf0b1345
 # GitHub's digest of the release file is the same as the pin.
 https://github.com/tsujan/FeatherPad/releases/download/V1.6.4/FeatherPad-1.6.4.tar.xz  gpg:19DFDF3A579BD509DBB572D8BE793007AD22DF7E  blfs  https://github.com/tsujan/FeatherPad/releases/download/V1.6.4/FeatherPad-1.6.4.tar.xz.asc
 https://github.com/hunspell/hunspell/releases/download/v1.7.6/hunspell-1.7.6.tar.gz  tofu  blfs
+# LXImage-Qt (image viewer), lxqt-archiver: signatures verified 2026-12-10,
+# Stefonarch's key (LXQt release manager).
+https://github.com/lxqt/lximage-qt/releases/download/2.4.0/lximage-qt-2.4.0.tar.xz  gpg:48836EB124A1EAAE695EDFEA229CA0A00A17D258  blfs  https://github.com/lxqt/lximage-qt/releases/download/2.4.0/lximage-qt-2.4.0.tar.xz.asc

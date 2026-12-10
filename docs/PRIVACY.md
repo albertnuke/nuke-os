@@ -20,6 +20,8 @@ default and need explicit consent.
   each time the network changes.
 - The `make-ca` timer that downloads Mozilla's certificate list is not
   enabled. Certificates are updated with the system.
+- The image viewer (LXImage-Qt) is built without its "Upload" menu entry, which
+  would send the picture to imgbb.com.
 - `fastfetch`/`neofetch` use no module that looks up your public IP.
 
 Nothing else contacts the network unless you start a program that does.
