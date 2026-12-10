@@ -34,6 +34,7 @@ Nothing else contacts the network unless you start a program that does.
 | Flathub, from Nuke Software or `nuke install/update` | when you install or update an application | as above |
 | Open-Meteo (`geocoding-api.open-meteo.com`), from **Nuke Weather** | when you search for a city, after a short pause in typing | the text you typed, over HTTPS. No account, key, cookie or identifier; the language sent is always English. |
 | Open-Meteo (`api.open-meteo.com`), from Nuke Weather | when you open it with a city chosen, pick a city or press Refresh, and every 30 minutes while it is open | the chosen city's coordinates (from the search, not your own position). As with any web request, the server sees your IP address. |
+| Exchange rate sources (the European Central Bank and others), from **Calculator** | only if you convert currencies, its rates are over a week old, and you answer Yes to "Update exchange rates?"; or from its menu | an ordinary HTTPS download, nothing about you or your calculation |
 | Applications you install | when you run them | depends on the application (a browser, for example) |
 
 Nuke Weather never looks up your location, and nothing runs after its window

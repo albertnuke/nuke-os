@@ -14,7 +14,8 @@
 #     nuke-weather, nuke-system-monitor, nuke-settings,
 #     nuke-calendar, nuke-screenshot (with grim, which takes the picture);
 #   * FeatherPad, the text editor (with hunspell, which it needs), LXImage-Qt,
-#     the image viewer, and lxqt-archiver with 7-Zip (zip and 7z files).
+#     the image viewer, and lxqt-archiver with 7-Zip (zip and 7z files),
+#     Qalculate! with libqalculate, the calculator.
 source "$(dirname "$0")/../lib/common.sh"
 source "$NUKE_SCRIPTS/lib/blfs.sh"
 
@@ -297,6 +298,21 @@ b_lxqt-archiver() {
   desktop-file-validate /usr/share/applications/lxqt-archiver.desktop
 }
 
+b_qalculate-qt() {
+  # The calculator. Upstream downloads exchange rates on its own once they are a
+  # week old and a currency is used: here it asks first (-1).
+  unpack qalculate-qt-5.13.0.tar.gz
+  sed -i 's/^\tauto_update_exchange_rates = 7;/\tauto_update_exchange_rates = -1;/' src/qalculateqtsettings.cpp
+  grep -q '^.auto_update_exchange_rates = -1;' src/qalculateqtsettings.cpp
+  qmake6 PREFIX=/usr qalculate-qt.pro
+  make
+  make install
+  local d=/usr/share/applications/io.github.Qalculate.qalculate-qt.desktop
+  sed -i -f "$NUKE_ROOT/branding/qalculate/calculator.sed" $d
+  grep -qx 'Name=Calculator' $d
+  desktop-file-validate $d
+}
+
 step blfs.libgpg-error          b_libgpg-error          /usr/lib/libgpg-error.so
 step blfs.libassuan             b_libassuan             /usr/lib/libassuan.so
 step blfs.libgcrypt             "eval unpack libgcrypt-1.12.2.tar.bz2 && autobuild && make install" /usr/lib/libgcrypt.so
@@ -339,4 +355,6 @@ step blfs.featherpad            b_featherpad            /usr/bin/featherpad /usr
 step blfs.lximage-qt            b_lximage-qt            /usr/bin/lximage-qt /usr/share/applications/lximage-qt.desktop /etc/xdg/lximage-qt/settings.conf
 step blfs.7zip                  b_7zip                  /usr/bin/7zz /usr/bin/7z
 step blfs.lxqt-archiver         b_lxqt-archiver         /usr/bin/lxqt-archiver /usr/share/applications/lxqt-archiver.desktop
+step blfs.libqalculate          "eval unpack libqalculate-5.13.2.tar.gz && autobuild && make install" /usr/lib/libqalculate.so
+step blfs.qalculate-qt          b_qalculate-qt          /usr/bin/qalculate-qt /usr/share/applications/io.github.Qalculate.qalculate-qt.desktop
 log "batch 98 (applications) complete"
