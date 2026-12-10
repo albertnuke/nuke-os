@@ -84,4 +84,9 @@ done
 dic=$(sed -n 's/^dictionaryPath=//p' "$ROOT/branding/featherpad/fp.conf")
 grep -Eq "^step blfs\.hunspell-.* $dic( |\$)" "$H" || die "fp.conf names $dic, which no step installs"
 
+# The notice that nuke-screenshot installs is the one in the protocol file.
+S=$ROOT/applications/screenshot/protocol
+want=$(sed -n '/<copyright>/,/<\/copyright>/{/copyright>/!p}' "$S/ext-foreign-toplevel-list-v1.xml" | sed 's/^ *//')
+[[ $want == Copyright* && $(sed '1,/^$/d' "$S/LICENSE.ext-foreign-toplevel-list-v1") == "$want" ]] || die "screenshot: the licence text differs from the protocol file's"
+
 echo "apps-test: $n apps with step, desktop file and icon; $k shortcuts match rc.xml; Nuke Terminal renamed; 3 dictionaries"

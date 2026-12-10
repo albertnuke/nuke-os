@@ -1,5 +1,6 @@
 // Nuke Screenshot: taking, keeping, saving and copying the picture. MIT.
 #include "capture.h"
+#include "output.h"
 #include "toplevels.h"
 #include <QClipboard>
 #include <QDateTime>
@@ -16,6 +17,8 @@
 
 // Long enough for the compositor to take our window off the screen.
 static constexpr int SettleMs = 300;
+// Of a picture from grim. Qt does not read images that need more memory either.
+static constexpr qint64 MaxBytes = 256 * 1024 * 1024;
 
 // What the image provider may be asked for, from Qt Quick's loader thread.
 static QMutex picturesLock;
@@ -89,30 +92,15 @@ void Capture::later(int seconds, const std::function<void()> &action)
 
 void Capture::grim(const QStringList &arguments, const std::function<void(const QImage &)> &done)
 {
-    auto *process = new QProcess(this);
-    auto *limit = new QTimer(process);
-    limit->setSingleShot(true);
-    connect(limit, &QTimer::timeout, process, &QProcess::kill);
-    const auto finished = [this, process, done](bool ok) {
-        process->disconnect(this);
-        process->deleteLater();
-        const QImage image = ok ? QImage::fromData(process->readAllStandardOutput()) : QImage();
-        if (image.isNull()) {
-            const QString why = QString::fromUtf8(process->readAllStandardError()).trimmed().section(QLatin1Char('\n'), -1);
-            fail(why.isEmpty() ? tr("The screen could not be captured.") : tr("The screen could not be captured (%1).").arg(why));
-        } else {
+    readOutput(this, QStringLiteral("grim"), arguments, MaxBytes, 10000, [this, done](const Output &out) {
+        const QImage image = out.ok ? QImage::fromData(out.data) : QImage();
+        if (out.tooLarge)
+            fail(tr("The picture of the screen is too large."));
+        else if (image.isNull())
+            fail(out.error.isEmpty() ? tr("The screen could not be captured.") : tr("The screen could not be captured (%1).").arg(out.error));
+        else
             done(image);
-        }
-    };
-    connect(process, &QProcess::finished, this, [finished](int code, QProcess::ExitStatus status) {
-        finished(status == QProcess::NormalExit && code == 0);
     });
-    connect(process, &QProcess::errorOccurred, this, [finished](QProcess::ProcessError e) {
-        if (e == QProcess::FailedToStart)
-            finished(false);
-    });
-    limit->start(10000);
-    process->start(QStringLiteral("grim"), arguments);
 }
 
 void Capture::takeScreen(int seconds)
@@ -256,7 +244,8 @@ bool Capture::save()
     const QString folder = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation) + QStringLiteral("/Screenshots");
     QDir().mkpath(folder);
     QSaveFile file(fileName(folder, QDateTime::currentDateTime()));
-    if (!hasImage() || !file.open(QIODevice::WriteOnly) || !m_image.save(&file, "PNG") || !file.commit()) {
+    // Only for the user: there can be anything on a screen.
+    if (!hasImage() || !file.open(QIODevice::WriteOnly) || !file.setPermissions(QFile::ReadOwner | QFile::WriteOwner) || !m_image.save(&file, "PNG") || !file.commit()) {
         setError(tr("Could not save to %1: %2.").arg(folder, file.errorString()));
         return false;
     }

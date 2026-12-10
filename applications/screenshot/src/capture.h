@@ -2,7 +2,6 @@
 #pragma once
 #include <QImage>
 #include <QObject>
-#include <QProcess>
 #include <QQuickImageProvider>
 #include <QRect>
 #include <QTimer>

@@ -12,7 +12,8 @@ Each note is a plain text file (UTF-8) in `~/.local/share/nukeos/notes`, named
 after the time it was started, that only the user can read. Copy the folder to
 back it up. `.txt` files put there show up as notes. If another program
 changes a file while there is unsaved text, the app keeps both as two notes.
-Files over 1 MB or that are not UTF-8 text are not shown and not touched. An
+Links, files over 1 MB and files that are not UTF-8 text are not shown and not
+touched. An
 empty note is removed when you leave it.
 
 Limits: no formatting, pictures, folders, or sync.

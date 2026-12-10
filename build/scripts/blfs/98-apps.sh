@@ -407,7 +407,7 @@ step blfs.nuke-system-monitor  b_nuke-system-monitor   /usr/bin/nuke-system-moni
 step blfs.nuke-settings        b_nuke-settings         /usr/bin/nuke-settings /usr/share/applications/nuke-settings.desktop /usr/lib/nukeos/finish-layout-reset
 step blfs.nuke-calendar        b_nuke-calendar         /usr/bin/nuke-calendar /usr/share/applications/nuke-calendar.desktop
 step blfs.grim                  "mb grim-1.5.0.tar.gz -D jpeg=disabled -D man-pages=disabled -D werror=false" /usr/bin/grim
-step blfs.nuke-screenshot      b_nuke-screenshot       /usr/bin/nuke-screenshot /usr/share/applications/nuke-screenshot.desktop
+step blfs.nuke-screenshot      b_nuke-screenshot       /usr/bin/nuke-screenshot /usr/share/applications/nuke-screenshot.desktop /usr/share/licenses/nuke-screenshot/LICENSE.ext-foreign-toplevel-list-v1
 step blfs.hunspell              "eval unpack hunspell-1.7.6.tar.gz && autobuild && make install" /usr/lib/libhunspell-1.7.so
 step blfs.hunspell-en           b_hunspell-en           /usr/share/hunspell/en_CA.aff /usr/share/hunspell/en_CA.dic /usr/share/hunspell/en_US.aff /usr/share/hunspell/en_US.dic /usr/share/licenses/hunspell-en/README_en_CA.txt
 step blfs.hunspell-fr           b_hunspell-fr           /usr/share/hunspell/fr_CA.aff /usr/share/hunspell/fr_CA.dic /usr/share/licenses/hunspell-fr/README_dict_fr.txt

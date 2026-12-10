@@ -122,6 +122,31 @@ private Q_SLOTS:
         QCOMPARE(get(m_dir + "/windows.txt"), QByteArray("a\r\nb"));
         QCOMPARE(get(m_dir + "/latin1.txt"), QByteArray("caf\xe9"));
     }
+    void links()
+    {
+        const QString secret = m_home.filePath("secret");
+        put(secret, "key");
+        QVERIFY(QDir().mkpath(m_dir));
+        QVERIFY(QFile::link(secret, m_dir + "/link.txt"));
+        NoteStore s;
+        QVERIFY(!s.has("link.txt"));
+        // A note whose file becomes a link with the same text, or a loose one.
+        for (const QString &target : {secret, m_home.filePath("missing")}) {
+            const QString a = s.create();
+            s.setText(a, "key");
+            s.save();
+            QVERIFY(QFile::remove(m_dir + "/" + a));
+            QVERIFY(QFile::link(target, m_dir + "/" + a));
+            QSignalSpy renamed(&s, &NoteStore::renamed);
+            s.setText(a, "key, changed");
+            s.save();
+            QCOMPARE(renamed.size(), 1);
+            QCOMPARE(get(m_dir + "/" + renamed.at(0).at(1).toString()), QByteArray("key, changed"));
+            QCOMPARE(get(secret), QByteArray("key"));
+            QVERIFY(!QFile::exists(m_home.filePath("missing")));
+            QVERIFY(QFileInfo(m_dir + "/" + a).isSymLink());
+        }
+    }
     void fullDisk()
     {
         NoteStore s;

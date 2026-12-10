@@ -40,6 +40,9 @@ Nothing else contacts the network unless you start a program that does.
 Nuke Weather never looks up your location, and nothing runs after its window
 is closed. Its data is Open-Meteo's, licensed CC BY 4.0; the free service is
 for non-commercial use (<https://open-meteo.com/en/terms>), which Nuke OS is.
+For development, the environment variable `NUKE_WEATHER_API_BASE` sends these
+requests to a test server instead; only a server on the same computer is
+accepted. Nuke OS does not set it.
 
 There is no background update check and no automatic installation: Nuke
 Software and `nuke` run only when you start them. Flathub is set up from a
@@ -55,6 +58,10 @@ nothing either.
   ID.
 - Nuke Weather keeps the cities you chose in `~/.config/nukeos/weather.conf`
   and their last forecasts in `~/.cache/nukeos/nuke-weather/`. Removing a city
-  in the app deletes both.
+  in the app deletes both. If the forecast file cannot be deleted (a read-only
+  or damaged disk, for example), the app does not say so and the file stays
+  until you delete it.
+- Nuke Screenshot saves pictures to `Pictures/Screenshots`; only your account
+  can read them.
 - Core dumps are discarded (`Storage=none`).
 - The journal is capped at 256 MB and kept locally only (not forwarded).

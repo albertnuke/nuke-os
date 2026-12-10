@@ -159,7 +159,7 @@ QString NoteStore::freeName() const
 {
     const QString base = QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd-HHmmss"));
     QString name = base + QStringLiteral(".txt");
-    for (int i = 2; has(name) || QFileInfo::exists(path(name)); ++i)
+    for (int i = 2; has(name) || QFileInfo::exists(path(name)) || QFileInfo(path(name)).isSymLink(); ++i)
         name = QStringLiteral("%1-%2.txt").arg(base).arg(i);
     return name;
 }
@@ -188,8 +188,13 @@ void NoteStore::setText(const QString &name, const QString &text)
     arrange();
 }
 
+// A link could lead to any file: it is no note, and is neither read nor written.
+static bool isLink(const QString &path) { return QFileInfo(path).isSymLink(); }
+
 static bool read(const QString &path, QByteArray *out)
 {
+    if (isLink(path))
+        return false;
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly))
         return false;
@@ -200,7 +205,7 @@ static bool read(const QString &path, QByteArray *out)
 bool NoteStore::write(Note &note)
 {
     QByteArray now;
-    const bool there = QFileInfo::exists(path(note.name));
+    const bool there = QFileInfo::exists(path(note.name)) || isLink(path(note.name));
     if (there && (!read(path(note.name), &now) || !note.onDisk || now != note.disk)) {
         // Another program wrote it: leave that file, keep this text as a new note.
         const QString old = note.name;
@@ -277,7 +282,7 @@ QString NoteStore::restore()
 {
     if (m_trashed.isEmpty())
         return {};
-    const QString name = QFileInfo::exists(path(m_trashedName)) ? freeName() : m_trashedName;
+    const QString name = QFileInfo::exists(path(m_trashedName)) || isLink(path(m_trashedName)) ? freeName() : m_trashedName;
     const bool ok = QFile::rename(m_trashed, path(name));
     if (ok) {   // .../Trash/files/x and .../Trash/info/x.trashinfo
         const QFileInfo f(m_trashed);
@@ -290,7 +295,7 @@ QString NoteStore::restore()
 
 void NoteStore::refresh()
 {
-    const QFileInfoList files = QDir(m_folder).entryInfoList({QStringLiteral("*.txt")}, QDir::Files | QDir::Readable);
+    const QFileInfoList files = QDir(m_folder).entryInfoList({QStringLiteral("*.txt")}, QDir::Files | QDir::Readable | QDir::NoSymLinks);
     QSet<QString> seen;
     for (const QFileInfo &f : files) {
         QByteArray bytes;

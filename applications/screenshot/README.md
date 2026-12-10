@@ -17,15 +17,18 @@ On Wayland the picture comes from [grim](https://gitlab.freedesktop.org/emersion
 which is in the image for this. A part of the screen is cut from a still
 picture, so what you see while dragging is what you get. Windows are offered
 only if the compositor has the protocols for it (`ext-foreign-toplevel-list`,
-`ext-image-copy-capture`). Nothing is uploaded anywhere. After **Copy** the
+`ext-image-copy-capture`). Nothing is uploaded anywhere, and only the user can
+read the saved files. After **Copy** the
 program stays, without a window, until something else is copied: on Wayland
 the clipboard lives in the program that filled it.
 
 Qt 6 Quick on the design kit (`applications/nuke-ui`). Built by
 `build/scripts/blfs/98-apps.sh`. MIT; `protocol/` holds a copy of a
-wayland-protocols file under its own licence.
+wayland-protocols file under its own licence, installed in
+`/usr/share/licenses/nuke-screenshot`.
 
 ## Development
 
-Build as `applications/weather/README.md` shows. On X11 Qt takes the picture,
+Build as `applications/weather/README.md` shows; `-D NUKE_SCREENSHOT_TESTS=ON`
+adds `tst_capture`. On X11 Qt takes the picture,
 without grim and without single windows.
