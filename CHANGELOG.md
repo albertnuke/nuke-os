@@ -28,6 +28,9 @@ Linux build host, on which 0.3.1 was built.
   CVE-2026-89157 (32-bit only, not applicable to x86_64).
 - **rsync 3.5.2** (was 3.5.0; F11): CVE-2026-119741 (sender-side denial of
   service; no rsync daemon is enabled).
+- **GRUB 2.14, CVE-2025-61662** (F6): checked, not affected. GRUB 2.14 already
+  contains the upstream fix (commit 8ed78fd), so no patch is needed; see
+  `security/advisories/CVE-2025-61662.md`. Pending SENTINEL confirmation.
 - Source integrity for the updates: Linux and libxml2 have upstream SHA-256
   entries (kernel.org `sha256sums.asc`, GNOME `.sha256sum`); expat, PCRE2
   and rsync are checked by their upstream GPG signatures (three keys added
@@ -78,10 +81,9 @@ Linux build host, on which 0.3.1 was built.
   the default and unchanged.
 
 ### Not changed (still open from the review)
-- GRUB 2.14 CVE-2025-61662 (no fixed release; F6), no base-system update path
-  (F7), MD5-only upstream checks for most LFS/BLFS sources (F8), build tools
-  in the image (F12), no detached signature for the ISO checksum (F15),
-  GNU tar and coreutils CVEs without upstream fixes (F11).
+- No base-system update path (F7), MD5-only upstream checks for most LFS/BLFS
+  sources (F8), build tools in the image (F12), no detached signature for the
+  ISO checksum (F15), GNU tar and coreutils CVEs without upstream fixes (F11).
 
 ## 0.3.0 Alpha (development build), released 2026-12-08 as pre-release v0.3.0-alpha.1: desktop overhaul
 

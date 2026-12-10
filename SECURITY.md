@@ -110,6 +110,7 @@ Machine-id is regenerated on every live boot. See [docs/PRIVACY.md](docs/PRIVACY
   pin. A missing pin fails the download.
 - `build/output/SBOM.json` (CycloneDX) lists every source package with its
   version, URL, SHA-256 and declared license.
+- Notes on individual CVEs are in `security/advisories/`.
 - Signing keys: no production signing key exists yet. Private keys must never
   be committed (`.gitignore` blocks `*.key`, `*.pem`, `signing_key*`). The
   kernel module key is ephemeral and never leaves the build tree.
