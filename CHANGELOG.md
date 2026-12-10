@@ -2,11 +2,12 @@
 
 ## 0.3.1 Alpha (development build), unreleased: security refresh
 
-**Not built yet.** A security refresh of 0.3.0 that follows the SENTINEL
-post-release review of v0.3.0-alpha.1 (2026-12-08, verdict PASS WITH NOTES;
-finding numbers F1-F16 below are that review's). Nothing in this section has
-been built into an ISO or booted. It also adds a native x86_64 Linux build
-host, on which 0.3.1 is to be built.
+**Built and tested in QEMU; not yet released.** A security refresh of 0.3.0
+that follows the SENTINEL post-release review of v0.3.0-alpha.1 (2026-12-08,
+verdict PASS WITH NOTES; finding numbers F1-F16 below are that review's). The
+ISO (1,655,693,312 B) has been built and tested in QEMU: BIOS and UEFI live
+boots, and the UEFI install test passed 29/29. It also adds a native x86_64
+Linux build host, on which 0.3.1 was built.
 
 ### Security
 - **Linux 6.18.67 LTS** (was 6.18.66; F1, HIGH). Per OSV, cross-checked

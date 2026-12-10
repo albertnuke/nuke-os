@@ -19,7 +19,7 @@ reached: the `VERSION` stage stays "Alpha (development)" until that
 milestone's scope is tested. 0.3.0 (built and released as pre-release
 v0.3.0-alpha.1 on 2026-12-08) works toward 0.3, which is in progress, as does
 the current development build, 0.3.1 (a security refresh of 0.3.0 with kernel
-6.18.67, not built yet).
+6.18.67, built and tested in QEMU, not yet released).
 
 | Build | Status |
 |---|---|
