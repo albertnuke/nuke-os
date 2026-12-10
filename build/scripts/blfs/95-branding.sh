@@ -332,13 +332,13 @@ b_nuke-branding() {
       -e 's/^DesktopShortcuts=.*/DesktopShortcuts=Home, Trash/' \
       -e 's/^Font=.*/Font="Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"/' \
       -e 's/^IconThemeName=.*/IconThemeName=Nuke/' -e 's/^Terminal=.*/Terminal=qterminal/' \
-      -e 's/^Archiver=.*/Archiver=/' -e 's/^SuCommand=.*/SuCommand=/' \
+      -e 's/^Archiver=.*/Archiver=lxqt-archiver/' -e 's/^SuCommand=.*/SuCommand=/' \
       -e 's/^\(LastWindowWidth\|FixedWidth\)=.*/\1=1000/' -e 's/^\(LastWindowHeight\|FixedHeight\)=.*/\1=640/' \
       -e '/^\[Window\]$/a ShowMenuBar=false' \
       /usr/share/pcmanfm-qt/lxqt/settings.conf > /etc/xdg/pcmanfm-qt/lxqt/settings.conf
-  # (Upstream names the elementary icon theme and the lxqt-archiver and lxsudo
-  # tools, none of which is installed: they are cleared rather than pointing
-  # at missing programs. Window size: room for the side pane and a grid. No
+  # (Upstream names the elementary icon theme and the lxsudo tool, neither of
+  # which is installed: replaced and cleared rather than pointing at missing
+  # programs. lxqt-archiver is built later, in batch 98. Window size: room for the side pane and a grid. No
   # menu bar row: its menus are under the toolbar's "Menu" button, as in the
   # reference's integrated window headers; Ctrl+M shows the bar again.)
   grep -q '^IconThemeName=Nuke$' /etc/xdg/pcmanfm-qt/lxqt/settings.conf

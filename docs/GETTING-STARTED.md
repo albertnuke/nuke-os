@@ -55,6 +55,9 @@ and press Ctrl+Shift+R to apply.
 
 - Text files open in **Text Editor** (FeatherPad). In a terminal there are
   `nano` (Ctrl+O saves, Ctrl+X quits) and `vim`.
+- Pictures open in **Image Viewer**, zip, 7z and tar files in **Archives**.
+  Right-click files in Files to pack or unpack them. RAR files need an app
+  from Nuke Software.
 - The screen locks after 10 minutes without input and before suspend.
 - Administration uses `sudo` in a terminal; the root account is locked.
 - More: `LIVE.md`, `SECURITY.md` and `KNOWN_ISSUES.md` in

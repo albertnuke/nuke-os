@@ -468,3 +468,6 @@ https://github.com/hunspell/hunspell/releases/download/v1.7.6/hunspell-1.7.6.tar
 # LXImage-Qt (image viewer), lxqt-archiver: signatures verified 2026-12-10,
 # Stefonarch's key (LXQt release manager).
 https://github.com/lxqt/lximage-qt/releases/download/2.4.0/lximage-qt-2.4.0.tar.xz  gpg:48836EB124A1EAAE695EDFEA229CA0A00A17D258  blfs  https://github.com/lxqt/lximage-qt/releases/download/2.4.0/lximage-qt-2.4.0.tar.xz.asc
+https://github.com/lxqt/lxqt-archiver/releases/download/1.4.0/lxqt-archiver-1.4.0.tar.xz  gpg:48836EB124A1EAAE695EDFEA229CA0A00A17D258  blfs  https://github.com/lxqt/lxqt-archiver/releases/download/1.4.0/lxqt-archiver-1.4.0.tar.xz.asc
+# 7-Zip (lxqt-archiver runs it for zip and 7z files): BLFS 13.1.
+https://github.com/ip7z/7zip/archive/26.02/7zip-26.02.tar.gz  md5:29f692dc18d150acbbd31a86e3ffe610  blfs

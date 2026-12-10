@@ -13,8 +13,8 @@
 #   * the apps on the kit (Qt 6 Quick): nuke-welcome, the first-login window,
 #     nuke-weather, nuke-system-monitor, nuke-settings,
 #     nuke-calendar, nuke-screenshot (with grim, which takes the picture);
-#   * FeatherPad, the text editor (with hunspell, which it needs), and LXImage-Qt,
-#     the image viewer.
+#   * FeatherPad, the text editor (with hunspell, which it needs), LXImage-Qt,
+#     the image viewer, and lxqt-archiver with 7-Zip (zip and 7z files).
 source "$(dirname "$0")/../lib/common.sh"
 source "$NUKE_SCRIPTS/lib/blfs.sh"
 
@@ -276,6 +276,27 @@ b_lximage-qt() {
   desktop-file-validate /usr/share/applications/lximage-qt.desktop
 }
 
+b_7zip() {
+  # BLFS's recipe, but only the program with every format built in (7zz), and
+  # without the RAR code, whose licence restricts use.
+  unpack 7zip-26.02.tar.gz
+  sed -i 's/-Werror//' CPP/7zip/7zip_gcc.mak
+  make -C CPP/7zip/Bundles/Alone2 -f ../../cmpl_gcc.mak DISABLE_RAR=1
+  install -vm755 CPP/7zip/Bundles/Alone2/b/g/7zz /usr/bin/7zz
+  ln -sfv 7zz /usr/bin/7z   # the name lxqt-archiver looks for
+  install -vDm644 DOC/License.txt /usr/share/doc/7zip-26.02/License.txt
+  if 7z i | grep -q ' Rar'; then die "7-Zip was built with its RAR code"; fi
+}
+
+b_lxqt-archiver() {
+  unpack lxqt-archiver-1.4.0.tar.xz
+  cmake_build
+  ninja install
+  sed -i -f "$NUKE_ROOT/branding/lxqt-archiver/archives.sed" /usr/share/applications/lxqt-archiver.desktop
+  grep -qx 'Name=Archives' /usr/share/applications/lxqt-archiver.desktop
+  desktop-file-validate /usr/share/applications/lxqt-archiver.desktop
+}
+
 step blfs.libgpg-error          b_libgpg-error          /usr/lib/libgpg-error.so
 step blfs.libassuan             b_libassuan             /usr/lib/libassuan.so
 step blfs.libgcrypt             "eval unpack libgcrypt-1.12.2.tar.bz2 && autobuild && make install" /usr/lib/libgcrypt.so
@@ -316,4 +337,6 @@ step blfs.nuke-screenshot      b_nuke-screenshot       /usr/bin/nuke-screenshot 
 step blfs.hunspell              "eval unpack hunspell-1.7.6.tar.gz && autobuild && make install" /usr/lib/libhunspell-1.7.so
 step blfs.featherpad            b_featherpad            /usr/bin/featherpad /usr/share/applications/featherpad.desktop /etc/xdg/featherpad/fp.conf
 step blfs.lximage-qt            b_lximage-qt            /usr/bin/lximage-qt /usr/share/applications/lximage-qt.desktop /etc/xdg/lximage-qt/settings.conf
+step blfs.7zip                  b_7zip                  /usr/bin/7zz /usr/bin/7z
+step blfs.lxqt-archiver         b_lxqt-archiver         /usr/bin/lxqt-archiver /usr/share/applications/lxqt-archiver.desktop
 log "batch 98 (applications) complete"
