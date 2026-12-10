@@ -461,7 +461,7 @@ APPS = {
     "system-users": ("sky", g_users, ["preferences-system-users", "preferences-desktop-user"]),
     "kvantum": ("violet", g_brush, ["kvantummanager"]),
     "lxqt-about": ("sky", g_info, ["help-about", "dialog-information"]),
-    "utilities-system-monitor": ("green", g_monitor_pulse, ["system-monitor", "qps"]),
+    "nuke-system-monitor": ("green", g_monitor_pulse, ["utilities-system-monitor", "system-monitor", "qps"]),
     "system-shutdown": ("red", g_power, ["lxqt-shutdown", "application-exit"]),
     "system-reboot": ("amber", g_reboot, ["lxqt-reboot", "system-restart"]),
     "system-log-out": ("slate", g_logout, ["lxqt-logout", "system-logout"]),

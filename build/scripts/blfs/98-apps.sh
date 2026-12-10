@@ -11,7 +11,7 @@
 #     file (no download), the Nuke Software store and the `nuke` command;
 #   * nuke-ui: the Nuke design kit, QML module Nuke.Ui (branding/design-kit.md);
 #   * the apps on the kit (Qt 6 Quick): nuke-welcome, the first-login window,
-#     nuke-weather.
+#     nuke-weather, nuke-system-monitor.
 source "$(dirname "$0")/../lib/common.sh"
 source "$NUKE_SCRIPTS/lib/blfs.sh"
 
@@ -241,6 +241,7 @@ b_nuke-welcome() {
 }
 
 b_nuke-weather() { nuke_app weather; }
+b_nuke-system-monitor() { nuke_app system-monitor; }
 
 step blfs.libgpg-error          b_libgpg-error          /usr/lib/libgpg-error.so
 step blfs.libassuan             b_libassuan             /usr/lib/libassuan.so
@@ -274,4 +275,5 @@ step blfs.nuke-apps             b_nuke-apps             /usr/bin/nuke /usr/bin/n
 step blfs.nuke-ui               b_nuke-ui               /usr/lib/qt6/qml/Nuke/Ui/qmldir /usr/lib/qt6/qml/Nuke/Ui/libnukeui.so
 step blfs.nuke-welcome          b_nuke-welcome          /usr/bin/nuke-welcome /etc/xdg/autostart/nuke-welcome-autostart.desktop
 step blfs.nuke-weather          b_nuke-weather          /usr/bin/nuke-weather /usr/share/applications/nuke-weather.desktop /usr/share/icons/hicolor/scalable/apps/nuke-weather.svg
+step blfs.nuke-system-monitor  b_nuke-system-monitor   /usr/bin/nuke-system-monitor /usr/share/applications/nuke-system-monitor.desktop
 log "batch 98 (applications) complete"
