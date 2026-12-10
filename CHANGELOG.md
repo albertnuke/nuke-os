@@ -24,8 +24,11 @@ Linux build host, on which 0.3.1 was built.
 - **SQLite 3.55.0** (was 3.53.4; F4): CVE-2026-119373 and -119374 (FTS5
   heap overflows, fixed in 3.54.0; FTS5 is enabled here), CVE-2026-119586
   (sqlite3 CLI `.recover`, through 3.54.1).
-- **PCRE2 10.48** (was 10.47; F5): CVE-2026-89161 (JIT, NVD 7.8);
-  CVE-2026-89157 (32-bit only, not applicable to x86_64).
+- **PCRE2 10.49** (was 10.47 in 0.3.0; F5, SENTINEL S1). Fixed in 10.48:
+  CVE-2026-89161 (JIT, NVD 7.8); CVE-2026-89157 (32-bit only, not applicable
+  to x86_64). Fixed in 10.49: CVE-2026-103111 / GHSA-r9hj-j2rw-4q3m (JIT
+  out-of-bounds write, CVSS 7.6). The tarball is pinned by SHA-256 and
+  GPG-verified with the key already vendored in `packages/keys/`.
 - **rsync 3.5.2** (was 3.5.0; F11): CVE-2026-119741 (sender-side denial of
   service; no rsync daemon is enabled).
 - **GRUB 2.14, CVE-2025-61662** (F6): checked, not affected. GRUB 2.14 already

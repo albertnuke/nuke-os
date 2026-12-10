@@ -24,7 +24,7 @@ the current development build, 0.3.1 (a security refresh of 0.3.0 with kernel
 | Build | Status |
 |---|---|
 | 0.3.0 | built and released 2026-12-08 as pre-release v0.3.0-alpha.1 (boot-tested in QEMU, BIOS and UEFI) |
-| 0.3.1 | in development: security refresh after the SENTINEL review of v0.3.0-alpha.1 (Linux 6.18.67, libxml2 2.15.4, expat 2.11.0, SQLite 3.55.0, PCRE2 10.48, rsync 3.5.2, firewall/initramfs/build fixes, signed packages in the packaging stage); first build on a native x86_64 host (CHANGELOG.md) |
+| 0.3.1 | in development: security refresh after the SENTINEL review of v0.3.0-alpha.1 (Linux 6.18.67, libxml2 2.15.4, expat 2.11.0, SQLite 3.55.0, PCRE2 10.49, rsync 3.5.2, firewall/initramfs/build fixes, signed packages in the packaging stage); first build on a native x86_64 host (CHANGELOG.md) |
 
 ## 0.1 Alpha exit criteria
 

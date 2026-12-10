@@ -67,7 +67,7 @@ https://github.com/ninja-build/ninja/archive/v1.13.2/ninja-1.13.2.tar.gz  md5:76
 https://github.com/openssl/openssl/releases/download/openssl-4.0.4/openssl-4.0.4.tar.gz  sha256:88224ea8adb1e1802465e2c9095decc7ab8b44b55b9bcf734745bfc2acfa4cd2  lfs
 https://files.pythonhosted.org/packages/source/p/packaging/packaging-26.3.tar.gz  md5:c6809ec56986682ceffe573b8778a1ce  lfs
 https://ftpmirror.gnu.org/patch/patch-2.8.tar.xz  md5:149327a021d41c8f88d034eab41c039f  lfs
-https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.48/pcre2-10.48.tar.bz2  gpg:A95536204A3BB489715231282A98E77EB6F24CA8  lfs
+https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.bz2  gpg:A95536204A3BB489715231282A98E77EB6F24CA8  lfs
 https://www.cpan.org/src/5.0/perl-5.44.0.tar.xz  md5:55761cf1543af326492fd194647796d1  lfs
 https://distfiles.ariadne.space/pkgconf/pkgconf-3.0.5.tar.xz  md5:18c528161e6b04ae36dc981af8c4d97e  lfs
 https://sourceforge.net/projects/procps-ng/files/Production/procps-ng-4.0.7.tar.xz  md5:d47bdda51c4bd595a1ab21b8e538bcb3  lfs
