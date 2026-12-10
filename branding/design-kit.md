@@ -167,6 +167,7 @@ shadow: window, then card, then hover. Only things that float over the window
 | `EmptyState` | the middle of an empty view; `error: true` when something failed |
 | `Sheet` | a question or a short form over the window: `title`, `text`, fields, `actionText`, `destructive`, `iconName`, `iconColor` |
 | `BusySpinner` | work of unknown length |
+| `Links` | `open(link)`: the browser or mail program, for `https:` and `mailto:` only; never `Qt.openUrlExternally` |
 | `Programs` | `has(name)`, `start(name, args)`: other programs; leave out what is not installed |
 | `OsInfo` | `prettyName`, `version`, `value(key)` from os-release |
 | `AttributionFooter` | where data comes from, as a link |

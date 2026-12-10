@@ -18,10 +18,10 @@ Flow {
         activeFocusOnTab: true
         Accessible.role: Accessible.Link
         Accessible.name: text
-        Accessible.onPressAction: Qt.openUrlExternally(root.link)
-        Keys.onReturnPressed: Qt.openUrlExternally(root.link)
+        Accessible.onPressAction: Links.open(root.link.toString())
+        Keys.onReturnPressed: Links.open(root.link.toString())
         HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-        TapHandler { onTapped: Qt.openUrlExternally(root.link) }
+        TapHandler { onTapped: Links.open(root.link.toString()) }
         Tip { text: root.link.toString(); visible: hover.hovered }
     }
     AppText {

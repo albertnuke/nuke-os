@@ -18,6 +18,8 @@ cmake --build <build dir>
 <build dir>/gallery/nuke-ui-gallery --theme light
 ```
 
+`-D NUKE_UI_TESTS=ON` adds `tst_links`.
+
 Installed as `/usr/lib/qt6/qml/Nuke/Ui` by `build/scripts/blfs/98-apps.sh`.
 Qt 6.5 or later: Gui, Qml, Quick, and at run time the SVG icon engine (qtsvg).
 `QT_LOGGING_RULES="nuke.ui.icons.debug=true"` prints where each icon came

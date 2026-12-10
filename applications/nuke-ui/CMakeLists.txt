@@ -6,6 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 set(CMAKE_SKIP_INSTALL_RPATH ON)   # system libraries only
 option(NUKE_UI_GALLERY "Build nuke-ui-gallery, a window with every control (never installed)" OFF)
+option(NUKE_UI_TESTS "Build the unit tests" OFF)
 find_package(Qt6 6.5 REQUIRED COMPONENTS Gui Qml Quick)
 qt_standard_project_setup(REQUIRES 6.5)
 
@@ -41,7 +42,7 @@ qt_add_qml_module(nukeui
   OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/Nuke/Ui
   RESOURCE_PREFIX /qt/qml
   SOURCES src/themesource.h src/themesource.cpp src/iconitem.h src/iconitem.cpp src/programs.h src/programs.cpp
-          src/artitem.h src/artitem.cpp src/osinfo.h src/osinfo.cpp
+          src/links.h src/links.cpp src/artitem.h src/artitem.cpp src/osinfo.h src/osinfo.cpp
   QML_FILES ${qml}
   RESOURCES ${icons} ${art})
 target_include_directories(nukeui PRIVATE src)
@@ -55,4 +56,13 @@ install(FILES ${CMAKE_BINARY_DIR}/qml/Nuke/Ui/qmldir ${CMAKE_BINARY_DIR}/qml/Nuk
 
 if(NUKE_UI_GALLERY)
   add_subdirectory(gallery)
+endif()
+
+if(NUKE_UI_TESTS)
+  enable_testing()
+  find_package(Qt6 REQUIRED COMPONENTS Test)
+  qt_add_executable(tst_links tests/tst_links.cpp src/links.h src/links.cpp)
+  target_include_directories(tst_links PRIVATE src)
+  target_link_libraries(tst_links PRIVATE Qt6::Gui Qt6::Qml Qt6::Test)
+  add_test(NAME links COMMAND tst_links)
 endif()

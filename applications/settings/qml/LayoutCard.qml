@@ -95,7 +95,7 @@ Card {
             visible: layout.backup !== ""
             text: qsTr("Open folder")
             iconName: "folder-open-symbolic"
-            onClicked: Qt.openUrlExternally(layout.backupUrl)
+            onClicked: layout.openBackup()
         }
         Rectangle {
             Layout.fillWidth: true

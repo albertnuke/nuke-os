@@ -40,7 +40,7 @@ Rectangle {
             selectedTextColor: Theme.accentInk
             selectByMouse: true
             palette.link: Theme.link
-            onLinkActivated: link => Qt.openUrlExternally(link)
+            onLinkActivated: link => Links.open(link)
             Accessible.name: placeholderText
 
             AppText {

@@ -1,7 +1,6 @@
 // Nuke Settings: "Reset desktop layout". MIT.
 #pragma once
 #include <QObject>
-#include <QUrl>
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
@@ -15,7 +14,6 @@ class LayoutReset : public QObject
     Q_PROPERTY(QVariantList files READ files CONSTANT FINAL)          // {what, path}, path with ~
     Q_PROPERTY(QString backupRoot READ shownRoot CONSTANT FINAL)      // with ~
     Q_PROPERTY(QString backup READ backup NOTIFY finished FINAL)      // of the last reset; empty: there was nothing to copy
-    Q_PROPERTY(QUrl backupUrl READ backupUrl NOTIFY finished FINAL)
     Q_PROPERTY(QString error READ error NOTIFY finished FINAL)
 public:
     struct Paths {
@@ -30,12 +28,12 @@ public:
     QVariantList files() const;
     QString shownRoot() const { return shown(m_paths.backups); }
     QString backup() const { return m_backup; }
-    QUrl backupUrl() const { return m_backup.isEmpty() ? QUrl() : QUrl::fromLocalFile(m_backup); }
     QString error() const { return m_error; }
 
     // The files are those of a new account already.
     Q_INVOKABLE bool isDefault() const;
     Q_INVOKABLE bool reset();
+    Q_INVOKABLE void openBackup() const;   // the folder, in Files
     Q_INVOKABLE static QString shown(const QString &path);   // ~ for the home folder
     // Where Files' settings wait for the next login (finish-layout-reset).
     QString pendingFile() const;

@@ -50,7 +50,7 @@ ScrollPage {
                         lineHeight: 1.3
                         textFormat: Text.MarkdownText
                         text: section.modelData.text
-                        onLinkActivated: link => Qt.openUrlExternally(link)
+                        onLinkActivated: link => Links.open(link)
                     }
                 }
             }

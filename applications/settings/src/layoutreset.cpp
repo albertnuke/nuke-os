@@ -1,11 +1,13 @@
 // Nuke Settings: "Reset desktop layout". MIT.
 #include "layoutreset.h"
 #include <QDateTime>
+#include <QDesktopServices>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QSaveFile>
 #include <QStandardPaths>
+#include <QUrl>
 #include <algorithm>
 
 namespace {
@@ -196,4 +198,10 @@ bool LayoutReset::run()
         return fail(text);
     }
     return true;
+}
+
+void LayoutReset::openBackup() const
+{
+    if (!m_backup.isEmpty())
+        QDesktopServices::openUrl(QUrl::fromLocalFile(m_backup));
 }

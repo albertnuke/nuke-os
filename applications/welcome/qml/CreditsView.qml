@@ -48,7 +48,7 @@ PageView {
                 Accessible.onPressAction: open()
                 Keys.onReturnPressed: open()
                 Keys.onSpacePressed: open()
-                function open(): void { Qt.openUrlExternally("https://github.com/albertnuke") }
+                function open(): void { Links.open("https://github.com/albertnuke") }
                 HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
                 TapHandler { onTapped: albert.open() }
                 Tip { visible: hover.hovered; text: "https://github.com/albertnuke" }
