@@ -44,7 +44,7 @@ SettingsPage {
                     spacing: Theme.spaceXs
                     AppText { Layout.fillWidth: true; role: "heading"; text: [card.display?.manufacturer, card.display?.model].filter(s => s).join(" ") || card.display?.name || qsTr("Screen") }
                     AppText { Layout.fillWidth: true; muted: true; text: qsTr("%1 × %2").arg(Math.round((card.display?.width ?? 0) * (card.display?.devicePixelRatio ?? 1))).arg(Math.round((card.display?.height ?? 0) * (card.display?.devicePixelRatio ?? 1))) }
-                    AppText { Layout.fillWidth: true; muted: true; text: qsTr("Scale %1%  ·  %2").arg(Math.round((card.display?.devicePixelRatio ?? 1) * 100)).arg(card.display?.name ?? "") }
+                    AppText { Layout.fillWidth: true; muted: true; text: qsTr("Scale %1%").arg(Math.round((card.display?.devicePixelRatio ?? 1) * 100)) }
                 }
             }
         }
