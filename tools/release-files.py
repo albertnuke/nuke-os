@@ -53,12 +53,19 @@ def sha256(p):
 
 
 def build_host():
-    """The report's host and target lines, for the Makefile's NUKE_HOST (native or lima)."""
-    if os.environ.get('NUKE_HOST') == 'native':
+    """The report's host and target lines, for the Makefile's NUKE_HOST (native or lima).
+
+    Stops when NUKE_HOST is unset or another value: the report must not name a
+    host the build did not run on."""
+    host = os.environ.get('NUKE_HOST')
+    if host == 'native':
         return ['- Host: native x86_64 Linux (Debian 13 build root, NUKE_HOST=native); no VM, no Rosetta',
                 '- Target: x86_64; all chapters built natively on x86_64 (chapter 7+ in the chroot)']
-    return ['- Host: Apple Silicon Mac (arm64), macOS; build VM: Lima (Virtualization.framework), Debian 13 aarch64',
-            '- Target: x86_64; chapter 5-6 cross-compiled natively on aarch64, chapter 7+ in an x86_64 chroot run by Rosetta 2 for Linux']
+    if host == 'lima':
+        return ['- Host: Apple Silicon Mac (arm64), macOS; build VM: Lima (Virtualization.framework), Debian 13 aarch64',
+                '- Target: x86_64; chapter 5-6 cross-compiled natively on aarch64, chapter 7+ in an x86_64 chroot run by Rosetta 2 for Linux']
+    raise SystemExit(f'release-files: NUKE_HOST must be "native" or "lima", not {host!r} '
+                     '(run it through make, which sets NUKE_HOST)')
 
 
 def git_commit():
@@ -71,6 +78,7 @@ def git_commit():
 
 
 def main():
+    host = build_host()   # first: an unknown host stops before any file is written
     os.makedirs(OUT, exist_ok=True)
     pins = {}
     pin = os.path.join(ROOT, 'packages', 'manifests', 'sources.sha256')
@@ -130,7 +138,7 @@ def main():
     rep = [f'# Nuke OS {" ".join(nuke_version())} — build report', '',
            f'Generated {time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())} from build/checkpoints and build/logs.', '',
            '## Environment', '',
-           *build_host(),
+           *host,
            f'- Source: git commit {git_commit()}',
            '- Foundation: Linux From Scratch 13.1 (systemd) + BLFS 13.1; kernel Linux 6.18.67 LTS', '',
            '## Steps', '', f'- compiled steps: {len(done)} of {len(st)}',
@@ -143,7 +151,7 @@ def main():
     open(os.path.join(OUT, 'BUILD_REPORT.md'), 'w').write('\n'.join(rep) + '\n')
 
     sums = []
-    for f in ('NukeOS-x86_64.iso', 'SBOM.json', 'PACKAGE_MANIFEST.json'):
+    for f in ('NukeOS-x86_64.iso', 'SBOM.json', 'PACKAGE_MANIFEST.json', 'BUILD_REPORT.md'):
         p = os.path.join(OUT, f)
         if os.path.exists(p):
             sums.append(f'{sha256(p)}  {f}')
