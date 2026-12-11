@@ -1,10 +1,21 @@
 # Changelog
 
-## 0.3.2 Alpha (development build), unreleased: Nuke apps (wave 1)
+## 0.3.2 Alpha (development build), released 2026-12-11 as pre-release v0.3.2-alpha.1: Nuke apps (wave 1)
 
-**Not built or tested yet.** The first wave of Nuke OS's own apps, on a new
-design kit, and upstream apps in Nuke OS's colours. Everything below is in
-this repository; none of it has been run from a 0.3.2 ISO.
+Built and published as the GitHub pre-release
+[v0.3.2-alpha.1](https://github.com/albertnuke/nuke-os/releases/tag/v0.3.2-alpha.1)
+on 2026-12-11. The first wave of Nuke OS's own apps, on a new design kit,
+and upstream apps in Nuke OS's colours. Tested in QEMU with the BIOS and
+UEFI install tests; real hardware has not been tested. Reviewed by SENTINEL
+(NUKE-021, verdict GO WITH NOTES; notes N1-N3 are fixed in this release).
+
+### Security
+- **7-Zip 26.06** (was 26.02 during development; SENTINEL N1):
+  CVE-2026-125742 (LZX decoder heap out-of-bounds write via a crafted
+  multi-volume CAB, CVSS 7.8, fixed in 26.06) and CVE-2026-104086 (SquashFS
+  handler uninitialised memory disclosure, CVSS 5.5, fixed in 26.03). Both
+  need the user to open a crafted archive. The tarball is pinned by the BLFS
+  MD5 and SHA-256.
 
 ### Added
 - **Design kit Nuke.Ui**: a QML module (Qt 6 Quick) with the colours, sizes
@@ -33,7 +44,7 @@ this repository; none of it has been run from a 0.3.2 ISO.
   the en_CA, en_US and fr_CA dictionaries.
 - **Image Viewer**: LXImage-Qt 2.4.0 (its imgbb.com Upload is taken out of
   the menu).
-- **Archives**: lxqt-archiver 1.4.0 with 7-Zip 26.02 (zip, 7z and tar files;
+- **Archives**: lxqt-archiver 1.4.0 with 7-Zip 26.06 (zip, 7z and tar files;
   7-Zip built without its RAR code).
 - **Calculator**: Qalculate! (qalculate-qt 5.13.0, libqalculate 5.13.2);
   exchange rates are downloaded only when the user agrees.

@@ -16,5 +16,5 @@ upstream-published key listed below (NUKE-010, 2026-12-02).
 | `19DFDF3A579BD509DBB572D8BE793007AD22DF7E` | Pedram Pourang (tsujan) | FeatherPad | https://github.com/tsujan.gpg (added 2026-12-10, NUKE-020) |
 | `48836EB124A1EAAE695EDFEA229CA0A00A17D258` | Stefonarch (LXQt releases) | lximage-qt, lxqt-archiver | https://github.com/stefonarch.gpg (added 2026-12-10, NUKE-020) |
 
-NUKE-018 (2026-12-08): the last three keys were added the same way; each verified the
+NUKE-018 (2026-12-08): the expat, PCRE2 and rsync keys were added the same way; each verified the
 upstream detached signature of the 0.3.1 tarball (VALIDSIG with that primary fingerprint).
