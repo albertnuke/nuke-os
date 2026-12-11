@@ -27,11 +27,18 @@ live system with this repository's desktop configuration applied.</sub>
 > report from a laptop, which led to the 0.2.1 fixes; the fixes are verified
 > only in QEMU). 0.3.0 ships Linux 6.18.66: upstream 6.18.67 fixes many kernel
 > security issues (CVEs) that affect 6.18.66, and some libraries are behind
-> their security fixes. The version in this repository, **0.3.1** (a security
-> refresh of 0.3.0, in progress), updates the kernel to 6.18.67 and those
-> libraries ([CHANGELOG.md](CHANGELOG.md)); it **has been built and tested in
-> QEMU, but is not yet released**; there is no base-system update mechanism
-> yet, so 0.3.1 means downloading a new ISO.
+> their security fixes. **0.3.1** (a security refresh of 0.3.0: Linux 6.18.67
+> and those libraries, [CHANGELOG.md](CHANGELOG.md)) is released as the
+> pre-release
+> [**v0.3.1-alpha.1**](https://github.com/albertnuke/nuke-os/releases/tag/v0.3.1-alpha.1)
+> (2026-12-10); it was tested in QEMU (BIOS and UEFI live boots, install
+> tests BIOS 27/27 and UEFI 29/29), not on real hardware. There is no
+> base-system update mechanism yet, so moving from 0.3.0 to 0.3.1 means
+> downloading a new ISO. **0.3.2** (the first wave of Nuke apps, with
+> 7-Zip 26.06, [CHANGELOG.md](CHANGELOG.md)) is released as the pre-release
+> [**v0.3.2-alpha.1**](https://github.com/albertnuke/nuke-os/releases/tag/v0.3.2-alpha.1)
+> (2026-12-11); it was tested in QEMU (BIOS and UEFI install tests), not on
+> real hardware.
 > The live session logs in automatically as
 > `nuke`, with no password and passwordless `sudo`, so anyone at the computer
 > has full control of it (live session only: an installed system uses the
@@ -144,10 +151,12 @@ These were captured on the built 0.2.1 ISO, before the Ion overhaul.
 Not there yet: Secure Boot, disk encryption, updates for the base system
 (apps update through Flathub). The `main` branch already has work for 0.4
 (pacman 7.1.0 in the build and a packaging stage) that is not in the 0.3.0
-ISO, and there is no package repository yet. Planned, not released:
+ISO, and there is no package repository yet. Released in 0.3.2
+(v0.3.2-alpha.1, 2026-12-11): the Nuke apps, wave 1: the Nuke design kit,
+Nuke Weather, System Monitor, Settings, Calendar, Screenshot, Clock, Notes
+and Update Notifier, and FeatherPad, LXImage-Qt, lxqt-archiver and
+Qalculate! ([CHANGELOG.md](CHANGELOG.md)). Planned, not released:
 
-- **0.3.1:** security and kernel update (in progress).
-- **0.3.2:** the Nuke design kit and Nuke Weather.
 - **0.4:** the pacman package repository and system updates through
   `nuke install` / `nuke update`.
 - **0.5:** Nuke Browser and the core apps.

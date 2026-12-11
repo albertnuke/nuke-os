@@ -9,7 +9,10 @@
 #include <csignal>
 #include <cstring>
 #include <pwd.h>
+// Nuke OS's glibc header has no __BEGIN_DECLS; C linkage here, harmless where it has.
+extern "C" {
 #include <sys/pidfd.h>
+}
 #include <sys/stat.h>
 #include <unistd.h>
 

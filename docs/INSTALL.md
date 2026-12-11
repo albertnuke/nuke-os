@@ -9,8 +9,10 @@ the GRUB menu in about 2 s and the live autologin as `nuke` in about 40 s;
 under UEFI (OVMF/edk2) GRUB in about 4 s and the autologin in about 40 s; both
 reached the LXQt/labwc live desktop. Installing 0.3.0 to disk has **not been
 tested**, and `tests/results/` holds only the 0.2.1 results. 0.3.1 (a security
-refresh of 0.3.0) has been built and tested in QEMU (ISO 1,655,693,312 B; BIOS
-and UEFI live boots; UEFI install test 29/29); it is not yet released. Real hardware:
+refresh of 0.3.0) is released as the
+[v0.3.1-alpha.1 pre-release](https://github.com/albertnuke/nuke-os/releases/tag/v0.3.1-alpha.1)
+(ISO 1,655,693,312 bytes); it was tested in QEMU: BIOS and UEFI live boots,
+install tests BIOS 27/27 and UEFI 29/29. Real hardware:
 one user report from a laptop; the fixes are verified only in QEMU. Before
 installing on a computer you use: back up everything on it, and read
 [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).

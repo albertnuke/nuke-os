@@ -17,14 +17,16 @@ its current status. A milestone is reached only when its exit criteria are
 A version number names the milestone a build works toward, not one it has
 reached: the `VERSION` stage stays "Alpha (development)" until that
 milestone's scope is tested. 0.3.0 (built and released as pre-release
-v0.3.0-alpha.1 on 2026-12-08) works toward 0.3, which is in progress, as does
-the current development build, 0.3.1 (a security refresh of 0.3.0 with kernel
-6.18.67, built and tested in QEMU, not yet released).
+v0.3.0-alpha.1 on 2026-12-08) works toward 0.3, which is in progress, as do
+0.3.1 (a security refresh of 0.3.0 with kernel 6.18.67, released as
+pre-release v0.3.1-alpha.1 on 2026-12-10) and 0.3.2 (the Nuke apps, wave 1;
+released as pre-release v0.3.2-alpha.1 on 2026-12-11).
 
 | Build | Status |
 |---|---|
 | 0.3.0 | built and released 2026-12-08 as pre-release v0.3.0-alpha.1 (boot-tested in QEMU, BIOS and UEFI) |
-| 0.3.1 | in development: security refresh after the SENTINEL review of v0.3.0-alpha.1 (Linux 6.18.67, libxml2 2.15.4, expat 2.11.0, SQLite 3.55.0, PCRE2 10.49, rsync 3.5.2, firewall/initramfs/build fixes, signed packages in the packaging stage); first build on a native x86_64 host (CHANGELOG.md) |
+| 0.3.1 | built and released 2026-12-10 as pre-release v0.3.1-alpha.1 (tested in QEMU: BIOS and UEFI live boots, install tests BIOS 27/27 and UEFI 29/29): security refresh after the SENTINEL review of v0.3.0-alpha.1 (Linux 6.18.67, libxml2 2.15.4, expat 2.11.0, SQLite 3.55.0, PCRE2 10.49, rsync 3.5.2, firewall/initramfs/build fixes, signed packages in the packaging stage); first build on a native x86_64 host (CHANGELOG.md) |
+| 0.3.2 | built and released 2026-12-11 as pre-release v0.3.2-alpha.1 (tested in QEMU: BIOS and UEFI install tests): Nuke apps wave 1 on the Nuke design kit, FeatherPad, LXImage-Qt, lxqt-archiver with 7-Zip 26.06, Qalculate! (CHANGELOG.md) |
 
 ## 0.1 Alpha exit criteria
 

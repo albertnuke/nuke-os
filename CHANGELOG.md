@@ -1,12 +1,84 @@
 # Changelog
 
-## 0.3.1 Alpha (development build), unreleased: security refresh
+## 0.3.2 Alpha (development build), released 2026-12-11 as pre-release v0.3.2-alpha.1: Nuke apps (wave 1)
 
-**Built and tested in QEMU; not yet released.** A security refresh of 0.3.0
-that follows the SENTINEL post-release review of v0.3.0-alpha.1 (2026-12-08,
-verdict PASS WITH NOTES; finding numbers F1-F16 below are that review's). The
-ISO (1,655,693,312 B) has been built and tested in QEMU: BIOS and UEFI live
-boots, and the UEFI install test passed 29/29. It also adds a native x86_64
+Built and published as the GitHub pre-release
+[v0.3.2-alpha.1](https://github.com/albertnuke/nuke-os/releases/tag/v0.3.2-alpha.1)
+on 2026-12-11. The first wave of Nuke OS's own apps, on a new design kit,
+and upstream apps in Nuke OS's colours. Tested in QEMU with the BIOS and
+UEFI install tests; real hardware has not been tested. Reviewed by SENTINEL
+(NUKE-021, verdict GO WITH NOTES; notes N1-N3 are fixed in this release).
+
+### Security
+- **7-Zip 26.06** (was 26.02 during development; SENTINEL N1):
+  CVE-2026-125742 (LZX decoder heap out-of-bounds write via a crafted
+  multi-volume CAB, CVSS 7.8, fixed in 26.06) and CVE-2026-104086 (SquashFS
+  handler uninitialised memory disclosure, CVSS 5.5, fixed in 26.03). Both
+  need the user to open a crafted archive. The tarball is pinned by the BLFS
+  MD5 and SHA-256.
+
+### Added
+- **Design kit Nuke.Ui**: a QML module (Qt 6 Quick) with the colours, sizes
+  and controls the Nuke apps share (`applications/nuke-ui`,
+  `branding/design-kit.md`).
+- **Welcome Center** on the design kit (replaces the 0.3.0 Welcome window
+  under the same program name), with Get apps and Credits ("Made by Albert",
+  https://github.com/albertnuke).
+- **Weather**: current conditions, the next 24 hours and 7 days for the
+  cities you choose, data from Open-Meteo (no key; your location is never
+  looked up; see `docs/PRIVACY.md`). In the dock and the menu's favourites
+  of new accounts.
+- **System Monitor**: processor, memory and processes, read from `/proc`.
+- **Settings**: one window for the system's settings (Super+I), with an
+  opt-in **Reset desktop layout** that backs up a user's dock, Files and
+  labwc files and replaces them with those of a new account.
+- **Calendar**: month, week and day with local events, `.ics` import and
+  export; nothing online.
+- **Screenshot**: whole screen, part of it or a window, with grim and the
+  Print keys; pictures go to `Pictures/Screenshots`.
+- **Clock**: world clocks, a timer and a stopwatch.
+- **Notes**: plain text notes that save as you type.
+- **Update Notifier** ("System Updates"): says how updates work before 0.4;
+  no network requests.
+- **Text Editor**: FeatherPad 1.6.4 in Nuke OS's colours, with hunspell and
+  the en_CA, en_US and fr_CA dictionaries.
+- **Image Viewer**: LXImage-Qt 2.4.0 (its imgbb.com Upload is taken out of
+  the menu).
+- **Archives**: lxqt-archiver 1.4.0 with 7-Zip 26.06 (zip, 7z and tar files;
+  7-Zip built without its RAR code).
+- **Calculator**: Qalculate! (qalculate-qt 5.13.0, libqalculate 5.13.2);
+  exchange rates are downloaded only when the user agrees.
+
+### Changed
+- **Nuke Terminal**: QTerminal under a new name and icon, with a light
+  colour scheme to choose; the program and its Ion defaults are unchanged.
+- **Files**: PCManFM-Qt named "Files", with larger icons and more room
+  (new accounts).
+- **New dock layout for new accounts only**: the new dock and the Files
+  settings are installed to `/etc/skel` (step `nuke-layout` in
+  `build/scripts/blfs/98-apps.sh`); `/etc/xdg/lxqt/panel.conf` keeps the
+  0.3.0 dock, so existing accounts keep theirs unless their user chooses
+  Reset desktop layout in Settings.
+- **FeatherPad replaces the nano Text Editor** as "Text Editor" in the
+  menu, the dock of new accounts and as the default for text files; nano's
+  launcher stays, hidden, for accounts whose dock refers to it (including
+  the 0.3.0 dock in `/etc/xdg`).
+- **Default applications** (`/etc/xdg/mimeapps.list`): text files open in
+  FeatherPad, images in LXImage-Qt, zip, 7z, tar and compressed files in
+  lxqt-archiver, `.ics` files in Calendar. A user's own choice still wins.
+
+## 0.3.1 Alpha (development build), released 2026-12-10 as pre-release v0.3.1-alpha.1: security refresh
+
+Built and published as the GitHub pre-release
+[v0.3.1-alpha.1](https://github.com/albertnuke/nuke-os/releases/tag/v0.3.1-alpha.1)
+on 2026-12-10: `NukeOS-x86_64.iso`, 1,655,693,312 bytes, SHA-256
+`9dd535a1fb9931fdc7fa06daf57d024a7d33ba4e55ae07f51e5f441982fb04d2`
+(volume label `NUKEOS_01`). A security refresh of 0.3.0 that follows the
+SENTINEL post-release review of v0.3.0-alpha.1 (2026-12-08, verdict PASS
+WITH NOTES; finding numbers F1-F16 below are that review's). Tested in QEMU:
+BIOS and UEFI live boots, install tests BIOS 27/27 and UEFI 29/29,
+`check-config` 25/26 (machine-id-blank is expected to fail on a booted
+system). Real hardware has not been tested. It also adds a native x86_64
 Linux build host, on which 0.3.1 was built.
 
 ### Security
@@ -33,7 +105,7 @@ Linux build host, on which 0.3.1 was built.
   service; no rsync daemon is enabled).
 - **GRUB 2.14, CVE-2025-61662** (F6): checked, not affected. GRUB 2.14 already
   contains the upstream fix (commit 8ed78fd), so no patch is needed; see
-  `security/advisories/CVE-2025-61662.md`. Pending SENTINEL confirmation.
+  `security/advisories/CVE-2025-61662.md`. Confirmed by SENTINEL.
 - Source integrity for the updates: Linux and libxml2 have upstream SHA-256
   entries (kernel.org `sha256sums.asc`, GNOME `.sha256sum`); expat, PCRE2
   and rsync are checked by their upstream GPG signatures (three keys added

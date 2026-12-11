@@ -471,8 +471,10 @@ https://github.com/hunspell/hunspell/releases/download/v1.7.6/hunspell-1.7.6.tar
 # Stefonarch's key (LXQt release manager).
 https://github.com/lxqt/lximage-qt/releases/download/2.4.0/lximage-qt-2.4.0.tar.xz  gpg:48836EB124A1EAAE695EDFEA229CA0A00A17D258  blfs  https://github.com/lxqt/lximage-qt/releases/download/2.4.0/lximage-qt-2.4.0.tar.xz.asc
 https://github.com/lxqt/lxqt-archiver/releases/download/1.4.0/lxqt-archiver-1.4.0.tar.xz  gpg:48836EB124A1EAAE695EDFEA229CA0A00A17D258  blfs  https://github.com/lxqt/lxqt-archiver/releases/download/1.4.0/lxqt-archiver-1.4.0.tar.xz.asc
-# 7-Zip (lxqt-archiver runs it for zip and 7z files): BLFS 13.1.
-https://github.com/ip7z/7zip/archive/26.02/7zip-26.02.tar.gz  md5:29f692dc18d150acbbd31a86e3ffe610  blfs
+# 7-Zip (lxqt-archiver runs it for zip and 7z files): BLFS svn (7zip-26.06
+# page); 26.06 fixes CVE-2026-125742 and CVE-2026-104086 (SENTINEL N1). The
+# tarball's content equals the official 7z2606-src.tar.xz (CRLF-normalised).
+https://github.com/ip7z/7zip/archive/26.06/7zip-26.06.tar.gz  md5:d6d923eee1ed7b356a44b1d2b05b71fc  blfs
 # Qalculate! (calculator) and its library: no signature or checksum upstream;
 # GitHub's digests of the release files are the same as the pins.
 https://github.com/Qalculate/libqalculate/releases/download/v5.13.2/libqalculate-5.13.2.tar.gz  tofu  blfs
