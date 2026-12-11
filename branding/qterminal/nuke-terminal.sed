@@ -5,6 +5,6 @@
 1,/^\[Desktop Action/ {
   /^Name\[/d
   s/^Name=QTerminal$/Name=Nuke Terminal/
-  s/^Name=QTerminal drop down$/Name=Nuke Terminal (drop-down)/
+  s/^Name=QTerminal \(drop down\|Drop-down\)$/Name=Nuke Terminal (drop-down)/
   s/^Icon=.*/Icon=nuke-terminal/
 }
