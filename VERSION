@@ -1,5 +1,5 @@
 # Nuke OS version: the single source for os-release, the boot menu, the console
 # banner and the release files. STAGE is "Alpha (development)" while a milestone
 # is in progress and becomes "Alpha" once its exit criteria are met (ROADMAP.md).
-NUKE_VERSION_ID=0.3.1
+NUKE_VERSION_ID=0.3.2
 NUKE_VERSION_STAGE="Alpha (development)"
