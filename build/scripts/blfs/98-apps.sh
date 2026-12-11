@@ -317,13 +317,18 @@ b_lximage-qt() {
 b_7zip() {
   # BLFS's recipe, but only the program with every format built in (7zz), and
   # without the RAR code, whose licence restricts use.
-  unpack 7zip-26.02.tar.gz
+  unpack 7zip-26.06.tar.gz
   sed -i 's/-Werror//' CPP/7zip/7zip_gcc.mak
   make -C CPP/7zip/Bundles/Alone2 -f ../../cmpl_gcc.mak DISABLE_RAR=1
   install -vm755 CPP/7zip/Bundles/Alone2/b/g/7zz /usr/bin/7zz
   ln -sfv 7zz /usr/bin/7z   # the name lxqt-archiver looks for
-  install -vDm644 DOC/License.txt /usr/share/doc/7zip-26.02/License.txt
-  if 7z i | grep -q ' Rar'; then die "7-Zip was built with its RAR code"; fi
+  rm -rf /usr/share/doc/7zip-26.02   # left by 0.3.2 builds before SENTINEL N1
+  install -vDm644 DOC/License.txt /usr/share/doc/7zip-26.06/License.txt
+  # Read the output once: with pipefail, `7z i | grep -q` can fail on SIGPIPE.
+  # The banner, in the first lines, is "7-Zip (z) 26.06 (x64) : Copyright ...".
+  local info; info=$(7z i)
+  if grep -q ' Rar' <<< "$info"; then die "7-Zip was built with its RAR code"; fi
+  head -n 3 <<< "$info" | grep -q '7-Zip.* 26\.06 ' || die "7z i does not report 7-Zip 26.06"
 }
 
 b_lxqt-archiver() {
